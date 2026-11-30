@@ -41,7 +41,8 @@ Orden de carga en cada página:
 | Colores, radios, sombras, pesos, foco | `--naotech-primary-*`, `app-color-*`, `radius-*`, `shadow-*`, `font-weight-*`, `focus-ring-*` | traduce (`tokens.css`) |
 | Marco de teléfono, escenario `.stage/.surf` | — | propio: no existe en el SDK |
 | Foco y cursor del recorrido | — | propio: superpuesto al iframe |
-| Drawer de configuraciones | `--naotech-z-drawer` | propio: el SDK no trae drawer |
+| Panel de la demo (drawer acoplable) | `--naotech-z-drawer` | propio: el SDK no trae drawer |
+| Listas del panel (pantallas, historias desplegables) | `nwt-badge` para el código | propio: no hay lista seleccionable ni acordeón en foundations |
 | Lista y texto de casos, lista de cambios, tablas | — | propio: `nwt-datatable` exige su estructura de organismo |
 | Área de texto del modo dev | — | propio: no hay token monoespaciado, usa la familia del SDK |
 

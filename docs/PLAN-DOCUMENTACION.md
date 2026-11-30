@@ -106,6 +106,7 @@ Un solo formato, venga de donde venga. **El id es local** (`HU-01`); Jira es un 
 ```
 
 - **Sin Jira:** se escribe a mano o desde un documento (`origen.fuente: "documento"`). Nada se rompe ni se ve a medias.
+- **Dos salidas, una fuente:** desde el motor 1.1.0 el panel de la demo ya lista `docs.historias` filtradas por rol; la sección Historias de Documentación las pintará desde el mismo archivo.
 - **Con Jira:** el skill `jira` **importa una foto** al mismo JSON y anota `sincronizado`. La página nunca llama a
   Jira en vivo (regla 9: estático). Reimportar respeta lo escrito a mano (`vistas`, agrupación).
 - `como/quiero/para` **o** `texto`; criterios en tripleta Gherkin **o** en texto. Cubre los dos formatos reales:

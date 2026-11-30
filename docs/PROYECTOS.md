@@ -1,6 +1,6 @@
 # Proyectos, apps y plataformas
 
-Modelo de cada demo: **demo → proyectos → apps → plataformas**. Reglas en `RULES.md` (10 a 22). El motor (código compartido y versionado) está en `MOTOR.md`. Crear una demo: `CREAR-DEMO.md`. Montar sobre una que ya existe: `ADAPTAR-DEMO.md`.
+Modelo de cada demo: **demo → proyectos → apps → plataformas**. Reglas en `RULES.md` (10 a 25). El motor (código compartido y versionado) está en `MOTOR.md`. Crear una demo: `CREAR-DEMO.md`. Montar sobre una que ya existe: `ADAPTAR-DEMO.md`.
 
 ## El modelo
 
@@ -75,8 +75,11 @@ Es la única fuente del proyecto. El marco no lee nada más.
 | `apps[].escenarioParam` | no | Parámetro de query del escenario. Por defecto `hoy`. |
 | `apps[].escenarios[]` | no | Opciones del drawer: `valor`, `etiqueta`. |
 | `apps[].casos` | no | `"casos/<app>.js"` o el arreglo de casos inline. |
+| `apps[].pantallas[]` | no | Lo que el panel lista para saltar: `id`, `titulo`, `codigo?`, `roles?` (solo con esos roles), `hash?`, `query?` (se suman al `inicio`). |
+| `apps[].almacen` | no | Prefijo de las claves de `localStorage`/`sessionStorage` de la app: «Restablecer» borra solo esas. |
 | `apps[].web` | una de las dos | Plataforma web. Ver abajo. |
 | `apps[].mobile` | una de las dos | Plataforma móvil: mismos campos que `web`. |
+| `docs.historias` | no | Ruta a `docs/historias.json` (formato de `PLAN-DOCUMENTACION.md`, schema `motor/schema/docs/historias.schema.json`). La lista el panel, filtrada por rol. |
 | `docs.fases[]` | no | `id`, `nombre`, `actual?`, `titulo?`, `pestanas[]` (`id`, `etiqueta`, `url`). |
 
 Campos de `web` y `mobile`:
@@ -89,6 +92,7 @@ Campos de `web` y `mobile`:
 | `rolInicial` | no | Rol con el que abre esa plataforma. |
 | `roles[]` | no | Ids de roles que la plataforma consume. |
 | `proxy` | no | URL de un dev server; `npm run dev` le enruta la carpeta del `inicio`. |
+| `marcoParam` | no | Query que el marco suma con valor `1` para que la app oculte su panel propio. Por defecto `marco`. |
 | `diferencias` | no | `{ "<rol>": "texto" }`: solo lo que cambia entre plataformas. |
 
 El schema `motor/schema/proyecto.schema.json` es la versión formal de estas tablas. `npm run registrar` avisa (sin frenar) de: falta `motor` o contrato atrás, falta `nombre`, app sin `id` o repetida, app sin `web` ni `mobile`, falta `inicio`, ruta de `inicio` o de `casos` que no existe (con `proxy` no se comprueba el `inicio`), `cambios` editado a mano con tipo, app o versiones inválidas, JSON inválido.
@@ -143,9 +147,25 @@ Una sola línea bajo el navbar: **app · plataforma · responsive · Ver como ·
 | Control | Hace |
 |---|---|
 | Abrir solo ↗ | La app sola, a pantalla completa, sin marco. |
-| Configuraciones | Drawer con escenario y restablecer datos. Atajo ⌘/Ctrl+Shift+L. |
+| Configuraciones | El **panel de la demo** (ver abajo). Atajo ⌘/Ctrl+Shift+L; Esc cierra. |
 
 La interfaz no lleva copys largos (regla 18).
+
+## Panel de la demo
+
+«Configuraciones» es el único centralizador de configuración y contenido (regla 25). Cada sección aparece solo si hay datos:
+
+| Sección | Sale de |
+|---|---|
+| Ver como | `roles` (la misma fuente que la barra; Público primero). Con el panel acoplado, la barra oculta su «Ver como». |
+| Pantallas | `apps[].pantallas[]`; la elegida queda en la URL (`pant`) y se conserva al cambiar de rol. |
+| Historias | `docs.historias`, filtradas por el rol activo (Público ve todas); cada una enlaza a sus pantallas. |
+| Simulación | Lo que la app publica con `demo-sim` (ver `ADAPTAR-DEMO.md` §4). Sin mensajes, no aparece. |
+| Escenario | `apps[].escenarios[]`. |
+| Casos | `apps[].casos`, con el recorrido (paso a paso, automático, reiniciar). |
+| Datos | Restablecer: `DEMO.restablecer()`, si no el prefijo `almacen`; nunca borra claves `marco*`. |
+
+Con 1100 px o más el panel se acopla a la derecha y empuja la app; más angosto, se superpone.
 
 ## Casos
 
