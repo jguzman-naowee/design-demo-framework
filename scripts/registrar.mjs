@@ -66,6 +66,7 @@ export function registrarProyectos(dir = base, escribir = true) {
         if (ids.has(a.id)) avisos.push(d.name + ": app repetida «" + a.id + "»");
         ids.add(a.id);
         if (!a.web && !a.mobile) avisos.push(d.name + "/" + a.id + ": no declara web ni mobile");
+        if (!["original", "react", "stencil"].includes(a.sdk)) avisos.push(d.name + "/" + a.id + ": falta «sdk» (original, react o stencil; regla 24)");
         for (const k of ["web", "mobile"]) {
           const c = a[k];
           if (!c) continue;

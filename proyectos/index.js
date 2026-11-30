@@ -2,7 +2,8 @@
 window.DEMO = {
   "nombre": "Marco de demos",
   "cliente": "Naowee",
-  "iniciales": "MD"
+  "iniciales": "MD",
+  "sdk": "stencil"
 };
 window.PROYECTOS = [
   {
@@ -30,6 +31,7 @@ window.PROYECTOS = [
       {
         "id": "digitacion",
         "nombre": "Digitación · Juego limpio",
+        "sdk": "react",
         "rolInicial": "coordinador",
         "escenarioParam": "deporte",
         "escenarios": [
@@ -130,6 +132,7 @@ window.PROYECTOS = [
       {
         "id": "app-1",
         "nombre": "App 1",
+        "sdk": "stencil",
         "escenarioParam": "hoy",
         "escenarios": [
           {
@@ -158,6 +161,7 @@ window.PROYECTOS = [
       {
         "id": "app-2",
         "nombre": "App 2",
+        "sdk": "stencil",
         "web": {
           "inicio": "web/app-2/index.html"
         }

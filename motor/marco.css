@@ -9,6 +9,8 @@ body.marco { display: flex; flex-direction: column; height: 100vh; overflow: hid
 .top .nwt-toolbar__actions { align-items: flex-end; margin-left: auto; }
 .top .nwt-divider--vertical { height: 24px; }
 .top .nwt-tabs { width: auto; }
+.top .logo-nao { align-self: center; margin-left: auto; flex: none; height: 20px; width: auto; }
+.top .nwt-toolbar__actions + .logo-nao { margin-left: 0; }
 /* A 375 px las pestañas de vista se desplazan en vez de salirse de la cabecera. */
 .top .nwt-toolbar__actions { min-width: 0; max-width: 100%; overflow-x: auto; }
 .brand { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: var(--w-xbold); font-size: 15px; color: var(--ink); text-decoration: none; }
@@ -91,7 +93,6 @@ code { padding: 1px 6px; border-radius: var(--r-sm); background: var(--bg); font
 .wrap h1 { margin: 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; letter-spacing: -.02em; font-weight: var(--w-xbold); }
 .wrap h2 { margin: 0; font-size: 20px; }
 .filtro { align-self: flex-start; }
-.pie { font-size: 13px; margin: 0; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; }
 .grid .vacia { grid-column: 1 / -1; }
 .titulo { margin: 0; font-size: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -109,11 +110,11 @@ tr.clic { cursor: pointer; }
 .cambios li { display: flex; align-items: baseline; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
 .wrap .nwt-card { min-width: 0; max-width: 100%; box-sizing: border-box; }
 .cambios .nwt-badge { flex: none; min-width: 72px; }
-.titulo .fecha { font-size: 14px; font-weight: 400; }
 .cambios .cuerpo { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .cambios .detalle, .cambios .enlaces { font-size: 13px; }
 .cambios code { font-size: 12px; }
 .cambios a, .titulo .fecha a { color: var(--v-fuerte); text-underline-offset: 2px; }
+.titulo .fecha { font-size: 14px; font-weight: 400; }
 .split { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
 .split > .main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .split > aside { flex: 1 1 340px; max-width: 460px; }

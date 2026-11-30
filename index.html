@@ -44,8 +44,7 @@
   };
   root.innerHTML = M.header("", "") +
     '<main class="vista"><div class="wrap"><h1>Proyectos</h1><div id="filtro" class="filtro">' + M.segmento("Filtrar por plataforma", FILTROS, filtro, (o) => ({ "data-f": o[0] })) + "</div>" +
-    '<div class="grid" id="grid"></div>' +
-    '<p class="mu pie">Demos sueltas: <a class="nwt-textlink" href="mobile/">Móvil</a> · <a class="nwt-textlink" href="web/">Web</a></p></div></main>';
+    '<div class="grid" id="grid"></div></div></main>';
   document.getElementById("filtro").addEventListener("click", (e) => { const b = e.target.closest("button[data-f]"); if (b) { filtro = b.dataset.f; pintar(); } });
   pintar();
 })();

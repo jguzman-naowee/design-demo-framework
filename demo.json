@@ -1,5 +1,6 @@
 {
   "nombre": "Marco de demos",
   "cliente": "Naowee",
-  "iniciales": "MD"
+  "iniciales": "MD",
+  "sdk": "stencil"
 }

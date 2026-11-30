@@ -40,6 +40,7 @@
     {
       "id": "app-1",
       "nombre": "App 1",
+      "sdk": "stencil",
       "escenarioParam": "hoy",
       "escenarios": [
         {
@@ -68,6 +69,7 @@
     {
       "id": "app-2",
       "nombre": "App 2",
+      "sdk": "stencil",
       "web": {
         "inicio": "web/app-2/index.html"
       }

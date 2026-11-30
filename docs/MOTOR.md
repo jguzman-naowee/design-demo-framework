@@ -2,7 +2,7 @@
 
 El marco se divide en dos partes:
 
-- **Motor:** el código compartido. Tiene versión, vive en la plantilla (`~/Naowee/design-layouts-demos`) y llega a las demos por copia.
+- **Motor:** el código compartido. Tiene versión, vive en la plantilla (`~/Naowee/design-demo-framework`) y llega a las demos por copia.
 - **Contenido:** lo propio de cada demo. El motor nunca lo toca.
 
 Las dos listas están en `motor/motor.json`, que es la única fuente. Si esta tabla y el JSON no coinciden, vale el JSON.
@@ -44,7 +44,7 @@ Todo va en una dirección: **foundations → motor → cada demo**. Nunca al rev
 ### 1 · foundations → motor (en la plantilla)
 
 ```bash
-cd ~/Naowee/design-layouts-demos
+cd ~/Naowee/design-demo-framework
 npm run sync-foundations      # de ../sdk-frontend-foundations (o FOUNDATIONS=<ruta>) a motor/vendor/foundations/
 npm run check-sdk             # tiene que dar 0 errores
 ```
@@ -67,7 +67,7 @@ npm run update-motor                  # reemplaza solo las rutas de «archivos»
 ```
 
 - Copia lo que la plantilla tiene en disco, incluida la rama activa y lo que no está commiteado. Se corre solo cuando la plantilla está en el commit aprobado y no tiene cambios del motor sin commit.
-- La plantilla sale de `--desde <carpeta>`. Si no se pasa, de `PLANTILLA=<carpeta>`, y si tampoco existe, de `~/Naowee/design-layouts-demos`.
+- La plantilla sale de `--desde <carpeta>`. Si no se pasa, de `PLANTILLA=<carpeta>`, y si tampoco existe, de `~/Naowee/design-demo-framework`.
 - Solo reemplaza las rutas de `archivos`. `contenido` nunca se toca. Si una ruta que la versión anterior declaraba como motor ya no aparece en la nueva, la borra.
 - No corre en la plantilla. Tampoco baja de versión: si la copia va adelante de la plantilla, no hace nada.
 - Si hay cambios sin commit en rutas del motor, se detiene. Con `--forzar` los pisa, así que se usa solo si Jorge lo pide.

@@ -1,0 +1,319 @@
+/* Capa de la demo: solo lo que el SDK no trae (distribución de la página y de la tabla de estadísticas). */
+html {
+  font-family: var(--naotech-sdk-font-family, system-ui, sans-serif);
+}
+body {
+  margin: 0;
+  background: #f7f7fb;
+  color: var(--naotech-app-font-color, #1f1f2b);
+}
+
+.dg-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.875rem 1.5rem;
+  background: #fff;
+  border-bottom: 1px solid #e6e3ee;
+}
+.dg-main {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
+  display: grid;
+  gap: 1.25rem;
+}
+.dg-sub {
+  margin: 0.25rem 0 0;
+  color: #646587;
+}
+.dg-deportes {
+  background: #fff;
+  border: 1px solid #e6e3ee;
+  border-radius: 0.75rem;
+  padding: 0 0.75rem;
+  overflow-x: auto;
+}
+.dg-card {
+  background: #fff;
+  border: 1px solid #e6e3ee;
+  border-radius: 1rem;
+  padding: 1.25rem;
+  display: grid;
+  gap: 1rem;
+}
+.dg-partido {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+}
+.dg-lado {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.dg-lado--der {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.dg-lado span {
+  display: grid;
+}
+.dg-lado small,
+.dg-nota {
+  color: #646587;
+  font-size: 0.75rem;
+}
+.dg-marc {
+  font-size: 2rem;
+  font-weight: 700;
+}
+.dg-acciones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.dg-nota {
+  display: block;
+}
+
+/* Modal ancho como el real (860px) */
+.dg-modal .nwt-modal__content {
+  width: min(860px, 94vw);
+  max-width: none;
+}
+.dg-cuerpo {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem 0 0;
+}
+.dg-pie {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin: 0 -24px;
+  padding: 1rem 24px;
+  background: #fff;
+  border-top: 1px solid #ece9f3;
+}
+.dg-nota {
+  margin: 0;
+}
+
+/* Solo el modal: nada detrás */
+.dg-vacio {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}
+
+/* Cada acción repinta el modal: sin animación de entrada para que no parpadee */
+.dg-modal,
+.dg-modal .nwt-modal__content,
+.dg-modal .nwt-modal__backdrop {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Rejilla: todas las filas tienen alto fijo para que nada cambie de tamaño al sumar o quitar */
+.dg-grid {
+  border: 1px solid #ece9f3;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  font-size: 0.875rem;
+}
+.dg-fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr));
+  align-items: center;
+  height: 3.5rem;
+  border-bottom: 1px solid #ece9f3;
+}
+.dg-fila:last-child {
+  border-bottom: 0;
+}
+.dg-fila--inc,
+.dg-fila--total {
+  height: 4.75rem;
+}
+.dg-fila--cab {
+  background: #f1f0f6;
+  font-weight: 600;
+  color: #3a3b52;
+}
+.dg-fila--total {
+  background: #f7f7fb;
+}
+.dg-rot,
+.dg-th,
+.dg-celda {
+  min-width: 0;
+  padding: 0 0.75rem;
+}
+.dg-rot {
+  display: grid;
+  gap: 2px;
+  align-content: center;
+}
+.dg-th {
+  text-align: center;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.dg-et {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-weight: 500;
+}
+.dg-sub,
+.dg-quien {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  color: #646587;
+}
+.dg-sub {
+  height: 1rem;
+}
+.dg-celda {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  height: 100%;
+}
+.dg-celda--off {
+  grid-column: span 2;
+  background: #faf9fd;
+}
+.dg-cnt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 7.5rem;
+}
+.dg-cnt--solo {
+  justify-content: center;
+}
+.dg-val {
+  min-width: 2ch;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.dg-quien {
+  height: 1rem;
+  text-align: center;
+}
+.dg-jl {
+  display: block;
+  font-size: 1.5rem;
+  line-height: 1.75rem;
+}
+.dg-seccion {
+  margin: 1rem 0 0.5rem;
+}
+
+/* Capa flotante: no empuja la UI */
+#dg-fx {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100000;
+}
+.dg-pop {
+  position: fixed;
+  width: 14rem;
+  padding: 0.375rem;
+  border: 1px solid #d8dee9;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(31 31 43 / 16%);
+  pointer-events: auto;
+}
+.dg-pop__tit {
+  margin: 0;
+  padding: 0.375rem 0.625rem;
+  font-size: 0.75rem;
+  color: #646587;
+}
+.dg-pop__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.5rem 0.625rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+.dg-pop__item small {
+  color: #646587;
+}
+.dg-pop__item:hover,
+.dg-pop__item:focus-visible {
+  background: #f3eefa;
+  outline: none;
+}
+.dg-pop__item:focus-visible {
+  box-shadow: inset 0 0 0 2px #c64d24;
+}
+.dg-pop__item:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Badge de feedback: sube y se desvanece */
+.dg-flota {
+  position: fixed;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  animation: dg-sube 1s ease-out forwards;
+}
+.dg-flota .nwt-tag {
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgb(31 31 43 / 18%);
+}
+@keyframes dg-sube {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -80%);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -260%);
+  }
+}
+@keyframes dg-desvanece {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dg-flota {
+    animation: dg-desvanece 0.8s ease-out forwards;
+    transform: translate(-50%, -140%);
+  }
+}

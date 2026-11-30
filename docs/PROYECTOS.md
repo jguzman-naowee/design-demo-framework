@@ -30,6 +30,7 @@ Raíz de la copia. Lo escribe `new-demo`; sin archivo, la cabecera dice «Demo»
 | `nombre` | Texto de la marca en la cabecera. |
 | `cliente` | Etiqueta junto a la marca. |
 | `iniciales?` | Logo de 2 letras; por defecto, las iniciales del nombre. |
+| `sdk` | SDK con el que sigue la demo (regla 24); `new-app` lo hereda. Lo escribe `new-demo --sdk`. |
 
 ## `proyecto.json`
 
@@ -69,6 +70,7 @@ Es la única fuente del proyecto. El marco no lee nada más.
 | `capacidades[]` | no | Catálogo de lo que un rol puede: `id`, `etiqueta`. |
 | `apps[].id` | sí | Kebab-case, único en el proyecto. |
 | `apps[].nombre` | no | Texto en el selector de app. |
+| `apps[].sdk` | **sí** (regla 24) | `original` (como viene) · `react` · `stencil`. Lo nuevo, `stencil`. `registrar` avisa si falta. |
 | `apps[].rolInicial` | no | Rol con el que abre la app. Sin él, **Público**. |
 | `apps[].escenarioParam` | no | Parámetro de query del escenario. Por defecto `hoy`. |
 | `apps[].escenarios[]` | no | Opciones del drawer: `valor`, `etiqueta`. |

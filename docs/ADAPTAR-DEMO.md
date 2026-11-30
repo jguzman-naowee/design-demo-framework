@@ -19,7 +19,7 @@ Los dos primeros son obligatorios; el resto, deseable. Si la demo se abría con 
 Desde el repo del marco:
 
 ```bash
-npm run new-demo -- <id> --sobre <ruta-al-repo> --nombre "Texto" [--cliente "X"] \
+npm run new-demo -- <id> --sobre <ruta-al-repo> --nombre "Texto" --sdk <original|react|stencil> [--cliente "X"] \
   [--fase "Fase 1"] [--proyecto <id>] \
   [--web <app>=<ruta-dentro-del-repo>]... [--mobile <app>=<ruta-dentro-del-repo>]...
 ```
@@ -93,7 +93,7 @@ Instalar (desde el marco):
 
 ```bash
 npm run new-demo -- ivc-svn --sobre <ruta>/design-demo-ivc-svn \
-  --nombre "IVC SVN" --cliente "Ministerio del Deporte" \
+  --nombre "IVC SVN" --cliente "Ministerio del Deporte" --sdk original \
   --web ivc=suid/app.html --mobile compra=svn/index.html#/compra
 ```
 

@@ -14,7 +14,10 @@ const fail = (m) => { console.error(m); process.exit(1); };
 const cwd = process.env.INIT_CWD || process.cwd();
 
 const id = a[0] && !a[0].startsWith("--") ? a[0] : null;
-if (!id || !/^[a-z0-9-]+$/.test(id)) fail('Uso: npm run new-demo -- <id-en-kebab> --nombre "Texto" [--cliente "X"] [--fase "Fase 1"] [--en <carpeta> | --sobre <repo>] [--web app=ruta]... [--mobile app=ruta]...');
+if (!id || !/^[a-z0-9-]+$/.test(id)) fail('Uso: npm run new-demo -- <id-en-kebab> --nombre "Texto" [--cliente "X"] [--fase "Fase 1"] --sdk <original|react|stencil> [--en <carpeta> | --sobre <repo>] [--web app=ruta]... [--mobile app=ruta]...');
+// Regla 24: decidir con qué SDK sigue la demo es obligatorio; lo nuevo, stencil.
+const SDKS = ["original", "react", "stencil"], sdk = val("--sdk");
+if (!SDKS.includes(sdk)) fail("Falta --sdk: con qué sigue la demo. original = como viene · react · stencil (recomendado para lo nuevo). Regla 24.");
 
 const nombre = val("--nombre") || id, cliente = val("--cliente") || "", fase = val("--fase") || "", proyectoId = val("--proyecto") || id;
 if (!/^[a-z0-9-]+$/.test(proyectoId)) fail("--proyecto debe ir en kebab-case.");
@@ -26,7 +29,7 @@ if (!sobre && (dest === marco || dest.startsWith(marco + sep))) fail("El destino
 
 const par = (s, flag) => { const i = s.indexOf("="); if (i < 1) fail(flag + " espera <app>=<ruta>, recibí «" + s + "»."); return [s.slice(0, i), s.slice(i + 1)]; };
 const apps = new Map();
-const app = (n) => { if (!/^[a-z0-9-]+$/.test(n)) fail("App «" + n + "»: id en kebab-case."); if (!apps.has(n)) apps.set(n, { id: n, nombre: n }); return apps.get(n); };
+const app = (n) => { if (!/^[a-z0-9-]+$/.test(n)) fail("App «" + n + "»: id en kebab-case."); if (!apps.has(n)) apps.set(n, { id: n, nombre: n, sdk }); return apps.get(n); };
 const pend = [];
 for (const [flag, k] of [["--web", "web"], ["--mobile", "mobile"]]) for (const s of vals(flag)) {
   const [n, ruta] = par(s, flag);
@@ -56,7 +59,7 @@ for (const r of [...motor.archivos, ".gitignore", ".nojekyll", "LICENSE"]) {
 for (const sf of ["web", "mobile"]) { mkdirSync(join(dest, sf, "apps"), { recursive: true }); writeFileSync(join(dest, sf, "apps", "index.js"), "/* Generado por scripts/registrar.mjs: no editar a mano. */\nwindow.APPS = [];\n"); }
 
 const iniciales = nombre.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-writeFileSync(join(dest, "demo.json"), JSON.stringify({ nombre, cliente, iniciales }, null, 2) + "\n");
+writeFileSync(join(dest, "demo.json"), JSON.stringify({ nombre, cliente, iniciales, sdk }, null, 2) + "\n");
 
 const pdir = join(dest, "proyectos", proyectoId);
 mkdirSync(pdir, { recursive: true });
@@ -69,7 +72,7 @@ if (!sobre) {
 }
 
 console.log("Listo: " + dest);
-console.log("  demo.json  ·  proyectos/" + proyectoId + "/proyecto.json  ·  " + apps.size + " app(s)");
+console.log("  demo.json  ·  proyectos/" + proyectoId + "/proyecto.json  ·  " + apps.size + " app(s)  ·  sdk: " + sdk);
 for (const v of avisos) console.log("  aviso · " + v);
 if (sobre) console.log("\nCorrer: cd " + dest + " && RAIZ=.. npm run dev   →  http://localhost:8770/marco/\n(No se tocó ningún archivo del repo fuera de marco/.)");
 else console.log("\nCorrer: cd " + dest + " && npm run dev   →  http://localhost:8770/\nSin commitear: revisa y commitea cuando quieras.");

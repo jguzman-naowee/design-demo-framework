@@ -110,7 +110,8 @@
     '<header class="nwt-toolbar top"><div class="nwt-toolbar__content"><div class="nwt-toolbar__body"><a class="brand" href="' + raiz + 'index.html?todos">' +
     '<span class="nwt-avatar" nwt-size="small" nwt-variant="loud"><span class="nwt-avatar__content"><span>' + esc(ini) + "</span></span></span>" + esc(DEMO.nombre) + "</a>" +
     (DEMO.cliente ? '<span class="cli">' + esc(DEMO.cliente) + "</span>" : "") + (medio ? divisor(true) + medio : "") + "</div>" +
-    (tabs ? '<div class="nwt-toolbar__actions">' + tabs + "</div>" : "") + "</div></header>";
+    (tabs ? '<div class="nwt-toolbar__actions">' + tabs + "</div>" : "") +
+    '<img class="logo-nao" src="' + raiz + 'motor/img/naowee-logo.svg" alt="Naowee" width="106" height="20">' + "</div></header>";
 
   const plataformas = (p) => ["web", "mobile"].filter((k) => (p.apps || []).some((a) => a[k]));
   const insigniaPlat = (k) => (k === "web" ? insignia("Web", "informative") : insignia("Móvil", "secondary"));

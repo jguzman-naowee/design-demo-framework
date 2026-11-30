@@ -12,7 +12,7 @@ const IGNORAR = new Set([".DS_Store", "node_modules", ".git"]);
 
 export function plantillaDe(desde) {
   if (desde) return resolve(process.env.INIT_CWD || process.cwd(), desde);
-  return resolve(process.env.PLANTILLA || join(homedir(), "Naowee", "design-layouts-demos"));
+  return resolve(process.env.PLANTILLA || join(homedir(), "Naowee", "design-demo-framework"));
 }
 
 export function esMisma(a, b) {

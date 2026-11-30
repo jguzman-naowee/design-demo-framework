@@ -10,7 +10,8 @@ const cwd = process.env.INIT_CWD || process.cwd();
 const a = process.argv.slice(2);
 const val = (f) => (a.includes(f) ? a[a.indexOf(f) + 1] : null);
 const fail = (m) => { console.error(m); process.exit(1); };
-const USO = 'Uso: npm run new-app -- <proyecto> <app> [--nombre "X"] [--web <build> | --web-inicio <ruta>] [--mobile <build> | --mobile-inicio <ruta>]';
+const USO = 'Uso: npm run new-app -- <proyecto> <app> [--nombre "X"] [--web <build> | --web-inicio <ruta>] [--mobile <build> | --mobile-inicio <ruta>] [--sdk <original|react|stencil>]';
+const SDKS = ["original", "react", "stencil"];
 
 const [pid, appId] = a;
 if (!pid || !appId || pid.startsWith("--") || appId.startsWith("--")) fail(USO);
@@ -43,9 +44,16 @@ for (const k of ["web", "mobile"]) {
     cambios.push([k, { inicio: ruta }]);
   }
 }
-if (!cambios.length && !(val("--nombre") && !nueva)) fail(USO);
+// Regla 24: toda app declara su SDK; sin --sdk hereda el de demo.json.
+const demoJson = join(dir, "demo.json"), sdkDemo = existsSync(demoJson) ? JSON.parse(readFileSync(demoJson, "utf8")).sdk : null;
+const sdk = val("--sdk") || (nueva || !app.sdk ? sdkDemo : null);
+if (sdk && !SDKS.includes(sdk)) fail("--sdk «" + sdk + "»: usa original, react o stencil.");
+if (nueva && !sdk) fail("Falta --sdk (y demo.json no trae uno): original = como viene · react · stencil (recomendado). Regla 24.");
+if (!nueva && sdk && app.sdk && app.sdk !== sdk && val("--sdk")) fail(appId + " ya declara sdk «" + app.sdk + "»: no se pisa. Edita proyecto.json si de verdad cambia.");
+if (!cambios.length && !(val("--nombre") && !nueva) && !(sdk && !nueva && !app.sdk)) fail(USO);
 
-if (nueva) { app = { id: appId, nombre: val("--nombre") || appId }; proyecto.apps.push(app); }
+if (nueva) { app = { id: appId, nombre: val("--nombre") || appId, sdk }; proyecto.apps.push(app); }
+else if (sdk && !app.sdk) app.sdk = sdk;
 else if (val("--nombre")) app.nombre = val("--nombre");
 for (const [src, dst] of copias) { mkdirSync(dirname(dst), { recursive: true }); cpSync(src, dst, { recursive: true }); }
 for (const [k, v] of cambios) app[k] = v;

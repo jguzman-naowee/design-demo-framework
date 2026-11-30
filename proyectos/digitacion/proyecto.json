@@ -23,6 +23,7 @@
     {
       "id": "digitacion",
       "nombre": "Digitación · Juego limpio",
+      "sdk": "react",
       "rolInicial": "coordinador",
       "escenarioParam": "deporte",
       "escenarios": [

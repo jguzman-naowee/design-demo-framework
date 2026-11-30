@@ -1,4 +1,4 @@
-# design-layouts-demos
+# design-demo-framework
 
 Marco reutilizable para demos de diseño de Naowee. La entrada (`index.html`) es la **portada de proyectos**; con un solo proyecto se entra directo (`?todos` fuerza la portada). Modelo: demo → proyectos → apps → plataformas (web / móvil).
 
@@ -14,7 +14,7 @@ web/  mobile/   marco anterior: demos sueltas (apps/<id>/app.json)
 
 - **Correr:** `npm run dev` → http://localhost:8770 (`RAIZ=<carpeta>` sirve otra carpeta; casos con `?dev=1`).
 - **Registrar:** `npm run registrar` regenera `proyectos/index.js` y los índices de `web/` y `mobile/`; avisa de rutas rotas.
-- **Crear una demo:** `npm run new-demo -- <id> --nombre "Texto"` (copia limpia; no hace push ni commit).
+- **Crear una demo:** `npm run new-demo -- <id> --nombre "Texto" --sdk stencil` (copia limpia; no hace push ni commit).
 - **Agregar a una copia:** `npm run new-proyecto -- <id> --nombre "X"` · `npm run new-app -- <proyecto> <app> --web <build>`.
 - **Estado:** `npm run estado` (solo lectura; `-- --todas` lista las demos de `~/Naowee`).
 - **Motor:** `npm run update-motor -- --dry-run` en una copia; en la plantilla, `npm run sync-foundations` y `npm run check-sdk` (0 errores).

@@ -41,7 +41,7 @@ Si el marco está incompleto, cada copia hereda el error.
 ## Etapa 2 · Copiar con `new-demo`
 
 ```bash
-npm run new-demo -- <id> --nombre "Texto" [--cliente "X"] [--fase "Fase 1"] \
+npm run new-demo -- <id> --nombre "Texto" --sdk <original|react|stencil> [--cliente "X"] [--fase "Fase 1"] \
   [--proyecto <id-del-proyecto>] [--en <carpeta>] \
   [--web <app>=<carpeta-del-build>]... [--mobile <app>=<carpeta-del-build>]...
 ```
@@ -68,10 +68,16 @@ npm run new-demo -- <id> --nombre "Texto" [--cliente "X"] [--fase "Fase 1"] \
 Ejemplo:
 
 ```bash
-npm run new-demo -- mi-demo --nombre "Mi demo" --cliente "Cliente" --fase "Fase 1" \
+npm run new-demo -- mi-demo --nombre "Mi demo" --cliente "Cliente" --fase "Fase 1" --sdk stencil \
   --web app-1=../build-app-1/dist --mobile app-2=../build-app-2/dist
 cd ../design-demo-mi-demo && npm run dev     # http://localhost:8770/
 ```
+
+
+**`--sdk` es obligatorio (regla 24):** con qué sigue la demo. `original` = la app sigue como viene (lo normal al
+adaptar), `react` = `sdk-react-components`, `stencil` = `sdk-stencil-components`. **Lo nuevo va en `stencil`**
+salvo que haya una razón escrita para otra cosa. Queda en `demo.json → sdk` y en cada app; `new-app` lo hereda
+de `demo.json` si no se pasa.
 
 ## Agregar a una copia que ya existe
 
@@ -79,7 +85,7 @@ Dentro de la copia, sin volver a `new-demo`:
 
 ```bash
 npm run new-proyecto -- <id> --nombre "Texto" [--fase "Fase 1"] [--etiqueta "Cliente"]
-npm run new-app -- <proyecto> <app> [--nombre "X"] [--web <build> | --web-inicio <ruta>] [--mobile <build> | --mobile-inicio <ruta>]
+npm run new-app -- <proyecto> <app> [--nombre "X"] [--web <build> | --web-inicio <ruta>] [--mobile <build> | --mobile-inicio <ruta>] [--sdk <original|react|stencil>]
 ```
 
 - `new-proyecto` crea `proyectos/<id>/proyecto.json` con `$schema` y `motor`. No pisa uno existente.
