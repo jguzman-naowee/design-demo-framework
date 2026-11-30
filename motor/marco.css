@@ -110,6 +110,10 @@ tr.clic { cursor: pointer; }
 .wrap .nwt-card { min-width: 0; max-width: 100%; box-sizing: border-box; }
 .cambios .nwt-badge { flex: none; min-width: 72px; }
 .titulo .fecha { font-size: 14px; font-weight: 400; }
+.cambios .cuerpo { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cambios .detalle, .cambios .enlaces { font-size: 13px; }
+.cambios code { font-size: 12px; }
+.cambios a, .titulo .fecha a { color: var(--v-fuerte); text-underline-offset: 2px; }
 .split { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
 .split > .main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .split > aside { flex: 1 1 340px; max-width: 460px; }

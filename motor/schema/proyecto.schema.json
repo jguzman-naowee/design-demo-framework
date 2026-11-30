@@ -100,6 +100,7 @@
       "description": "Versión y changelog del proyecto. Lo escribe npm run cambio; no editar a mano.",
       "properties": {
         "pendiente": {
+        "repo": { "type": "string", "description": "URL https del repo (del remoto origin); la escribe npm run cambio para enlazar commits." },
           "type": "array",
           "items": {
             "type": "object",
@@ -118,6 +119,7 @@
               "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
               "fecha": { "$ref": "#/definitions/fecha" },
               "cambios": { "type": "array", "items": { "$ref": "#/definitions/cambio" } }
+              "hasta": { "type": "string", "pattern": "^[0-9a-f]{7,40}$", "description": "Último commit de la versión; el rango sale de la versión anterior." },
             },
             "additionalProperties": false
           }
@@ -138,6 +140,11 @@
         "texto": { "type": "string", "minLength": 1 },
         "app": { "type": "string" },
         "fecha": true
+        "id": { "type": "string", "pattern": "^CH-\\d+$", "description": "Lo asigna npm run cambio; único en el proyecto." },
+        "detalle": { "type": "string", "description": "Una frase que amplía el texto." },
+        "ver": { "type": "string", "description": "Dónde se ve el cambio: ruta relativa a proyectos/<id>/, como inicio, o URL." },
+        "doc": { "type": "string", "description": "Documento de contexto (.md), relativo a proyectos/<id>/. Lo crea npm run cambio -- <p> doc CH-xxx." },
+        "commits": { "type": "array", "items": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" }, "description": "Commits que lo implementan; los enlaza npm run cambio -- <p> enlazar." },
       }
     },
     "plataforma": {

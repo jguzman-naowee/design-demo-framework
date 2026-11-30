@@ -18,15 +18,19 @@ export function registrar(superficie = "mobile") {
 }
 
 /* «cambios» lo escribe scripts/cambio.mjs; esto atrapa ediciones a mano. */
-function avisosCambios(p, apps) {
+function avisosCambios(p, apps, carpeta) {
   const c = p.cambios, av = [], TIPOS = ["rompe", "nuevo", "ajuste", "arreglo"];
   if (!c) return av;
   const ver = (c.versiones || []).map((v) => v.version);
   const cmp = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; };
+  const vistos = new Set();
   const revisar = (x, donde) => {
     if (!TIPOS.includes(x.tipo)) av.push(donde + ": tipo «" + x.tipo + "» (usa " + TIPOS.join(", ") + ")");
     if (!x.texto) av.push(donde + ": cambio sin texto");
     if (x.app && !apps.has(x.app)) av.push(donde + ": app desconocida «" + x.app + "»");
+    if (x.id) { if (vistos.has(x.id)) av.push(donde + ": id repetido «" + x.id + "»"); vistos.add(x.id); }
+    if (x.doc && !existsSync(join(carpeta, x.doc))) av.push(donde + (x.id ? " " + x.id : "") + ": doc «" + x.doc + "» no existe");
+    if (x.ver && !/^https?:/.test(x.ver) && !existsSync(join(carpeta, x.ver.split(/[#?]/)[0]))) av.push(donde + (x.id ? " " + x.id : "") + ": ver «" + x.ver + "» no existe");
   };
   (c.pendiente || []).forEach((x) => revisar(x, "cambio pendiente"));
   (c.versiones || []).forEach((v) => (v.cambios || []).forEach((x) => revisar(x, "v" + v.version)));
@@ -71,7 +75,7 @@ export function registrarProyectos(dir = base, escribir = true) {
         }
         if (typeof a.casos === "string" && !existsSync(join(raiz, d.name, a.casos))) avisos.push(d.name + "/" + a.id + ": no existe " + a.casos);
       }
-      avisosCambios(p, ids).forEach((x) => avisos.push(d.name + ": " + x));
+      avisosCambios(p, ids, join(raiz, d.name)).forEach((x) => avisos.push(d.name + ": " + x));
       proyectos.push(p);
     }
   }

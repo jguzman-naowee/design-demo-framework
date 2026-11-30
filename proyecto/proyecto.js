@@ -455,12 +455,18 @@
     if (!pend.length && !vs.length) { vista.innerHTML = M.vacio("Sin cambios", "Se anotan con <code>npm run cambio</code>"); return; }
     const TIPO = { rompe: ["Rompe", "negative"], nuevo: ["Nuevo", "positive"], ajuste: ["Ajuste", "informative"], arreglo: ["Arreglo", "caution"] };
     const app = (id) => { const a = apps.find((x) => x.id === id); return a ? a.nombre || a.id : id; };
+    const enl = (href, txt) => '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + txt + "</a>";
+    const sitio = (r) => (/^https?:/.test(r) ? r : new URL(r, base).href);
     const fila = (x) => { const t = TIPO[x.tipo] || [x.tipo, "neutral"];
-      return "<li>" + M.insignia(esc(t[0]), t[1]) + "<span>" + esc(x.texto) + (x.app ? ' <span class="mu">· ' + esc(app(x.app)) + "</span>" : "") + "</span></li>"; };
+      const links = (x.ver ? [enl(sitio(x.ver), "Abrir en la demo ↗")] : []).concat(x.doc ? [enl(sitio(x.doc), ".md de contexto")] : [],
+        c.repo && (x.commits || []).length ? ["Código: " + x.commits.map((h) => enl(c.repo + "/commit/" + h, esc(h))).join(" · ")] : []);
+      return "<li>" + M.insignia(esc(t[0]), t[1]) + '<span class="cuerpo"><span>' + (x.id ? "<code>" + esc(x.id) + "</code> " : "") + esc(x.texto) + (x.app ? ' <span class="mu">· ' + esc(app(x.app)) + "</span>" : "") + "</span>" +
+        (x.detalle ? '<span class="detalle mu">' + esc(x.detalle) + "</span>" : "") + (links.length ? '<span class="enlaces">' + links.join(" · ") + "</span>" : "") + "</span></li>"; };
     const lista = (xs) => '<ul class="cambios">' + xs.map(fila).join("") + "</ul>";
     let h = '<div class="wrap"><h1 class="titulo">Cambios' + (vs[0] ? M.insignia("v" + esc(vs[0].version), "neutral", { variante: "loud" }) : "") + "</h1>";
     if (pend.length) h += M.tarjeta(lista(pend), { tag: "section", cabeza: '<h2 class="titulo">Sin publicar<span class="mu fecha">' + esc(pend[pend.length - 1].fecha || "") + "</span></h2>" });
-    vs.forEach((v) => { h += M.tarjeta(lista(v.cambios || []), { tag: "section", cabeza: '<h2 class="titulo">v' + esc(v.version) + '<span class="mu fecha">' + esc(v.fecha) + "</span></h2>" }); });
+    vs.forEach((v, i) => { const d = (vs[i + 1] || {}).hasta, rg = c.repo && v.hasta ? (d ? c.repo + "/compare/" + d + "..." + v.hasta : c.repo + "/commits/" + v.hasta) : "";
+      h += M.tarjeta(lista(v.cambios || []), { tag: "section", cabeza: '<h2 class="titulo">v' + esc(v.version) + '<span class="mu fecha">' + esc(v.fecha) + (rg ? " · " + enl(rg, "Ver en GitHub ↗") : "") + "</span></h2>" }); });
     vista.innerHTML = h + "</div>";
   }
 

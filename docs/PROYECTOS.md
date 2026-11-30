@@ -104,12 +104,21 @@ Cada proyecto lleva su versión y su changelog en `proyecto.json → cambios`. L
 
 ```bash
 npm run cambio -- <proyecto>                              # versión y pendientes
-npm run cambio -- <proyecto> nuevo "texto" [--app <id>]   # anota en «Sin publicar», con fecha
-npm run cambio -- <proyecto> quitar <n>                   # borra un pendiente
+npm run cambio -- <proyecto> nuevo "texto" [opciones]     # anota en «Sin publicar», con ID y fecha
+npm run cambio -- <proyecto> doc CH-040                   # crea el .md de contexto de ese cambio
+npm run cambio -- <proyecto> enlazar CH-040 <hash>        # liga el cambio a su(s) commit(s)
+npm run cambio -- <proyecto> enlazar 0.2.0 <hash>         # último commit de la versión (rango en GitHub)
+npm run cambio -- <proyecto> quitar <n|CH-040>            # borra un pendiente
 npm run cambio -- <proyecto> cerrar [--version X.Y.Z]     # corta la versión (empieza en 0.1.0)
 ```
 
-`cerrar` calcula la versión mínima según los tipos pendientes; `--version` solo sube más (p. ej. `1.0.0` al entregar). Se anota lo que ve quien recorre la demo, no los intentos descartados ni los cambios del motor (esos van a `motor/CHANGELOG.md`). En Claude, `/cambio-demo` lo sintetiza desde el diff.
+Opciones al anotar (todas opcionales): `--app <id>` · `--detalle "una frase que amplía el texto"` · `--ver <ruta>` (dónde se ve; relativa a `proyectos/<id>/`, como `inicio`) · `--doc <ruta.md>` (debe existir) · `--commit h1,h2`.
+
+Cada cambio recibe un **ID estable** (`CH-001`, único en el proyecto) para citarlo en Jira, Slack o commits. Los anteriores a los IDs se numeran la primera vez que se escribe. `npm run cambio` también deja `proyectos/<id>/CHANGELOG.md`, legible en el repo, y guarda `cambios.repo` (del remoto `origin`) para enlazar commits desde la vista.
+
+**Cuándo lleva `.md` de contexto:** cuando el cambio `rompe` un flujo, se aparta de la especificación o deja una decisión abierta con el cliente. Un ajuste menor no lo necesita. `doc CH-xxx` lo crea en `cambios/CH-xxx-<slug>.md` con ocho secciones (qué pasaba, por qué afectaba, cómo entra, diferencia con la especificación, front, back, preguntas abiertas, cómo se probó); se borran las que no apliquen.
+
+Como el commit se hace después de anotar, el orden es: anotar → commit → `enlazar`. `cerrar` calcula la versión mínima según los tipos pendientes; `--version` solo sube más (p. ej. `1.0.0` al entregar). Se anota lo que ve quien recorre la demo, no los intentos descartados ni los cambios del motor (esos van a `motor/CHANGELOG.md`). En Claude, `/cambio-demo` lo sintetiza desde el diff.
 
 ## Plataformas
 
