@@ -1,3 +1,5 @@
+> Flujo anterior (apps sueltas). Para proyectos con varias apps, roles y documentación: `PROYECTOS.md` y `CREAR-DEMO.md`.
+
 # Montar cualquier proyecto en el teléfono
 
 Una demo es una carpeta `mobile/apps/<id>/` con tres cosas: la app (estática), `app.json` y `casos.js`.
