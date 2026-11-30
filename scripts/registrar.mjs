@@ -1,14 +1,88 @@
-/* Regenera mobile/apps/index.js con las carpetas que tienen app.json. */
-import { readdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
-import { join, dirname } from "node:path";
+/* Regenera los índices que lee el marco:
+   - <superficie>/apps/index.js (mobile o web, marco anterior) con las carpetas que tienen app.json.
+   - proyectos/index.js con demo.json y cada proyectos/<id>/proyecto.json. */
+import { readdirSync, readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const raiz = join(dirname(fileURLToPath(import.meta.url)), "..", "mobile", "apps");
-export function registrar() {
+const base = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+export function registrar(superficie = "mobile") {
+  const raiz = join(base, superficie, "apps");
+  if (!existsSync(raiz)) return [];
   const apps = readdirSync(raiz, { withFileTypes: true })
     .filter((d) => d.isDirectory() && existsSync(join(raiz, d.name, "app.json")))
     .map((d) => ({ id: d.name, ...JSON.parse(readFileSync(join(raiz, d.name, "app.json"), "utf8")) }));
   writeFileSync(join(raiz, "index.js"), "/* Generado por scripts/registrar.mjs: no editar a mano. */\nwindow.APPS = " + JSON.stringify(apps, null, 2) + ";\n");
   return apps;
 }
-if (process.argv[1] === fileURLToPath(import.meta.url)) console.log(registrar().map((a) => a.id).join(", "));
+
+/* «cambios» lo escribe scripts/cambio.mjs; esto atrapa ediciones a mano. */
+function avisosCambios(p, apps) {
+  const c = p.cambios, av = [], TIPOS = ["rompe", "nuevo", "ajuste", "arreglo"];
+  if (!c) return av;
+  const ver = (c.versiones || []).map((v) => v.version);
+  const cmp = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; };
+  const revisar = (x, donde) => {
+    if (!TIPOS.includes(x.tipo)) av.push(donde + ": tipo «" + x.tipo + "» (usa " + TIPOS.join(", ") + ")");
+    if (!x.texto) av.push(donde + ": cambio sin texto");
+    if (x.app && !apps.has(x.app)) av.push(donde + ": app desconocida «" + x.app + "»");
+  };
+  (c.pendiente || []).forEach((x) => revisar(x, "cambio pendiente"));
+  (c.versiones || []).forEach((v) => (v.cambios || []).forEach((x) => revisar(x, "v" + v.version)));
+  ver.forEach((v, i) => {
+    if (!/^\d+\.\d+\.\d+$/.test(v)) av.push("versión inválida «" + v + "»");
+    else if (i && /^\d+\.\d+\.\d+$/.test(ver[i - 1]) && cmp(ver[i - 1], v) <= 0) av.push("versiones fuera de orden: v" + v + " después de v" + ver[i - 1]);
+  });
+  return av;
+}
+
+/* Devuelve { demo, proyectos, avisos }. Los avisos no frenan: el marco los muestra vacíos antes que romperse. */
+export function registrarProyectos(dir = base, escribir = true) {
+  const avisos = [];
+  const archivoDemo = join(dir, "demo.json");
+  const demo = existsSync(archivoDemo) ? JSON.parse(readFileSync(archivoDemo, "utf8")) : { nombre: "Demo", cliente: "" };
+  const raiz = join(dir, "proyectos");
+  const proyectos = [];
+  const archivoMotor = join(dir, "motor", "motor.json");
+  const contrato = existsSync(archivoMotor) ? JSON.parse(readFileSync(archivoMotor, "utf8")).contrato || 1 : 1;
+  if (existsSync(raiz)) {
+    for (const d of readdirSync(raiz, { withFileTypes: true }).filter((x) => x.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))) {
+      const f = join(raiz, d.name, "proyecto.json");
+      if (!existsSync(f)) { avisos.push(d.name + ": falta proyecto.json"); continue; }
+      let p;
+      try { p = { id: d.name, ...JSON.parse(readFileSync(f, "utf8")) }; } catch (e) { avisos.push(d.name + ": proyecto.json no es JSON válido (" + e.message + ")"); continue; }
+      delete p.$schema;
+      if (!p.nombre) avisos.push(d.name + ": falta «nombre»");
+      if (!Number.isInteger(p.motor)) avisos.push(d.name + ": falta «motor» (contrato actual v" + contrato + ")");
+      else if (p.motor < contrato) avisos.push(d.name + ": contrato v" + p.motor + ", actual v" + contrato);
+      const ids = new Set();
+      for (const a of p.apps || []) {
+        if (!a.id) { avisos.push(d.name + ": una app sin «id»"); continue; }
+        if (ids.has(a.id)) avisos.push(d.name + ": app repetida «" + a.id + "»");
+        ids.add(a.id);
+        if (!a.web && !a.mobile) avisos.push(d.name + "/" + a.id + ": no declara web ni mobile");
+        for (const k of ["web", "mobile"]) {
+          const c = a[k];
+          if (!c) continue;
+          const ruta = String(c.inicio || "").split(/[?#]/)[0];
+          if (!ruta) avisos.push(d.name + "/" + a.id + "." + k + ": falta «inicio»");
+          else if (!c.proxy && !existsSync(resolve(raiz, d.name, ruta))) avisos.push(d.name + "/" + a.id + "." + k + ": no existe " + ruta);
+        }
+        if (typeof a.casos === "string" && !existsSync(join(raiz, d.name, a.casos))) avisos.push(d.name + "/" + a.id + ": no existe " + a.casos);
+      }
+      avisosCambios(p, ids).forEach((x) => avisos.push(d.name + ": " + x));
+      proyectos.push(p);
+    }
+  }
+  if (escribir) mkdirSync(raiz, { recursive: true });
+  if (escribir) writeFileSync(join(raiz, "index.js"), "/* Generado por scripts/registrar.mjs: no editar a mano. */\nwindow.DEMO = " + JSON.stringify(demo, null, 2) + ";\nwindow.PROYECTOS = " + JSON.stringify(proyectos, null, 2) + ";\n");
+  return { demo, proyectos, avisos };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  for (const sf of ["mobile", "web"]) console.log(sf + ": " + registrar(sf).map((a) => a.id).join(", "));
+  const { proyectos, avisos } = registrarProyectos();
+  console.log("proyectos: " + (proyectos.map((p) => p.id).join(", ") || "(ninguno)"));
+  for (const a of avisos) console.log("  aviso · " + a);
+}

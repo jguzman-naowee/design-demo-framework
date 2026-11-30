@@ -4,7 +4,15 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "nueva-app": "node scripts/nueva-app.mjs",
-    "registrar": "node scripts/registrar.mjs"
+    "estado": "node scripts/estado.mjs",
+    "registrar": "node scripts/registrar.mjs",
+    "cambio": "node scripts/cambio.mjs",
+    "check-sdk": "node scripts/check-sdk.mjs",
+    "sync-foundations": "node scripts/sync-foundations.mjs",
+    "new-demo": "node scripts/new-demo.mjs",
+    "new-proyecto": "node scripts/new-proyecto.mjs",
+    "new-app": "node scripts/new-app.mjs",
+    "update-motor": "node scripts/update-motor.mjs",
+    "nueva-app": "node scripts/nueva-app.mjs"
   }
 }
