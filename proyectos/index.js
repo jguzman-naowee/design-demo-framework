@@ -141,6 +141,24 @@ window.PROYECTOS = [
           }
         ],
         "casos": "casos/app-1.js",
+        "almacen": "ejemplo-",
+        "pantallas": [
+          {
+            "id": "inicio",
+            "codigo": "P1",
+            "titulo": "Inicio",
+            "hash": "#/"
+          },
+          {
+            "id": "segunda",
+            "codigo": "P2",
+            "titulo": "Segunda pantalla",
+            "roles": [
+              "rol-1"
+            ],
+            "hash": "#/segunda"
+          }
+        ],
         "web": {
           "inicio": "web/app-1/index.html",
           "roles": [
@@ -168,6 +186,7 @@ window.PROYECTOS = [
       }
     ],
     "docs": {
+      "historias": "docs/historias.json",
       "fases": [
         {
           "id": "f1",

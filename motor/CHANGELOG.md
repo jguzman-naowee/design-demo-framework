@@ -2,6 +2,15 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.1.0 · sin publicar
+
+- **Panel de la demo**: «Configuraciones» pasa a ser el único centralizador de configuración y contenido. Secciones, cada una solo si hay datos: Ver como · Pantallas · Historias · Simulación · Escenario · Casos · Datos.
+- La columna de casos sale de la vista Demo: los casos y el runner viven en el panel. Con 1100 px o más el panel se acopla y empuja la app (sigue usable durante un caso); más angosto, se superpone.
+- Contrato aditivo (sigue `motor: 1`): `apps[].pantallas[]`, `apps[].almacen`, `apps[].<plataforma>.marcoParam` y `docs.historias` (schema propio en `motor/schema/docs/historias.schema.json`). `registrar` avisa de pantallas repetidas, historias sin archivo, ids repetidos y pantallas desconocidas.
+- Ganchos nuevos: el marco abre cada app con `?marco=1` (la app oculta su panel propio; «Abrir solo» no lo manda) y el protocolo de simulación `demo-sim` / `demo-sim-set` / `demo-sim-get`.
+- «Restablecer» ya no hace `localStorage.clear()`: usa `DEMO.restablecer()`, si no el prefijo `almacen`, y nunca toca claves `marco*`.
+- Qué hace una copia: `npm run update-motor`; para aprovecharlo, declarar `pantallas`, `docs.historias` y `almacen`, y que la app respete `?marco=1`.
+
 ## 1.0.0 · sin publicar
 
 - Primera versión del motor: portada de proyectos, vistas Demo · Casos · Roles · Documentación, recorrido de casos, `new-demo` (copia limpia y `--sobre`), `registrar` y `dev` con `RAIZ`.

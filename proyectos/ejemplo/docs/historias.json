@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../motor/schema/docs/historias.schema.json",
+  "origen": { "fuente": "manual", "detalle": "Fixture del marco" },
+  "grupos": [{ "id": "base", "titulo": "Base" }, { "id": "lectura", "titulo": "Lectura" }],
+  "historias": [
+    { "id": "HU-01", "grupo": "base", "rol": "rol-1", "titulo": "Ver el inicio", "como": "rol 1", "quiero": "ver el inicio de la app", "para": "empezar el recorrido",
+      "criterios": [["la app abre", "entro como rol 1", "veo el inicio"]], "jira": "PROD-1", "pantallas": ["inicio"] },
+    { "id": "HU-02", "grupo": "base", "rol": "rol-1", "titulo": "Pasar a la segunda pantalla", "texto": "El rol 1 navega a la segunda pantalla desde el inicio.",
+      "criterios": ["El enlace lleva a la segunda pantalla.", "Allí no hay simulación."], "adjuntos": ["flujo.xlsx"], "pantallas": ["segunda"] },
+    { "id": "HU-03", "grupo": "lectura", "rol": "rol-2", "titulo": "Consultar sin editar", "texto": "El rol 2 solo consulta.", "pantallas": ["app-1:inicio"] }
+  ]
+}
