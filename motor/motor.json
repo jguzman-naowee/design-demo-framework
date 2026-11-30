@@ -1,0 +1,28 @@
+{
+  "version": "1.0.0",
+  "contrato": 1,
+  "foundations": "4.7.0",
+  "archivos": [
+    "motor/",
+    "index.html",
+    "proyecto/",
+    "scripts/",
+    "package.json",
+    "RULES.md",
+    "docs/PROYECTOS.md",
+    "docs/CREAR-DEMO.md",
+    "docs/ADAPTAR-DEMO.md",
+    "docs/MOTOR.md",
+    "docs/SDK.md",
+    "docs/MONTAR-DEMO-WEB.md",
+    "docs/MONTAR-DEMO-MOBILE.md",
+    "shared/",
+    "web/index.html",
+    "web/web.js",
+    "web/web.css",
+    "mobile/index.html",
+    "mobile/mobile.js",
+    "mobile/mobile.css"
+  ],
+  "contenido": ["demo.json", "proyectos/", "web/apps/", "mobile/apps/", "README.md"]
+}

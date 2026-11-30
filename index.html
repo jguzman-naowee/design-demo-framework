@@ -3,40 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Layouts de demos · Naowee</title>
-<link rel="stylesheet" href="shared/base.css">
-<style>
-main{max-width:880px;margin:0 auto;padding:clamp(24px,6vw,72px) 16px}
-h1{font-size:clamp(26px,4vw,38px);margin:0 0 8px}
-p.lead{color:var(--mut);margin:0 0 32px;max-width:56ch}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.opt{display:flex;flex-direction:column;gap:12px;padding:24px;border:1.5px solid var(--line);border-radius:var(--r);background:#fff;color:inherit;text-decoration:none;min-height:220px}
-a.opt:hover{border-color:var(--v);box-shadow:0 8px 28px rgba(74,42,128,.14)}
-.opt h2{margin:0;font-size:20px}
-.opt p{margin:0;color:var(--mut);font-size:14px}
-.opt svg{width:56px;height:56px;color:var(--v)}
-.opt .tag{margin-top:auto;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--warn);background:#FFE7B3;border-radius:999px;padding:4px 10px;align-self:flex-start}
-.opt.off{opacity:.6;cursor:not-allowed}
-</style>
+<title>Proyectos · Demo</title>
+<link rel="stylesheet" href="motor/vendor/foundations/styles.css">
+<link rel="stylesheet" href="motor/vendor/foundations/components.css">
+<link rel="stylesheet" href="motor/tokens.css">
+<link rel="stylesheet" href="motor/marco.css">
 </head>
-<body>
-<main>
-  <img src="shared/logos/naowee.svg" alt="Naowee" width="127" height="24" style="display:block;margin-bottom:32px">
-  <h1>¿Qué demo quieres ver?</h1>
-  <p class="lead">Elige el formato. Cada uno corre los casos de forma guiada sobre el diseño, con las mismas reglas.</p>
-  <div class="opts">
-    <a class="opt" href="mobile/">
-      <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="16" y="4" width="24" height="48" rx="5"/><path d="M25 46h6"/></svg>
-      <h2>Demo móvil</h2>
-      <p>El diseño dentro de un teléfono, con el recorrido guiado al lado.</p>
-    </a>
-    <div class="opt off" aria-disabled="true">
-      <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="4" y="10" width="48" height="32" rx="4"/><path d="M20 48h16M28 42v6"/></svg>
-      <h2>Demo web</h2>
-      <p>El diseño en navegador de escritorio.</p>
-      <span class="tag">PRÓXIMAMENTE</span>
-    </div>
-  </div>
-</main>
+<body class="marco">
+<div id="root"></div>
+<script src="proyectos/index.js"></script>
+<script src="motor/marco.js"></script>
+<script>
+(() => {
+  "use strict";
+  const M = window.Marco, { esc } = M, P = M.PROYECTOS, qs = new URLSearchParams(location.search);
+  document.title = M.DEMO.nombre + " · Proyectos";
+  /* Regla 8: con un solo proyecto no hay portada, se entra directo. */
+  if (P.length === 1 && !qs.has("todos")) { location.replace("proyecto/?p=" + encodeURIComponent(P[0].id)); return; }
+
+  const root = document.getElementById("root");
+  let filtro = "todos";
+  const card = (p) => {
+    const ks = M.plataformas(p), n = (p.apps || []).length, docs = ((p.docs || {}).fases || []).length, v = (((p.cambios || {}).versiones || [])[0] || {}).version, url = "proyecto/?p=" + encodeURIComponent(p.id);
+    return '<article class="nwt-card" nwt-variant="quiet" nwt-size="large"><div class="nwt-card__body"><div class="nwt-card__header"><div class="ph">Vista previa</div>' +
+      '<h3 class="titulo">' + esc(p.nombre) + (p.fase ? M.insignia(esc(p.fase), "neutral", { variante: "loud" }) : "") + "</h3></div>" +
+      '<div class="nwt-card__content">' + (p.descripcion ? '<p class="mu">' + esc(p.descripcion) + "</p>" : "") +
+      '<div class="fila">' + M.badges(ks) + M.insignia(n + (n === 1 ? " app" : " apps"), "neutral") + (v ? M.insignia("v" + esc(v), "neutral") : "") + "</div></div>" +
+      '<div class="nwt-card__footer">' + M.boton("Entrar", { href: url }) +
+      (docs ? M.boton("Documentación", { href: url + "&v=docs", variante: "quiet" }) : M.boton("Sin documentación", { variante: "quiet", disabled: true })) +
+      "</div></div></article>";
+  };
+  const FILTROS = [["todos", "Todos"], ["web", "Web"], ["mobile", "Móvil"]];
+  const pintar = () => {
+    const lista = P.filter((p) => filtro === "todos" || M.plataformas(p).includes(filtro));
+    document.getElementById("grid").innerHTML = lista.map(card).join("") ||
+      '<div class="vacia">' + M.vacio("Sin proyectos", "Crea uno con <code>proyecto.json</code>") + "</div>";
+    const f = document.getElementById("filtro");
+    M.activarSegmento(f, (b) => b.dataset.f === filtro);
+    M.indicadores(f);
+  };
+  root.innerHTML = M.header("", "") +
+    '<main class="vista"><div class="wrap"><h1>Proyectos</h1><div id="filtro" class="filtro">' + M.segmento("Filtrar por plataforma", FILTROS, filtro, (o) => ({ "data-f": o[0] })) + "</div>" +
+    '<div class="grid" id="grid"></div>' +
+    '<p class="mu pie">Demos sueltas: <a class="nwt-textlink" href="mobile/">Móvil</a> · <a class="nwt-textlink" href="web/">Web</a></p></div></main>';
+  document.getElementById("filtro").addEventListener("click", (e) => { const b = e.target.closest("button[data-f]"); if (b) { filtro = b.dataset.f; pintar(); } });
+  pintar();
+})();
+</script>
 </body>
 </html>

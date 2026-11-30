@@ -1,0 +1,70 @@
+/* Traductor del marco: único archivo del motor con valores, y todos salen de foundations.
+   Va en body porque ahí declara foundations su tema; en :root las rampas aún no existen. */
+body {
+  /* Color base: la rampa primaria del tema */
+  --v: var(--naotech-primary-color-normal);
+  --v-fuerte: var(--naotech-primary-color-hover);
+  --tint: var(--naotech-primary-color-100);
+  --sobre-v: var(--naotech-primary-color-text-normal);
+
+  /* Texto */
+  --ink: var(--naotech-app-color-900);
+  --mut: var(--naotech-app-color-700);
+  --tenue: var(--naotech-app-color-600);
+  --sobre-ink: var(--naotech-app-background);
+
+  /* Fondos y superficies */
+  --bg: var(--naotech-app-color-100);
+  --card: var(--naotech-app-background);
+  --hundido: var(--naotech-app-color-050);
+  --chasis: var(--naotech-app-color-900);
+  --velo: var(--naotech-color-black-alpha-50);
+  --blanco: var(--naotech-color-white-alpha-100);
+
+  /* Bordes */
+  --line: var(--naotech-app-color-200);
+  --line-2: var(--naotech-app-color-300);
+  --line-guion: var(--naotech-app-color-500);
+
+  /* Aviso y error */
+  --warn: var(--naotech-warning-color-900);
+  --warn-bg: var(--naotech-warning-color-100);
+  --err: var(--naotech-negative-color-700);
+
+  /* Radios */
+  --r-sm: var(--naotech-radius-md);
+  --r: var(--naotech-radius-lg);
+  --r-lg: var(--naotech-radius-xl);
+  --r-xl: var(--naotech-radius-xxl);
+  --r-pill: var(--naotech-radius-pill);
+  --r-circulo: var(--naotech-radius-circle);
+
+  /* Sombras */
+  --sombra-1: var(--naotech-shadow-small);
+  --sombra-2: var(--naotech-shadow-medium);
+  --sombra-3: var(--naotech-shadow-large);
+
+  /* Tipografía y pesos */
+  --font: var(--naotech-sdk-font-family);
+  --w-reg: var(--naotech-font-weight-regular);
+  --w-med: var(--naotech-font-weight-medium);
+  --w-semi: var(--naotech-font-weight-semibold);
+  --w-bold: var(--naotech-font-weight-bold);
+  --w-xbold: var(--naotech-font-weight-extrabold);
+
+  /* Foco */
+  --foco-ancho: var(--naotech-focus-ring-width);
+  --foco-sep: var(--naotech-focus-ring-offset);
+}
+
+/* Reset mínimo (antes en shared/base.css). :where para no ganarle a los focos del SDK. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { font-family: var(--font); color: var(--ink); background: var(--card); line-height: 1.45; }
+button { font: inherit; }
+:where(:focus-visible) { outline: var(--foco-ancho) solid var(--v); outline-offset: var(--foco-sep); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

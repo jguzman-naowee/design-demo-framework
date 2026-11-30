@@ -1,0 +1,132 @@
+/* Estilos del marco. Sin valores propios: color, radio, sombra y familia salen de tokens.css
+   (alias de foundations). Las piezas del SDK (nwt-*) solo reciben ajustes de layout. */
+body.marco { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+/* Cabecera: NwtToolbar con avatar, migas y pestañas */
+.top { --naotech-toolbar-height: auto; min-height: 64px; flex: none; }
+.top .nwt-toolbar__content { align-items: stretch; flex-wrap: wrap; gap: 0 16px; }
+.top .nwt-toolbar__body { flex-wrap: wrap; gap: 8px 16px; min-height: 64px; }
+.top .nwt-toolbar__actions { align-items: flex-end; margin-left: auto; }
+.top .nwt-divider--vertical { height: 24px; }
+.top .nwt-tabs { width: auto; }
+/* A 375 px las pestañas de vista se desplazan en vez de salirse de la cabecera. */
+.top .nwt-toolbar__actions { min-width: 0; max-width: 100%; overflow-x: auto; }
+.brand { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: var(--w-xbold); font-size: 15px; color: var(--ink); text-decoration: none; }
+.brand .nwt-avatar { --naotech-avatar-radius: var(--r-lg); }
+.cli { color: var(--mut); font-size: 14px; }
+.crumb { display: flex; align-items: center; gap: 10px; --naotech-breadcrumb-width: auto; --naotech-breadcrumb-height: 44px; }
+
+/* Barra de la demo: NwtSubheader de una sola línea (regla 18) */
+.tool { flex: none; padding: 8px 24px; overflow-x: auto; scrollbar-width: thin; }
+.tool .nwt-subheader__content { min-width: max-content; }
+.tool .nwt-subheader__body { gap: 12px 14px; }
+.tool .nwt-subheader__body > * { flex: 0 0 auto; }
+.tool .nwt-select { min-width: 140px; }
+.nwt-select__chevron { display: flex; pointer-events: none; color: var(--naotech-icon-color); }
+.vista { flex: 1; min-height: 0; overflow: auto; }
+.vista.demo { display: flex; overflow: hidden; }
+
+/* «Ver como»: el <button> da 44 px de objetivo; el chip visible es NwtTag */
+.pills { display: flex; align-items: center; gap: 8px; }
+.chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; border-radius: var(--r); background: none; cursor: pointer; }
+.chip .nwt-tag { border: 1px solid var(--line-2); }
+.chip .nwt-tag--active { border: var(--naotech-theme-border-2-700); }
+.chip .nwt-tag.pub { border-style: dashed; }
+.lbl { font-size: 12px; font-weight: var(--w-bold); letter-spacing: .06em; text-transform: uppercase; color: var(--mut); }
+.mu { color: var(--mut); }
+.err { color: var(--err); }
+.fila { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+code { padding: 1px 6px; border-radius: var(--r-sm); background: var(--bg); font-size: .9em; overflow-wrap: anywhere; }
+.nwt-badge.pub { border-style: dashed; }
+.nwt-badge svg { width: 12px; height: 12px; margin-right: 4px; vertical-align: -2px; }
+
+/* NwtTagGroup mide 36 px por botón: el ::after lleva el objetivo a 44 sin cambiar el dibujo */
+.nwt-tag-group__tag::after { content: ""; position: absolute; inset: -6px 0; }
+.nwt-select .nwt-input-box__control { cursor: pointer; }
+
+/* Segmentado a lo ancho (drawer y modo del recorrido) */
+.pnl .nwt-tag-group, .ancho .nwt-tag-group { display: block; }
+.pnl .nwt-tag-group__track, .ancho .nwt-tag-group__track { display: flex; }
+.pnl .nwt-tag-group__tag, .ancho .nwt-tag-group__tag { flex: 1; }
+
+/* Escenario del demo: superficies y marco de teléfono (propios) */
+.stage { flex: 1; min-width: 0; display: flex; align-items: stretch; justify-content: center; gap: 16px; padding: 16px; background: var(--bg); overflow: auto; }
+.surf { position: relative; flex: 0 0 auto; max-width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--sombra-1); }
+.surf.fill { flex: 1 1 0; min-width: 0; }
+.surf iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--card); }
+.phone { flex: 0 0 auto; align-self: center; height: min(100%, 868px); aspect-ratio: 414/868; padding: 12px; border-radius: calc(var(--r-xl) * 2.2); background: var(--chasis); box-shadow: var(--sombra-3); }
+.phone .surf { width: 100%; height: 100%; border: 0; border-radius: calc(var(--r-xl) * 1.7); box-shadow: none; }
+.cap { position: absolute; top: 6px; left: 8px; z-index: 1; pointer-events: none; }
+
+/* Foco y cursor del recorrido (propios) */
+.spot { position: absolute; pointer-events: none; border-radius: var(--r); box-shadow: 0 0 0 2px var(--v), 0 0 0 9999px var(--velo); transition: all .35s ease; z-index: 5; }
+.cursor { position: absolute; left: 0; top: 0; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: var(--r-circulo); background: var(--v); border: 2px solid var(--blanco); pointer-events: none; transition: transform .6s cubic-bezier(.5, 0, .2, 1); z-index: 6; }
+.cursor.press { animation: press .3s; }
+@keyframes press { 50% { scale: .6; } }
+
+/* Panel de casos */
+.casos { flex: 0 0 340px; display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--card); border-left: 1px solid var(--line); overflow-y: auto; }
+.cases { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.case { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; min-height: 48px; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); cursor: pointer; font-size: 14px; font-weight: var(--w-semi); color: var(--ink); }
+.case.on { border-color: var(--v); background: var(--tint); }
+.case .fila { margin-left: auto; }
+.say { min-height: 64px; padding: 12px 14px; border-radius: var(--r-lg); background: var(--bg); border: 1px solid var(--line); font-size: 14px; }
+.say .falta { margin-top: 8px; }
+.row { display: flex; align-items: center; gap: 10px; }
+.cnt { flex: 1; text-align: center; font-size: 12px; font-weight: var(--w-bold); color: var(--mut); }
+.dev { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1.5px dashed var(--err); border-radius: var(--r-lg); }
+.dev textarea { width: 100%; font-family: inherit; font-size: 12px; line-height: 1.4; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 10px; resize: vertical; }
+
+/* Drawer de configuraciones (propio: el SDK no trae drawer) */
+.pnl { position: fixed; top: 0; right: 0; bottom: 0; z-index: var(--naotech-z-drawer); width: 340px; max-width: 100vw; overflow: auto; display: flex; flex-direction: column; gap: 6px; background: var(--card); border-left: 1px solid var(--line); box-shadow: var(--sombra-3); padding: 12px; transform: translateX(105%); visibility: hidden; transition: transform .25s ease, visibility 0s .25s; }
+.pnl.open { transform: none; visibility: visible; transition: transform .25s ease; }
+.pnl h2 { margin: 0; font-size: 15px; }
+.pnl .h { display: flex; align-items: center; justify-content: space-between; padding: 0 0 6px; }
+.pnl .g { display: flex; flex-direction: column; gap: 8px; padding: 12px 0 4px; }
+.pnl .g .nwt-button { --naotech-button-width: 100%; }
+.pnl .nwt-icon-button { --naotech-icon-button-dimension: 44px; }
+
+/* Portada y vistas de documento */
+.wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 40px 24px 64px; display: flex; flex-direction: column; gap: 24px; }
+.wrap h1 { margin: 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; letter-spacing: -.02em; font-weight: var(--w-xbold); }
+.wrap h2 { margin: 0; font-size: 20px; }
+.filtro { align-self: flex-start; }
+.pie { font-size: 13px; margin: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; }
+.grid .vacia { grid-column: 1 / -1; }
+.titulo { margin: 0; font-size: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ph { display: grid; place-items: center; height: 120px; border: 2px dashed var(--line-guion); border-radius: var(--r-lg); background: var(--hundido); color: var(--mut); font-size: 13px; text-align: center; padding: 12px; }
+.acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+thead th { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line-2); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--mut); }
+td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.5; }
+tbody th { text-align: left; padding: 0 12px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 14px; color: var(--ink); font-weight: var(--w-semi); }
+tbody th:not(:has(.lnk)) { padding: 12px; }
+tr.sel td, tr.sel th { background: var(--tint); }
+tr.clic { cursor: pointer; }
+.tw { overflow-x: auto; }
+.cambios { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.5; }
+.cambios li { display: flex; align-items: baseline; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+.wrap .nwt-card { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.cambios .nwt-badge { flex: none; min-width: 72px; }
+.titulo .fecha { font-size: 14px; font-weight: 400; }
+.split { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.split > .main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.split > aside { flex: 1 1 340px; max-width: 460px; }
+#detalleIn h3 { margin: 0; font-size: 20px; }
+ol.pasos { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.5; }
+.lnk { min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-weight: var(--w-semi); color: var(--ink); text-align: left; cursor: pointer; }
+.cut { display: block; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Documentación: fase, pestañas (NwtTabs con número en NwtBadge) y visor */
+.vista.docs { display: flex; flex-direction: column; overflow: hidden; }
+.doc { display: flex; align-items: center; gap: 0 16px; padding: 0 24px; background: var(--card); border-bottom: 1px solid var(--line); flex: none; }
+.doc .fase { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+.doc > .nwt-divider { height: 32px; }
+.dt { flex: 1; min-width: 0; overflow-x: auto; align-self: flex-end; }
+.dt .nwt-tabs { width: max-content; }
+.doc > .nwt-button { margin: 6px 0; }
+.docframe { flex: 1; min-height: 0; width: 100%; border: 0; background: var(--card); }
+
+@media (max-width: 760px) { .casos { flex: 0 0 100%; border-left: 0; } .vista.demo { flex-direction: column; overflow: auto; } .stage { min-height: 70vh; } }
+@media (prefers-reduced-motion: reduce) { .pnl, .spot, .cursor { transition: none; } }
