@@ -41,6 +41,24 @@ function avisosCambios(p, apps, carpeta) {
   return av;
 }
 
+/* Historias del panel: el archivo existe, ids únicos y cada pantalla citada está en alguna app. */
+function avisosHistorias(p, carpeta) {
+  const ruta = p.docs && p.docs.historias, av = [];
+  if (!ruta) return av;
+  if (!existsSync(join(carpeta, ruta))) return ["historias: no existe " + ruta];
+  let h;
+  try { h = JSON.parse(readFileSync(join(carpeta, ruta), "utf8")); } catch (e) { return ["historias: " + ruta + " no es JSON válido (" + e.message + ")"]; }
+  const pant = new Set((p.apps || []).flatMap((a) => (a.pantallas || []).map((s) => (a.id + ":" + s.id))));
+  const solo = new Set([...pant].map((x) => x.split(":")[1])), vistos = new Set();
+  for (const x of h.historias || []) {
+    if (!x.id) { av.push("historias: una historia sin «id»"); continue; }
+    if (vistos.has(x.id)) av.push("historias: id repetido «" + x.id + "»");
+    vistos.add(x.id);
+    for (const s of x.pantallas || []) if (!(s.includes(":") ? pant.has(s) : solo.has(s))) av.push("historias " + x.id + ": pantalla desconocida «" + s + "»");
+  }
+  return av;
+}
+
 /* Devuelve { demo, proyectos, avisos }. Los avisos no frenan: el marco los muestra vacíos antes que romperse. */
 export function registrarProyectos(dir = base, escribir = true) {
   const avisos = [];
@@ -75,7 +93,14 @@ export function registrarProyectos(dir = base, escribir = true) {
           else if (!c.proxy && !existsSync(resolve(raiz, d.name, ruta))) avisos.push(d.name + "/" + a.id + "." + k + ": no existe " + ruta);
         }
         if (typeof a.casos === "string" && !existsSync(join(raiz, d.name, a.casos))) avisos.push(d.name + "/" + a.id + ": no existe " + a.casos);
+        const pids = new Set();
+        for (const s of a.pantallas || []) {
+          if (!s.id) avisos.push(d.name + "/" + a.id + ": una pantalla sin «id»");
+          else if (pids.has(s.id)) avisos.push(d.name + "/" + a.id + ": pantalla repetida «" + s.id + "»");
+          pids.add(s.id);
+        }
       }
+      avisosHistorias(p, join(raiz, d.name)).forEach((x) => avisos.push(d.name + ": " + x));
       avisosCambios(p, ids, join(raiz, d.name)).forEach((x) => avisos.push(d.name + ": " + x));
       proyectos.push(p);
     }

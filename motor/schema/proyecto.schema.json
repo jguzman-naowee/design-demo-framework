@@ -61,6 +61,24 @@
             "description": "Ruta a casos/<app>.js (relativa a proyectos/<id>/) o los casos inline.",
             "oneOf": [{ "type": "string" }, { "type": "array", "items": { "$ref": "#/definitions/caso" } }]
           },
+          "pantallas": {
+            "type": "array",
+            "description": "Pantallas que lista el panel de la demo. hash y query se suman al inicio, conservando rol y escenario.",
+            "items": {
+              "type": "object",
+              "required": ["id", "titulo"],
+              "properties": {
+                "id": { "type": "string" },
+                "codigo": { "type": "string", "maxLength": 6 },
+                "titulo": { "type": "string" },
+                "roles": { "type": "array", "items": { "type": "string" }, "description": "Solo se lista con estos roles; sin él, con todos." },
+                "hash": { "type": "string" },
+                "query": { "type": "object", "additionalProperties": { "type": "string" } }
+              },
+              "additionalProperties": false
+            }
+          },
+          "almacen": { "type": "string", "minLength": 1, "description": "Prefijo de las claves de localStorage/sessionStorage de la app: «Restablecer» borra solo esas." },
           "web": { "$ref": "#/definitions/plataforma" },
           "mobile": { "$ref": "#/definitions/plataforma" }
         },
@@ -70,6 +88,7 @@
     "docs": {
       "type": "object",
       "properties": {
+        "historias": { "type": "string", "description": "Ruta a docs/historias.json (relativa a proyectos/<id>/; schema en docs/historias.schema.json). La lista el panel de la demo, filtrada por rol." },
         "fases": {
           "type": "array",
           "items": {
@@ -158,6 +177,7 @@
         "rolInicial": { "type": "string" },
         "roles": { "type": "array", "items": { "type": "string" } },
         "proxy": { "type": "string", "description": "URL del dev server al que npm run dev enruta la carpeta del inicio." },
+        "marcoParam": { "type": "string", "default": "marco", "description": "Query que el marco suma (=1) para que la app oculte su panel propio." },
         "diferencias": { "type": "object", "additionalProperties": { "type": "string" } }
       },
       "additionalProperties": false
