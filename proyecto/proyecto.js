@@ -252,7 +252,7 @@
       const k = b.dataset.k, v = b.dataset.v;
       if (k === "plat") { S.plat = v; if (v === "ambos" && S.w === "cmp") S.w = "fit"; pintarBarra(); escena(); }
       if (k === "w") { S.w = v; pintarBarra(); escena(); }
-      if (k === "rol") { S.rol = v; if (!pantallaActual()) S.pant = ""; reiniciarCaso(); pintarBarra(); repintar("perfil", "ctx", "tabs", "pant", "hist"); recargar(); }
+      if (k === "rol") { S.rol = v; if (!pantallaActual()) S.pant = ""; reiniciarCaso(); pintarBarra(); repintar("perfil", "tabs", "pant", "hist"); recargar(); }
       sync();
     }
   });
@@ -272,8 +272,8 @@
   /* Un solo panel: lo del marco más lo que traía el panel propio de la demo (DC-055). */
   /* Variante B: contexto fijo arriba y el resto en pestañas Simular · Historias · Pantallas. */
   /* Orden fijo en todos los roles: estado de la fase (Ventana) → perfil (Ver como) → escenario → mapa. */
-  const SECC = ["perfil", "ctx", "tabs", "sim", "vercomo", "esc", "mapa", "pant", "hist", "casos"];
-  const TAB_DE = { sim: "sim", esc: "sim", mapa: "sim", casos: "sim", pant: "pant", hist: "hist" };
+  const SECC = ["perfil", "tabs", "sim", "vercomo", "esc", "mapa", "pant", "hist"];
+  const TAB_DE = { sim: "sim", esc: "sim", mapa: "sim", pant: "pant", hist: "hist" };
   const grupo = (id, titulo, cuerpo) => '<section class="g" id="p-' + id + '" aria-label="' + esc(titulo) + '"><span class="lbl">' + esc(titulo) + "</span>" + cuerpo + "</section>";
 
   const ic = (d) => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
@@ -293,13 +293,13 @@
       M.botonIcono(IC_INICIO, "Ir al inicio de la app", { attrs: { id: "inicio", title: "Ir al inicio de la app" } }) +
       M.botonIcono(IC_RESET, "Reiniciar la demo: borra los datos guardados", { attrs: { id: "reset", title: "Reiniciar la demo: borra los datos guardados" } }) + modoBtn() +
       M.botonIcono(M.ICON.x, "Cerrar", { attrs: { id: "cerrar", title: "Cerrar" } }) + '</div></div><span class="ok-reset mu" id="okReset" role="status" aria-live="polite"></span>' +
-      caja(["perfil", "vercomo", "ctx"]) + "</div>" + caja(["tabs"]) +
+      caja(["perfil", "vercomo"]) + "</div>" + caja(["tabs"]) +
       ["sim", "hist", "pant"].map((t) => '<div class="tabp" role="tabpanel" id="tp-' + t + '" aria-labelledby="tb-' + t + '"' + (S.tab === t ? "" : " hidden") + ">" +
         caja(SECC.filter((s) => TAB_DE[s] === t)) + "</div>").join("") +
       '<p class="pie"><a class="nwt-textlink" id="solo" href="about:blank" target="_blank" rel="noopener">Abrir en pestaña nueva ↗</a></p>';
-    SECC.forEach((s) => s !== "casos" && pintarSecc(s));
+    SECC.forEach(pintarSecc);
     actualizarSolo();
-    cargarCasos(a).then((cs) => { if (S.v === "demo" && appActual() === a && !R) seccCasos(cs, a); });
+    cargarCasos(a).then((cs) => { if (S.v === "demo" && appActual() === a) iniciarCasos(cs); });
   }
   /* En Documentación el panel solo muestra los controles que publica la página abierta (DC-046). */
   function pintarPanelDoc() {
@@ -311,7 +311,7 @@
   function pintarSecc(s) {
     const el = $('[data-secc="' + s + '"]', pnl);
     if (!el) return;
-    const h = ({ perfil: seccPerfil, ctx: seccCtx, tabs: seccTabs, vercomo: seccVerComo, sim: seccSim, mapa: seccMapa, pant: seccPant, hist: seccHist, esc: seccEsc })[s]();
+    const h = ({ perfil: seccPerfil, tabs: seccTabs, vercomo: seccVerComo, sim: seccSim, mapa: seccMapa, pant: seccPant, hist: seccHist, esc: seccEsc })[s]();
     conFoco(() => { el.innerHTML = h || ""; });
     M.indicadores(el);
   }
@@ -345,11 +345,7 @@
   const hayHist = () => !!(P.docs && P.docs.historias);
   const sinTitulo = (id, cuerpo) => '<section class="g" id="p-' + id + '">' + cuerpo + "</section>";
   const histRol = () => ((hist && hist.historias) || []).filter((h) => !S.rol || !h.rol || h.rol === S.rol);
-  /* Pantalla abierta: le da nombre a lo que se simula. */
-  function seccCtx() {
-    const p = pantallaActual();
-    return '<p class="ctx-p mu">Pantalla ' + (p ? (p.codigo ? M.insignia(esc(p.codigo), "primary", { variante: "loud", clase: "num" }) : "") + '<span class="ctx-t">' + esc(p.titulo) + "</span>" : '<span class="ctx-t">Inicio de la app</span>') + "</p>";
-  }
+
   function seccTabs() {
     const np = pantallasDe(appActual()).length, nh = hayHist() ? (hist && !hist.cargando && !hist.error ? histRol().length : "") : null;
     const ts = [["sim", "Simular", null], nh !== null && ["hist", "Historias", nh], np && ["pant", "Pantallas", np]].filter(Boolean);
@@ -368,16 +364,17 @@
     return sinTitulo("pant", '<ul class="lista">' + ps.map((x) => '<li><button type="button" class="item" data-pant="' + esc(x.id) + '" aria-pressed="' + (x.id === S.pant) + '">' +
       (x.codigo ? M.insignia(esc(x.codigo), x.id === S.pant ? "primary" : "neutral", { variante: "loud", clase: "num" }) : "") + "<span>" + esc(x.titulo) + "</span></button></li>").join("") + "</ul>");
   }
-  const resumenHU = (h) => (h.como || h.quiero || h.para ? [h.como && "Como " + h.como, h.quiero && "quiero " + h.quiero, h.para && "para " + h.para].filter(Boolean).join(", ") + "." : h.texto || "");
-  function textoHU(h) {
-    const cqp = resumenHU(h);
-    const crit = (h.criterios || []).map((c) => "<li>" + esc(Array.isArray(c) ? "Dado " + c[0] + ", cuando " + c[1] + ", entonces " + c[2] : c) + "</li>").join("");
-    const jira = h.jira ? (M.DEMO.jira ? '<a class="nwt-textlink" href="' + esc(M.DEMO.jira.replace(/\/?$/, "/") + h.jira) + '" target="_blank" rel="noopener">' + esc(h.jira) + " ↗</a>" : "<code>" + esc(h.jira) + "</code>") : "";
-    const pant = (h.pantallas || []).map((id) => { const [ap, ps] = id.includes(":") ? id.split(":") : [S.app, id]; const app = apps.find((x) => x.id === ap), p = app && (app.pantallas || []).find((x) => x.id === ps);
-      return p ? M.boton(esc(p.codigo || p.titulo), { variante: "quiet", attrs: { "data-ir": ap + ":" + ps, title: p.titulo } }) : ""; }).join("");
-    return (cqp ? "<p>" + esc(cqp) + "</p>" : "") + (crit ? '<span class="lbl">Criterios</span><ul class="crit">' + crit + "</ul>" : "") +
-      ((h.adjuntos || []).length ? '<p class="mu">Adjuntos: ' + h.adjuntos.map(esc).join(" · ") + "</p>" : "") + (jira ? "<p>" + jira + "</p>" : "") +
-      '<div class="acts">' + (h.recorrido === false ? "" : M.boton("Ver recorrido", { attrs: { "data-hu": h.id } })) + pant + "</div>";
+  /* Los casos se reproducen desde su historia: mismo id, o la historia en «hu» del caso (una sola forma de animar). */
+  const casosDeHU = (h) => casosApp.filter((c) => c.id === h.id || (c.hu || []).includes(h.id));
+  function bloqueCaso(c) {
+    const on = R && R.state.caso && R.state.caso.id === c.id;
+    const paso = (st) => esc(st.body || (st.t === "goto" ? "Abre la pantalla." : "Resalta un elemento."));
+    return '<div class="hu-caso" data-caso-b="' + esc(c.id) + '"><div class="hu-play">' +
+      M.boton("▶ Reproducir", { attrs: { "data-play": c.id, "nwt-size": "small" } }) +
+      M.boton("Paso a paso ▸", { variante: "quiet", attrs: { "data-paso": c.id, "nwt-size": "small" } }) +
+      '<span class="cnt">' + (on ? R.state.i : 0) + " / " + c.steps.length + "</span></div>" +
+      '<ol class="hu-pasos">' + c.steps.map((st, k) => '<li data-k="' + k + '">' + paso(st) + "</li>").join("") + "</ol>" +
+      (on ? '<div class="say hu-say" id="say" role="status" aria-live="polite"></div>' : "") + "</div>";
   }
   function seccHist() {
     if (!hayHist()) return "";
@@ -385,15 +382,21 @@
     if (hist.error) return sinTitulo("hist", '<p class="mu">No se pudieron cargar.</p>');
     const hs = histRol();
     if (!hs.length) return sinTitulo("hist", '<p class="mu">Sin historias para este rol.</p>');
-    const gs = hist.grupos || [], tit = (id) => (gs.find((g) => g.id === id) || {}).titulo || "";
+    const gs = hist.grupos || [], tit = (id) => (gs.find((g) => g.id === id) || {}).titulo || "", usados = new Set();
+    const tarjeta = (id, titulo, cs) => '<li><details class="hu"' + (S.huAb === id || cs.some((c) => R && R.state.caso && R.state.caso.id === c.id) ? " open" : "") + ' data-hu-ab="' + esc(id) + '"><summary>' + M.insignia(esc(id), "primary", { variante: "quiet", clase: "num" }) +
+      '<span class="hu-t"><b>' + esc(titulo) + "</b>" + (cs.length ? "" : '<small class="mu">Sin recorrido todavía</small>') + "</span></summary>" + cs.map(bloqueCaso).join("") + "</details></li>";
     let prev = null, h = "";
     hs.forEach((x) => {
       if (x.grupo !== prev && tit(x.grupo)) h += '<li class="sub mu">' + esc(tit(x.grupo)) + "</li>";
       prev = x.grupo;
-      h += '<li><details class="hu"><summary>' + M.insignia(esc(x.id), "primary", { variante: "quiet", clase: "num" }) + '<span class="hu-t"><b>' + esc(x.titulo) + "</b>" +
-        (resumenHU(x) ? '<small class="mu">' + esc(resumenHU(x)) + "</small>" : "") + "</span></summary>" + textoHU(x) + "</details></li>";
+      const cs = casosDeHU(x); cs.forEach((c) => usados.add(c.id));
+      h += tarjeta(x.id, x.titulo, cs);
     });
-    return sinTitulo("hist", '<p class="mu">Abra una para ver sus criterios; «Ver recorrido» resalta dónde verlos en la pantalla.</p><ul class="lista">' + h + "</ul>");
+    const sueltos = casosApp.filter((c) => !usados.has(c.id));
+    if (sueltos.length) h += '<li class="sub mu">Otros recorridos</li>' + sueltos.map((c) => tarjeta(c.id, c.titulo, [c])).join("");
+    const dev = S.dev ? '<div class="dev" aria-label="Modo dev"><b>Modo dev</b>' + M.boton("Elegir elemento", { variante: "quiet", attrs: { id: "pick", "aria-pressed": "false" } }) +
+      '<textarea id="lineas" rows="4" aria-label="Líneas capturadas"></textarea>' + M.boton("Recargar app", { variante: "quiet", attrs: { id: "recarga" } }) + "</div>" : "";
+    return sinTitulo("hist", '<ul class="lista hu-lista">' + h + "</ul>" + dev);
   }
   function cargarHist() {
     if (hist) return;
@@ -464,7 +467,7 @@
     if (ap !== S.app) { S.app = ap; ajustarApp(false); S.pant = id; pintarDemo(); abrir(true); sync(); return; }
     S.pant = S.pant === id ? "" : id;
     hashes.web = hashes.mobile = "";
-    reiniciarCaso(); repintar("ctx", "pant"); recargar(); sync();
+    reiniciarCaso(); repintar("pant"); recargar(); sync();
   }
 
   function elegirRol(v) {
@@ -472,7 +475,7 @@
     const [ap, r] = v.split("|");
     // Al cambiar de rol se conserva la vista (fase) en la que se estaba (DC-097).
     if (ap !== S.app) { const h = { web: hashes.web, mobile: hashes.mobile }; S.app = ap; ajustarApp(false); hashes.web = h.web; hashes.mobile = h.mobile; S.rol = r; if (R) { R.state.token++; R = null; } pintarDemo(); sync(); $("#rolBtn") && $("#rolBtn").focus(); return; }
-    S.rol = r; if (!pantallaActual()) S.pant = ""; reiniciarCaso(); pintarBarra(); repintar("perfil", "ctx", "tabs", "pant", "hist"); recargar(); sync();
+    S.rol = r; if (!pantallaActual()) S.pant = ""; reiniciarCaso(); pintarBarra(); repintar("perfil", "tabs", "pant", "hist"); recargar(); sync();
     $("#rolBtn") && $("#rolBtn").focus();
   }
   /* Teclado del selector de rol: flechas recorren, Enter elige, Esc cierra solo la lista. */
@@ -492,6 +495,8 @@
     e.preventDefault(); elegirTab(n.dataset.tab); const f = $("#tb-" + n.dataset.tab, pnl); if (f) f.focus();
   });
   document.addEventListener("click", (e) => { if (!e.target.closest(".rol-dd")) { listaRol(false); listaVc(false); } });
+  // La historia abierta sobrevive al repintado del panel.
+  pnl.addEventListener("toggle", (e) => { const d = e.target; if (!d.dataset || !d.dataset.huAb) return; if (d.open) S.huAb = d.dataset.huAb; else if (S.huAb === d.dataset.huAb) S.huAb = ""; }, true);
   pnl.addEventListener("click", (e) => {
     if (e.target.closest("#cerrar")) return abrir(false);
     if (e.target.closest("#rolBtn")) { const l = $("#rolLista", pnl); listaVc(false); return listaRol(l && l.hidden); }
@@ -505,14 +510,18 @@
       const w = $("#modoPnl").closest(".nwt-icon-button"); w.outerHTML = modoBtn(); $("#modoPnl").focus(); return; }
     const b = e.target.closest("button");
     if (!b) return;
-    if (b.dataset.k === "rol") { S.rol = b.dataset.v; if (!pantallaActual()) S.pant = ""; reiniciarCaso(); pintarBarra(); repintar("perfil", "ctx", "tabs", "pant", "hist"); recargar(); sync(); }
+    if (b.dataset.k === "rol") { S.rol = b.dataset.v; if (!pantallaActual()) S.pant = ""; reiniciarCaso(); pintarBarra(); repintar("perfil", "tabs", "pant", "hist"); recargar(); sync(); }
     else if (b.dataset.pant) irPantalla(S.app, b.dataset.pant);
     else if (b.dataset.ir) { const [ap, id] = b.dataset.ir.split(":"); S.pant = ""; irPantalla(ap, id); }
     else if (b.dataset.sim) { const g = sim.grupos.find((x) => x.id === b.dataset.sim); if (g) g.valor = b.dataset.val; aFrames({ type: "demo-sim-set", id: b.dataset.sim, valor: b.dataset.val }); repintar("perfil", "vercomo", "sim"); }
     else if (b.dataset.tab) elegirTab(b.dataset.tab);
-    else if (b.dataset.hu) { aFrames({ type: "demo-hu", id: b.dataset.hu }); abrir(false); }
+    else if (b.dataset.play) jugar(b.dataset.play, "auto");
+    else if (b.dataset.paso) jugar(b.dataset.paso, "paso");
+    else if (b.id === "pick" && R) { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(on));
+      if (on) b.removeAttribute("nwt-variant"); else b.setAttribute("nwt-variant", "quiet"); R.picker(on); if (on) R.arm(); }
+    else if (b.id === "recarga") recargar();
     else if (b.id === "verMapa") { S.f = b.dataset.fase; S.d = "flujos"; S.fxC = S.rol; S.docHash = S.rol; mostrar("docs"); }
-    else if (b.id === "inicio") { S.qx = null; S.pant = ""; hashes.web = hashes.mobile = ""; reiniciarCaso(); repintar("ctx", "pant"); recargar(); sync(); }
+    else if (b.id === "inicio") { S.qx = null; S.pant = ""; hashes.web = hashes.mobile = ""; reiniciarCaso(); repintar("pant"); recargar(); sync(); }
     else if (b.dataset.esc) { S.esc = b.dataset.esc; reiniciarCaso(); repintar("esc"); recargar(); sync(); }
     else if (b.id === "reset") {
       frames().forEach((fr) => { try { restablecer(fr); } catch (x) { /* otro origen */ } });
@@ -650,21 +659,17 @@
       fr.src = "about:blank";
     });
   }
+  /* El paso que se está mostrando se marca en la lista de su historia. */
   function paint(s) {
-    $$(".case").forEach((b) => {
-      const on = !!s.caso && b.dataset.caso === s.caso.id, num = $(".num", b);
+    $$("[data-caso-b]", pnl).forEach((b) => {
+      const on = !!s.caso && b.dataset.casoB === s.caso.id, lis = $$(".hu-pasos li", b);
       b.classList.toggle("on", on);
-      b.setAttribute("aria-pressed", String(on));
-      if (num) num.setAttribute("nwt-theme", on ? "primary" : "neutral");
+      lis.forEach((li) => { const k = +li.dataset.k, act = on && k === s.i - 1; li.classList.toggle("ya", on && k < s.i - 1); li.classList.toggle("act", act);
+        if (act) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
+      const c = $(".cnt", b); if (c) c.textContent = (on ? s.i : 0) + " / " + lis.length;
+      const p = $("[data-paso]", b); if (p) p.disabled = on && (s.busy || s.i >= s.n);
     });
-    const c = $("#cnt"), n = $("#sig");
-    if (!c) return;
-    c.textContent = s.i + " / " + s.n;
-    n.disabled = !s.caso || s.busy || s.i >= s.n;
-    const modo = $("#modo");
-    M.activarSegmento(modo, (b) => b.dataset.modo === s.mode);
-    M.indicadores(modo);
-    $("#say").setAttribute("aria-busy", String(!!s.busy));
+    const say = $("#say"); if (say) say.setAttribute("aria-busy", String(!!s.busy));
   }
   function repaint() {
     if (!R) return;
@@ -677,7 +682,6 @@
     if (!R) return;
     const s = R.state;
     s.token++; s.busy = false; s.caso = null; s.i = 0;
-    say("Elige un caso.");
     repaint();
   }
 
@@ -689,7 +693,7 @@
     S.caso = id;
     /* Con un caso elegido la app tiene que verse y no cerrar el panel al tocarla: sin velo. */
     document.body.classList.add("con-caso");
-    S.pant = ""; repintar("ctx", "pant");
+    S.pant = ""; S.huAb = S.huAb || id; R.state.caso = c; repintar("pant", "hist");
     const T = superficieDe(c);
     hashes[T.dataset.surf] = "";
     await blanquear($("iframe", T));
@@ -698,38 +702,20 @@
     sync();
   }
 
-  function seccCasos(cs, a) {
+  function iniciarCasos(cs) {
     casosApp = cs;
-    const el = $('[data-secc="casos"]', pnl);
-    if (!cs.length || !el) return;
-    const ps = platsApp(a);
-    el.innerHTML = M.divisor() + grupo("casos", "Casos", '<ul class="cases">' + cs.map((c) => {
-      const ks = lista(c.plataforma).filter((k) => ps.includes(k));
-      return '<li><button type="button" class="case" data-caso="' + esc(c.id) + '" aria-pressed="false">' + M.insignia(esc(c.id), "neutral", { variante: "loud", clase: "num" }) +
-        "<span>" + esc(c.titulo) + "</span>" + (ps.length > 1 && ks.length ? '<span class="fila">' + M.badges(ks) + "</span>" : "") + "</button></li>";
-    }).join("") + '</ul><div class="say" id="say" role="status" aria-live="polite">Elige un caso.</div>' +
-      '<div id="modo" class="ancho">' + M.segmento("Modo", [["paso", "Paso a paso"], ["auto", "Automático"]], "paso", (o) => ({ "data-modo": o[0] })) + "</div>" +
-      '<div class="row">' + M.boton("↺ Reiniciar", { variante: "quiet", attrs: { id: "rei" } }) + '<span class="cnt" id="cnt">0 / 0</span>' + M.boton("Siguiente ▸", { disabled: true, attrs: { id: "sig" } }) + "</div>" +
-      (S.dev ? '<div class="dev" aria-label="Modo dev"><b>Modo dev</b>' + M.boton("Elegir elemento", { variante: "quiet", attrs: { id: "pick", "aria-pressed": "false" } }) +
-        '<textarea id="lineas" rows="4" aria-label="Líneas capturadas"></textarea>' + M.boton("Recargar app", { variante: "quiet", attrs: { id: "recarga" } }) + "</div>" : ""));
-    M.indicadores(el);
-    R = M.Runner({ target, goto, say, paint, dev: S.dev, onLine: (l) => { const t = $("#lineas"); if (t) t.value += l + "\n"; } });
-    el.addEventListener("click", (e) => {
-      const b = e.target.closest("button");
-      if (!b) return;
-      if (b.dataset.caso) elegirCaso(b.dataset.caso);
-      else if (b.dataset.modo) { R.mode(b.dataset.modo); repaint(); }
-      else if (b.id === "rei") { if (R.state.caso) elegirCaso(R.state.caso.id); }
-      else if (b.id === "sig") R.next();
-      else if (b.id === "pick") {
-        const on = b.getAttribute("aria-pressed") !== "true";
-        b.setAttribute("aria-pressed", String(on));
-        if (on) b.removeAttribute("nwt-variant"); else b.setAttribute("nwt-variant", "quiet");
-        R.picker(on); if (on) R.arm();
-      }
-      else if (b.id === "recarga") recargar();
-    });
-    if (S.caso) { abrir(true); elegirCaso(S.caso); }
+    if (!R) R = M.Runner({ target, goto, say, paint, dev: S.dev, onLine: (l) => { const t = $("#lineas"); if (t) t.value += l + "\n"; } });
+    repintar("tabs", "hist"); repaint();
+    if (S.caso) { abrir(true); elegirTab("hist"); elegirCaso(S.caso); }
+  }
+  /* Reproducir corre solo; «Paso a paso» arranca el caso y cada toque avanza un paso. */
+  async function jugar(id, modo) {
+    if (!R) return;
+    const s = R.state;
+    if (modo === "paso" && s.caso && s.caso.id === id && s.i > 0) { if (!s.busy && s.i < s.caso.steps.length) R.next(); return; }
+    s.mode = modo; S.huAb = id;
+    await elegirCaso(id);
+    if (modo === "paso" && R && R.state.caso && R.state.caso.id === id && !R.state.i) R.next();
   }
 
   function pintarDemo() {
@@ -824,25 +810,37 @@
   }
 
   /* ── Vista Cambios: proyecto.json → cambios, lo escribe npm run cambio ── */
+  /* Cambios de la demo (no del marco): qué cambió, dónde se ve y dónde quedó documentado, separado en Demo y Documentación. */
   function pintarCambios(destino) {
     const vista = destino;
     const c = P.cambios || {}, pend = c.pendiente || [], vs = c.versiones || [];
     if (!pend.length && !vs.length) { vista.innerHTML = M.vacio("Sin cambios", "Se anotan con <code>npm run cambio</code>"); return; }
     const TIPO = { rompe: ["Rompe", "negative"], nuevo: ["Nuevo", "positive"], ajuste: ["Ajuste", "informative"], arreglo: ["Arreglo", "caution"] };
+    const AMB = { demo: "Demo", documentacion: "Documentación" }, amb = (x) => (x.ambito === "documentacion" ? "documentacion" : "demo");
     const app = (id) => { const a = apps.find((x) => x.id === id); return a ? a.nombre || a.id : id; };
     const enl = (href, txt) => '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + txt + "</a>";
     const sitio = (r) => (/^https?:/.test(r) ? r : new URL(r, base).href);
+    const codigo = (x) => { const cs = c.repo ? x.commits || [] : [], u = (h) => c.repo + "/commit/" + h;
+      return !cs.length ? "" : cs.length === 1 ? enl(u(cs[0]), "Ver el código en GitHub ↗") : "Código en GitHub: " + cs.map((h, i) => enl(u(h), "parte " + (i + 1) + " ↗")).join(" · "); };
     const fila = (x) => { const t = TIPO[x.tipo] || [x.tipo, "neutral"];
-      const links = (x.ver ? [enl(sitio(x.ver), "Abrir en la demo ↗")] : []).concat(x.doc ? [enl(sitio(x.doc), ".md de contexto")] : [],
-        c.repo && (x.commits || []).length ? ["Código: " + x.commits.map((h) => enl(c.repo + "/commit/" + h, esc(h))).join(" · ")] : []);
-      return "<li>" + M.insignia(esc(t[0]), t[1]) + '<span class="cuerpo"><span>' + (x.id ? "<code>" + esc(x.id) + "</code> " : "") + esc(x.texto) + (x.app ? ' <span class="mu">· ' + esc(app(x.app)) + "</span>" : "") + "</span>" +
-        (x.detalle ? '<span class="detalle mu">' + esc(x.detalle) + "</span>" : "") + (links.length ? '<span class="enlaces">' + links.join(" · ") + "</span>" : "") + "</span></li>"; };
-    const lista = (xs) => '<ul class="cambios">' + xs.map(fila).join("") + "</ul>";
-    let h = '<div class="wrap"><h1 class="titulo">Cambios' + (vs[0] ? M.insignia("v" + esc(vs[0].version), "neutral", { variante: "loud" }) : "") + "</h1>";
-    if (pend.length) h += M.tarjeta(lista(pend), { tag: "section", cabeza: '<h2 class="titulo">Sin publicar<span class="mu fecha">' + esc(pend[pend.length - 1].fecha || "") + "</span></h2>" });
-    vs.forEach((v, i) => { const d = (vs[i + 1] || {}).hasta, rg = c.repo && v.hasta ? (d ? c.repo + "/compare/" + d + "..." + v.hasta : c.repo + "/commits/" + v.hasta) : "";
-      h += M.tarjeta(lista(v.cambios || []), { tag: "section", cabeza: '<h2 class="titulo">v' + esc(v.version) + '<span class="mu fecha">' + esc(v.fecha) + (rg ? " · " + enl(rg, "Ver en GitHub ↗") : "") + "</span></h2>" }); });
+      const links = [x.ver && enl(sitio(x.ver), "Abrir en la demo ↗"), x.doc && enl(sitio(x.doc), "Abrir .md de contexto ↗"), codigo(x)].filter(Boolean);
+      return "<li>" + M.insignia(esc(t[0]), t[1]) + '<span class="cuerpo"><span class="tt">' + (x.id ? "<code>" + esc(x.id) + "</code> " : "") + esc(x.texto) + (x.app ? ' <span class="mu">· ' + esc(app(x.app)) + "</span>" : "") + "</span>" +
+        (x.detalle ? '<span class="detalle mu">' + esc(x.detalle) + "</span>" : "") +
+        (x.donde ? '<span class="donde"><b>Dónde:</b> ' + esc(x.donde) + "</span>" : "") +
+        ((x.hu || []).length ? '<span class="donde"><b>Documentado en:</b> ' + x.hu.map((h) => M.insignia(esc(h), "primary", { variante: "quiet", clase: "num" })).join(" ") + "</span>" : "") +
+        '<span class="enlaces mu">' + [x.fecha && esc(x.fecha)].concat(links).filter(Boolean).join(" · ") + "</span></span></li>"; };
+    const grupos = (xs) => Object.keys(AMB).map((k) => { const l = xs.filter((x) => amb(x) === k);
+      return l.length ? '<h3 class="cl-g">' + AMB[k] + ' <span class="mu">' + l.length + '</span></h3><ul class="cambios">' + l.map(fila).join("") + "</ul>" : ""; }).join("");
+    const todos = pend.concat(...vs.map((v) => v.cambios || [])), nd = todos.filter((x) => amb(x) === "demo").length;
+    let h = '<div class="wrap"><h1 class="titulo">Cambios' + (vs[0] ? M.insignia("v" + esc(vs[0].version), "neutral", { variante: "loud" }) : "") + "</h1>" +
+      '<p class="mu cl-sub">' + esc(c.sub || "Qué cambió en la demo y en qué versión: pantallas, lógica y reglas, dónde se ve y dónde quedó documentado. Solo lo que quedó; lo probado y descartado no se anota.") + "</p>" +
+      '<ul class="cl-rs"><li><b>' + vs.length + "</b>versiones</li><li><b>" + todos.length + "</b>cambios</li><li><b>" + nd + "</b>en la demo</li><li><b>" + (todos.length - nd) + "</b>en la documentación</li></ul>" +
+      (c.nota ? '<p class="mu cl-sub">' + md(c.nota) + "</p>" : "");
+    if (pend.length) h += M.tarjeta(grupos(pend), { tag: "section", cabeza: '<h2 class="titulo">Sin publicar<span class="mu fecha">' + pend.length + (pend.length === 1 ? " cambio" : " cambios") + "</span></h2>" });
+    vs.forEach((v, i) => { const d = (vs[i + 1] || {}).hasta, rg = c.repo && v.hasta ? (d ? c.repo + "/compare/" + d + "..." + v.hasta : c.repo + "/commits/" + v.hasta) : "", n = (v.cambios || []).length;
+      h += M.tarjeta(grupos(v.cambios || []), { tag: "section", cabeza: '<h2 class="titulo">v' + esc(v.version) + '<span class="mu fecha">' + esc(v.fecha) + " · " + n + (n === 1 ? " cambio" : " cambios") + (rg ? " · " + enl(rg, "Ver en GitHub ↗") : "") + "</span></h2>" }); });
     vista.innerHTML = h + "</div>";
+    M.indicadores(vista);
   }
 
   /* ── Secciones de Documentación pintadas desde JSON (PLAN-DOCUMENTACION, fase 2) ── */
@@ -911,10 +909,13 @@
   function filtrar(d, t) {
     if (!t.grupos || !t.grupos.length) return d;
     const ok = (g) => t.grupos.includes(g || ""), o = Object.assign({}, d);
+    /* «porGrupo» cambia título, subtítulo y fondo según la fase de la pestaña. */
+    const pg = d.porGrupo && t.grupos.map((g) => d.porGrupo[g]).find(Boolean);
+    if (pg) ["titulo", "sub", "fondo"].forEach((k) => { if (pg[k]) o[k] = pg[k]; });
     if (d.grupos) o.grupos = d.grupos.filter((g) => ok(g.id));
     if (d.historias) o.historias = d.historias.filter((h) => ok(h.grupo));
     if (d.vistas && Object.values(d.vistas).every((v) => v && typeof v === "object")) o.vistas = Object.fromEntries(Object.entries(d.vistas).filter(([, v]) => ok(v.grupo)));
-    ["trabajos", "entidades", "hallazgos", "decisiones", "abiertos"].forEach((k) => { if (Array.isArray(d[k])) o[k] = d[k].filter((x) => !x.grupo || ok(x.grupo)); });
+    ["trabajos", "entidades", "hallazgos", "decisiones", "abiertos", "secciones"].forEach((k) => { if (Array.isArray(d[k])) o[k] = d[k].filter((x) => !x.grupo || ok(x.grupo)); });
     if (d.grupos && d.grupos.some((g) => g.items)) o.grupos = d.grupos.filter((g) => !g.fase || ok(g.fase));
     return o;
   }
@@ -959,14 +960,18 @@
 
   /* Superficie: el catálogo de vistas, agrupado, con miniatura en vivo de cada una. */
   const MINI = { ancho: 1280, alto: 800, max: 3 };
+  /* Un color de insignia por rol para que se distinga de quién es cada vista (DC-155). */
+  const TEMAS_ROL = ["informative", "positive", "secondary", "caution", "primary", "warning"];
   function secSuperficie(d, dst) {
     const vs = d.vistas || {}, ids = Object.keys(vs), gs = d.grupos || [];
     if (!ids.length) { dst.innerHTML = M.vacio("Sin vistas", "Se declaran en <code>docs/vistas.json</code>"); return; }
     const lista = (t, xs) => ((xs || []).length ? "<h4>" + t + "</h4><ul>" + xs.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul>" : "");
     const card = (id) => { const v = vs[id], a = apps.find((x) => x.id === v.app), p = v.pantalla && a && (a.pantallas || []).find((x) => x.id === v.pantalla);
-      return '<article class="sup-v" id="v-' + esc(id) + '"><div class="sup-mini" data-src="' + esc(urlVista(v)) + '"></div><div class="sup-tx"><header>' +
+      const ri = roles.findIndex((r) => r.id === v.rol), rb = v.rol ? '<span class="sup-rol">' + M.insignia(esc(nomRol(v.rol)), TEMAS_ROL[ri % TEMAS_ROL.length] || "neutral", { variante: "loud" }) + "</span>" : "";
+      const meta = [nomApp(v.app) !== (v.rol && nomRol(v.rol)) ? nomApp(v.app) : "", v.plataforma].filter(Boolean);
+      return '<article class="sup-v" id="v-' + esc(id) + '"><div class="sup-mini" data-src="' + esc(urlVista(v)) + '">' + rb + '</div><div class="sup-tx"><header>' +
         (p && p.codigo ? M.insignia(esc(p.codigo), "neutral", { variante: "loud", clase: "num" }) : "") + "<h3>" + esc(v.titulo || id) + "</h3></header>" +
-        '<p class="mu">' + [nomApp(v.app), v.plataforma, v.rol && nomRol(v.rol)].filter(Boolean).map(esc).join(" · ") + "</p>" +
+        (meta.length ? '<p class="mu">' + meta.map(esc).join(" · ") + "</p>" : "") +
         (v.para ? "<p>" + esc(v.para) + "</p>" : "") + lista("Contiene", v.contiene) + lista("Acciones", v.acciones) + lista("Estados", v.estados) +
         ((v.hu || []).length ? '<p class="hus">' + v.hu.map((h) => M.insignia(esc(h), "primary", { variante: "quiet", clase: "num" })).join("") + "</p>" : "") +
         '<div class="acts">' + M.boton("Abrir en la demo →", { variante: "quiet", attrs: { "data-vista": id, "nwt-size": "small" } }) + "</div></div></article>"; };
@@ -1157,11 +1162,33 @@
   const irVistas = (dst, vs) => { dst.onclick = (e) => { const b = e.target.closest("button[data-vista]"); if (b && vs[b.dataset.vista]) abrirEnDemo(vs[b.dataset.vista]); }; };
 
   /* Para qué existe: el trabajo de fondo y los trabajos (JTBD), cada uno con cuándo, quiero, para y cómo sabremos que está bien. */
-  function secPara(d, dst, cat) {
+  /* Mapa: roles × etapas con su ciclo de vida; la etapa cuyo «grupo» filtra la pestaña sale como «Estás aquí». */
+  function mapaHtml(m, t) {
+    const rs = m.roles || [], es = m.etapas || [], gs = (t && t.grupos) || [];
+    if (!rs.length || !es.length) return "";
+    const aqui = es.findIndex((e) => e.grupo && gs.includes(e.grupo)), cur = es[aqui];
+    const pos = (i) => (es[i].fuera ? " is-fuera" : aqui < 0 ? "" : i === aqui ? " is-aqui" : i < aqui ? " is-antes" : " is-despues");
+    const chips = (e) => ((e.ciclo || []).length ? '<span class="mapa-ciclo">' + e.ciclo.map((c) => "<span>" + esc(c.etiqueta) + "</span>").join('<i aria-hidden="true">→</i>') + "</span>" : "");
+    const cab = es.map((e, i) => '<th scope="col" class="mapa-e' + pos(i) + '"' + (i === aqui ? ' aria-current="step"' : "") + ">" +
+      (i === aqui ? '<span class="mapa-pin">Estás aquí</span>' : e.fuera ? '<span class="mapa-pin mapa-pin--off">Fuera de la demo</span>' : "") +
+      '<b><span class="mapa-n">' + (i + 1) + "</span>" + esc(e.etiqueta) + "</b>" + (e.cuando ? '<small>' + esc(e.cuando) + "</small>" : "") + chips(e) + "</th>").join("");
+    const filas = rs.map((r) => '<tr><th scope="row">' + esc(r.etiqueta) + "</th>" + es.map((e, i) => '<td class="mapa-e' + pos(i) + '">' + md(((e.hace || {})[r.id]) || "—") + "</td>").join("") + "</tr>").join("");
+    let det = "";
+    if (cur && (cur.ciclo || []).length && cur.detalle) {
+      det = '<h3 class="mapa-h3">Ciclo de vida de ' + esc(cur.etiqueta) + ": qué ve y qué puede cada rol</h3>" +
+        '<div class="tw"><table class="mapa-det"><thead><tr><th scope="col">Rol</th>' + cur.ciclo.map((c) => '<th scope="col">' + esc(c.etiqueta) + (c.nota ? "<small>" + esc(c.nota) + "</small>" : "") + "</th>").join("") + "</tr></thead><tbody>" +
+        rs.map((r) => '<tr><th scope="row">' + esc(r.etiqueta) + "</th>" + cur.ciclo.map((c) => "<td>" + md(((cur.detalle[r.id] || {})[c.id]) || "—") + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
+    }
+    const donde = cur ? '<p class="mapa-donde">Estás viendo <b>' + esc(cur.etiqueta) + "</b>" + (cur.cuando ? " · " + esc(cur.cuando) : "") + " · etapa " + (aqui + 1) + " de " + es.length + "." + "</p>" : "";
+    return M.tarjeta(donde + '<div class="tw"><table class="mapa"><thead><tr><th scope="col"><span class="sr">Rol</span></th>' + cab + "</tr></thead><tbody>" + filas + "</tbody></table></div>" + det,
+      { tag: "section", cabeza: "<h2>" + esc(m.titulo || "Mapa del proyecto") + "</h2>" + (m.sub ? '<p class="mu">' + esc(m.sub) + "</p>" : "") });
+  }
+  function secPara(d, dst, cat, t) {
     const vs = (cat && cat.vistas) || {}, f = d.fondo, ts = d.trabajos || [];
-    if (!f && !ts.length) { dst.innerHTML = M.vacio("Sin trabajos"); return; }
+    if (!f && !ts.length && !d.mapa) { dst.innerHTML = M.vacio("Sin trabajos"); return; }
     dst.innerHTML = '<div class="wrap sec-doc">' + cab(d.titulo || "Para qué existe", d.sub) +
       (f ? M.tarjeta("<p>" + md(f.texto || "") + "</p>" + (f.fuente ? '<p class="mu">De: ' + esc(f.fuente) + "</p>" : ""), { tag: "section", cabeza: "<h2>" + esc(f.titulo || "El trabajo de fondo") + "</h2>" }) : "") +
+      (d.mapa ? mapaHtml(d.mapa, t) : "") +
       (ts.length ? '<h2 class="sec-h2">' + ts.length + (ts.length === 1 ? " trabajo" : " trabajos") + ' que debe hacer bien</h2><ol class="jtbd">' + ts.map((x) => '<li class="jtbd-t"><h3>' + esc(x.titulo) + "</h3><dl>" +
         (x.cuando ? "<dt>Cuando</dt><dd>" + md(x.cuando) + "</dd>" : "") + (x.quiero ? "<dt>Quiero</dt><dd>" + md(x.quiero) + "</dd>" : "") + (x.para ? "<dt>Para</dt><dd>" + md(x.para) + "</dd>" : "") +
         (x.bien ? "<dt>Lo hacemos bien si</dt><dd>" + md(x.bien) + "</dd>" : "") + "</dl>" + chipsHU(x.hu) +
@@ -1202,16 +1229,23 @@
       '<div class="tw"><table><thead><tr><th scope="col">Campo</th><th scope="col">Tipo</th><th scope="col">Obligatoriedad</th><th scope="col">Reglas y catálogo</th></tr></thead><tbody>' +
       (x.campos || []).map((c) => { const o = OB[c.obligatorio] || [c.obligatorio || "—", "neutral"];
         return '<tr><th scope="row">' + esc(c.nombre) + "</th><td>" + esc(c.tipo || "—") + "</td><td>" + M.insignia(esc(o[0]), o[1], { size: "small" }) + "</td><td>" + md(c.reglas || c.desc || "—") + "</td></tr>"; }).join("") +
-      "</tbody></table></div>" + chipsHU(x.hu), { tag: "section", cabeza: "<h2>" + esc(x.titulo) + "</h2>" })).join("") + "</div>";
+      "</tbody></table></div>" + ((x.relaciones || []).length ? '<p class="rel"><b>Se relaciona con</b> ' + x.relaciones.map(md).join(" · ") + "</p>" : "") + chipsHU(x.hu),
+      { tag: "section", cabeza: "<h2>" + (x.id ? "<code>" + esc(x.id) + "</code> " : "") + esc(x.titulo) + "</h2>" })).join("") + "</div>";
     M.indicadores(dst);
   }
 
   /* Base técnica: alcance, decisiones con su porqué y lo que sigue abierto. */
   function secTecnica(d, dst) {
-    const a = d.alcance || {}, ds = d.decisiones || [], ab = d.abiertos || [];
+    const a = d.alcance || {}, ds = d.decisiones || [], ab = d.abiertos || [], ss = d.secciones || [];
     const lista = (xs) => '<ul class="crit">' + xs.map((x) => "<li>" + md(x) + "</li>").join("") + "</ul>";
+    /* Secciones libres (arquitectura, almacenamiento, reglas, API…): texto, tabla y lista, en ese orden. */
+    const tabla = (t) => '<div class="tw"><table><thead><tr>' + t.cols.map((c) => '<th scope="col">' + esc(c) + "</th>").join("") + "</tr></thead><tbody>" +
+      t.filas.map((f) => "<tr>" + f.map((c, i) => (i ? "<td>" + md(String(c)) + "</td>" : '<th scope="row">' + md(String(c)) + "</th>")).join("") + "</tr>").join("") + "</tbody></table></div>";
+    const seccion = (x) => M.tarjeta((x.texto ? "<p>" + md(x.texto) + "</p>" : "") + (x.tabla ? tabla(x.tabla) : "") + (x.lista ? lista(x.lista) : "") + (x.fuente ? '<p class="mu">De: ' + esc(x.fuente) + "</p>" : ""),
+      { tag: "section", cabeza: "<h2>" + esc(x.titulo) + "</h2>" });
     dst.innerHTML = '<div class="wrap sec-doc">' + cab(d.titulo || "Base técnica", d.sub) +
       ((a.entra || a.no_entra) ? '<div class="dos">' + (a.entra ? M.tarjeta(lista(a.entra), { tag: "section", cabeza: "<h2>Entra</h2>" }) : "") + (a.no_entra ? M.tarjeta(lista(a.no_entra), { tag: "section", cabeza: "<h2>No entra</h2>" }) : "") + "</div>" : "") +
+      ss.map(seccion).join("") +
       (ds.length ? M.tarjeta('<ol class="dec">' + ds.map((x) => "<li><h3>" + (x.id ? "<code>" + esc(x.id) + "</code> " : "") + esc(x.titulo) + "</h3><p>" + md(x.texto || "") + "</p>" + (x.fuente ? '<p class="mu">De: ' + esc(x.fuente) + "</p>" : "") + "</li>").join("") + "</ol>", { tag: "section", cabeza: "<h2>Decisiones</h2>" }) : "") +
       (ab.length ? M.tarjeta('<ul class="crit">' + ab.map((x) => "<li><b>" + esc(x.titulo) + ".</b> " + md(x.texto || "") + "</li>").join("") + "</ul>", { tag: "section", cabeza: "<h2>Por confirmar</h2>" }) : "") + "</div>";
     M.indicadores(dst);
@@ -1252,6 +1286,31 @@
     $$(".rsp-mini", dst).forEach((m) => io.observe(m));
   }
 
+  /* Fase como popover NwtDropdown y no select nativo (DC-152): título compacto con su lista. */
+  function faseDD(fs, f) {
+    return '<div class="nwt-dropdown fase-dd"><button type="button" class="fase-btn" id="faseBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="faseLista" data-foco="fase">' +
+      "<span>" + esc(f.nombre || f.id) + '</span><span class="fase-chev" aria-hidden="true">' + M.ICON.chev + "</span></button>" +
+      '<div class="nwt-dropdown__list nwt-dropdown__list--bottom" id="faseLista" hidden><ul class="nwt-dropdown__options" role="listbox" aria-label="Fase">' +
+      fs.map((x) => '<li class="nwt-dropdown__option" role="option" tabindex="-1" data-fasev="' + esc(x.id) + '" aria-selected="' + (x === f) + '"><span class="fase-op"><b>' + esc(x.nombre || x.id) + "</b>" + (x.titulo ? '<span class="mu">' + esc(x.titulo) + "</span>" : "") + "</span></li>").join("") + "</ul></div></div>";
+  }
+  function faseEventos() {
+    const b = $("#faseBtn"), l = $("#faseLista");
+    if (!b || !l) return;
+    const ops = () => Array.from(l.querySelectorAll("[data-fasev]"));
+    const abrirL = (on) => { l.hidden = !on; b.setAttribute("aria-expanded", String(on)); b.classList.toggle("abierto", on); if (on) (l.querySelector('[aria-selected="true"]') || ops()[0]).focus(); };
+    const elegir = (v) => { abrirL(false); if (v && v !== S.f) { S.f = v; S.d = ""; conFoco(pintarDocs); sync(); } b.isConnected && b.focus(); };
+    b.addEventListener("click", () => abrirL(l.hidden));
+    b.addEventListener("keydown", (e) => { if (e.key === "ArrowDown") { e.preventDefault(); abrirL(true); } });
+    l.addEventListener("click", (e) => { const o = e.target.closest("[data-fasev]"); if (o) elegir(o.dataset.fasev); });
+    l.addEventListener("keydown", (e) => {
+      const os = ops(), i = os.indexOf(document.activeElement);
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); os[(i + (e.key === "ArrowDown" ? 1 : -1) + os.length) % os.length].focus(); }
+      else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (i > -1) elegir(os[i].dataset.fasev); }
+      else if (e.key === "Escape" || e.key === "Tab") { abrirL(false); if (e.key === "Escape") b.focus(); }
+    });
+    document.addEventListener("click", function fuera(e) { if (!b.isConnected) return document.removeEventListener("click", fuera); if (!e.target.closest(".fase-dd")) abrirL(false); });
+  }
+
   /* ── Vista Documentación ── */
   function pintarDocs() {
     const fs = (P.docs && P.docs.fases) || [];
@@ -1271,18 +1330,15 @@
     }
     const num = (x, i) => M.insignia(String(i + 1).padStart(2, "0"), x === t ? "primary" : "neutral", { size: "small", variante: x === t ? "loud" : "quiet", clase: "num" });
     vista.innerHTML = '<div class="doc nwt-subheader"><div class="fase">' +
-      (fs.length > 1 ? M.selector("selFase", "Fase", fs.map((x) => [x.id, x.nombre || x.id]), f.id, "fase") : "<b>" + esc(f.nombre || f.id) + "</b>") +
-      (f.titulo ? '<span class="mu">' + esc(f.titulo) + "</span>" : "") + "</div>" + M.divisor(true) + '<div class="dt">' +
-      M.pestanas("Documentación", ts.map((x, i) => [x.id, x.etiqueta || x.id, num(x, i)]), t ? t.id : "", "d") + "</div>" +
-      M.boton("Abrir la demo →", { variante: "mute", attrs: { id: "irDemo", "nwt-size": "small" } }) +
-      "</div>" +
+      (fs.length > 1 ? faseDD(fs, f) : "<b>" + esc(f.nombre || f.id) + "</b>") +
+      (f.titulo ? '<span class="fase__s">' + esc(f.titulo) + "</span>" : "") + "</div>" + M.divisor(true) + '<div class="dt">' +
+      M.pestanas("Documentación", ts.map((x, i) => [x.id, x.etiqueta || x.id, num(x, i)]), t ? t.id : "", "d") + "</div></div>" +
       (t && (t.fija || sec) ? '<div class="docfija" id="docFija"></div>' : dest ? '<iframe class="docframe" title="' + esc((t && t.etiqueta) || "Documentación") + '" src="' + esc(dest) + '"></iframe>' : M.vacio("Sin pestañas"));
     if (t && t.fija) { S.d = t.id; ({ casos: pintarCasos, roles: pintarRoles, cambios: pintarCambios })[t.id]($("#docFija")); }
     else if (sec) { S.d = t.id; pintarSeccion(t, $("#docFija")); }
     M.indicadores(vista);
-    $("#selFase") && $("#selFase").addEventListener("change", (e) => { S.f = e.target.value; S.d = ""; conFoco(pintarDocs); sync(); });
+    faseEventos();
     $(".dt", vista).addEventListener("click", (e) => { const b = e.target.closest("button[data-d]"); if (b) { S.d = b.dataset.d; conFoco(pintarDocs); sync(); } });
-    $("#irDemo").addEventListener("click", () => mostrar("demo"));
     sim.grupos = []; sim.visto = false;
     if (t && !t.fija && !sec) pintarPanelDoc(); else abrir(false);
     cfgDisponible();

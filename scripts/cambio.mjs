@@ -1,5 +1,5 @@
 /* Versión y changelog de un proyecto, guardados en «cambios» de su proyecto.json (regla 11).
-   Uso: npm run cambio -- [proyecto] [rompe|nuevo|ajuste|arreglo "texto" [--app id] [--detalle "…"] [--ver ruta] [--doc ruta.md] [--commit h1,h2]
+   Uso: npm run cambio -- [proyecto] [rompe|nuevo|ajuste|arreglo "texto" [--app id] [--ambito demo|documentacion] [--detalle "…"] [--donde "Menú › Pantalla"] [--hu HU-1,HU-2] [--ver ruta] [--doc ruta.md] [--commit h1,h2]
         | doc <CH-id> | enlazar <CH-id|versión> <hash[,hash]> | quitar <n|CH-id> | cerrar [--version X.Y.Z]] */
 import { readdirSync, readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -13,7 +13,10 @@ const raiz = join(base, "proyectos");
 export const TIPOS = { rompe: "mayor", nuevo: "menor", ajuste: "parche", arreglo: "parche" };
 export const INICIAL = "0.1.0";
 const ETIQUETA = { rompe: "Rompe", nuevo: "Nuevo", ajuste: "Ajuste", arreglo: "Arreglo" };
-const COMANDOS = ["cerrar", "quitar", "doc", "enlazar"];
+const COMANDOS = ["cerrar", "quitar", "doc", "enlazar", "regenerar"];
+// Demo: pantallas, lógica y reglas; Documentación: lo que cambia en las secciones de Documentación.
+const AMBITOS = { demo: "Demo", documentacion: "Documentación" };
+const ambitoDe = (x) => (x.ambito === "documentacion" ? "documentacion" : "demo");
 const fail = (m) => { console.error(m); process.exit(1); };
 const hoy = () => new Date().toLocaleDateString("sv-SE"); // fecha local, no UTC
 
@@ -87,12 +90,14 @@ function main(args) {
   const verValido = (v) => { if (!/^https?:/.test(v) && !existsSync(join(dir, sinRuta(v)))) console.warn("Aviso: «" + v + "» no existe bajo proyectos/" + id + "/."); return v; };
 
   const lineaMd = (x) => "- `" + x.id + "` **" + ETIQUETA[x.tipo] + "**: " + x.texto + (x.detalle ? " — " + x.detalle : "") + (x.app ? " _(" + x.app + ")_" : "") +
+    (x.donde ? " · **Dónde:** " + x.donde : "") + ((x.hu || []).length ? " · **Documentado en:** " + x.hu.join(", ") : "") + (x.fecha ? " · " + x.fecha : "") +
     (x.doc ? " · [.md de contexto](" + x.doc + ")" : "") + (x.ver && !/^https?:/.test(x.ver) ? " · [abrir en la demo](" + x.ver + ")" : "") +
     (c.repo && (x.commits || []).length ? " · código en GitHub: " + x.commits.map((h) => "[" + h + "](" + c.repo + "/commit/" + h + ")").join(", ") : "");
+  const grupos = (cs) => Object.keys(AMBITOS).map((k) => { const l = cs.filter((x) => ambitoDe(x) === k); return l.length ? "### " + AMBITOS[k] + "\n\n" + l.map(lineaMd).join("\n") + "\n" : ""; }).filter(Boolean).join("\n");
   const rango = (i) => { const v = c.versiones[i], d = (c.versiones[i + 1] || {}).hasta; return c.repo && v.hasta ? (d ? c.repo + "/compare/" + d + "..." + v.hasta : c.repo + "/commits/" + v.hasta) : ""; };
   const changelog = () => "# Changelog · " + (p.nombre || id) + "\n\nGenerado desde `proyecto.json → cambios` con `npm run cambio`; no se edita a mano.\n" +
-    (c.pendiente.length ? "\n## Sin publicar\n\n" + c.pendiente.map(lineaMd).join("\n") + "\n" : "") +
-    c.versiones.map((v, i) => "\n## v" + v.version + " · " + v.fecha + (rango(i) ? " · [ver en GitHub](" + rango(i) + ")" : "") + "\n\n" + (v.cambios || []).map(lineaMd).join("\n") + "\n").join("");
+    (c.pendiente.length ? "\n## Sin publicar\n\n" + grupos(c.pendiente) : "") +
+    c.versiones.map((v, i) => "\n## v" + v.version + " · " + v.fecha + (rango(i) ? " · [ver en GitHub](" + rango(i) + ")" : "") + "\n\n" + grupos(v.cambios || [])).join("");
   const guardar = () => {
     numerar();
     const r = urlRepo(git(dir, "remote", "get-url", "origin"));
@@ -105,12 +110,13 @@ function main(args) {
   if (TIPOS[cmd]) {
     const t = String(texto || "").trim();
     if (!t || t.startsWith("--")) fail('Falta el texto: npm run cambio -- ' + id + " " + cmd + ' "qué cambió"');
-    const app = val("--app"), detalle = val("--detalle"), ver = val("--ver"), doc = val("--doc"), commit = val("--commit");
+    const app = val("--app"), detalle = val("--detalle"), ver = val("--ver"), doc = val("--doc"), commit = val("--commit"), ambito = val("--ambito"), donde = val("--donde"), hu = val("--hu");
+    if (ambito && !AMBITOS[ambito]) fail("Ámbito desconocido «" + ambito + "»: usa " + Object.keys(AMBITOS).join(" o ") + ".");
     if (app && !(p.apps || []).some((a) => a.id === app)) fail("App desconocida «" + app + "» en " + id);
     if (c.pendiente.some((x) => x.texto === t)) { console.log("Ya estaba anotado."); }
     else {
       const cs = commit ? hashes(commit) : [];
-      c.pendiente.push({ id: siguienteId(), tipo: cmd, texto: t, ...(detalle ? { detalle } : {}), fecha: hoy(), ...(app ? { app } : {}), ...(ver ? { ver: verValido(ver) } : {}), ...(doc ? { doc: docValido(doc) } : {}), ...(cs.length ? { commits: cs } : {}) });
+      c.pendiente.push({ id: siguienteId(), tipo: cmd, texto: t, ...(ambito ? { ambito } : {}), ...(detalle ? { detalle } : {}), ...(donde ? { donde } : {}), ...(hu ? { hu: hu.split(",").map((h) => h.trim()).filter(Boolean) } : {}), fecha: hoy(), ...(app ? { app } : {}), ...(ver ? { ver: verValido(ver) } : {}), ...(doc ? { doc: docValido(doc) } : {}), ...(cs.length ? { commits: cs } : {}) });
       guardar();
     }
   } else if (cmd === "doc") {
@@ -141,13 +147,15 @@ function main(args) {
     if (!(n >= 1 && n <= c.pendiente.length)) fail("No hay ese pendiente: hay " + c.pendiente.length + ".");
     c.pendiente.splice(n - 1, 1);
     guardar();
+  } else if (cmd === "regenerar") {
+    guardar();
   } else if (cmd === "cerrar") {
     if (!c.pendiente.length) fail("No hay cambios pendientes que cerrar.");
     const v = val("--version") || siguiente(c);
     if (!esVersion(v)) fail("Versión inválida «" + v + "»: usa X.Y.Z.");
     const minimo = siguiente(c);
     if (v !== minimo && !mayorQue(v, minimo)) fail("Con estos cambios la versión mínima es " + minimo + ", no " + v + ".");
-    c.versiones.unshift({ version: v, fecha: hoy(), cambios: c.pendiente.map(({ fecha, ...x }) => x) });
+    c.versiones.unshift({ version: v, fecha: hoy(), cambios: c.pendiente });
     c.pendiente = [];
     guardar();
     console.log(id + " → v" + v);

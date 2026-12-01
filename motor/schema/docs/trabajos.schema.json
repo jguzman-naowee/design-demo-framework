@@ -70,6 +70,132 @@
           }
         }
       }
+    },
+    "porGrupo": {
+      "type": "object",
+      "description": "Por grupo de la pestaña: titulo, sub y fondo propios de esa fase.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "titulo": {
+            "type": "string"
+          },
+          "sub": {
+            "type": "string"
+          },
+          "fondo": {
+            "type": "object",
+            "properties": {
+              "titulo": {
+                "type": "string"
+              },
+              "texto": {
+                "type": "string"
+              },
+              "fuente": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "mapa": {
+      "type": "object",
+      "description": "Mapa del proyecto: roles × etapas con su ciclo de vida. La etapa cuyo «grupo» filtra la pestaña sale como «Estás aquí» y abajo se detalla su ciclo por rol.",
+      "properties": {
+        "titulo": {
+          "type": "string"
+        },
+        "sub": {
+          "type": "string"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "etiqueta"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "etiqueta": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "etapas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "etiqueta"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "etiqueta": {
+                "type": "string"
+              },
+              "grupo": {
+                "type": "string",
+                "description": "Grupo de pestaña que la marca como «Estás aquí»."
+              },
+              "cuando": {
+                "type": "string"
+              },
+              "fuera": {
+                "type": "boolean",
+                "description": "Etapa que existe en el proceso pero no en la demo."
+              },
+              "ciclo": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "etiqueta"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "etiqueta": {
+                      "type": "string"
+                    },
+                    "nota": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "hace": {
+                "type": "object",
+                "description": "Por id de rol: qué hace en la etapa.",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "detalle": {
+                "type": "object",
+                "description": "Por id de rol y id de estado del ciclo: qué ve y qué puede.",
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

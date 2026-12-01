@@ -62,6 +62,13 @@
                 }
               }
             }
+          },
+          "relaciones": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Con qué otras entidades se cruza y por qué campo."
           }
         }
       }

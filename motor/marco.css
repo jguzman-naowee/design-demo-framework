@@ -132,6 +132,21 @@ code { padding: 1px 6px; border-radius: var(--r-sm); background: var(--bg); font
 .pnl .hu[open] summary { font-weight: var(--w-semi); }
 .pnl .hu > :not(summary) { margin: 6px 10px; font-size: 13px; line-height: 1.5; }
 .pnl .hu .crit { padding-left: 18px; }
+/* Historias del panel: tarjetas separadas; abiertas solo muestran reproducir y los pasos. */
+.pnl .hu-lista { gap: 8px; }
+.pnl .hu-lista .sub { margin-top: 8px; font-size: 12px; }
+.pnl .hu-lista .hu { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); }
+.pnl .hu-lista .hu[open] { border-color: var(--line-2); }
+.pnl .hu-caso { display: flex; flex-direction: column; gap: 10px; margin: 0 12px 12px; }
+.pnl .hu-play { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pnl .hu-play .nwt-button { --naotech-button-width: auto; }
+.pnl .hu-play .cnt { margin-left: auto; font-size: 12px; color: var(--mut); font-variant-numeric: tabular-nums; }
+.pnl .hu-pasos { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.45; color: var(--mut); }
+.pnl .hu-pasos li.ya { color: var(--ink); }
+.pnl .hu-pasos li.act { color: var(--ink); font-weight: var(--w-semi); }
+.pnl .hu-pasos li.act::marker { color: var(--v); }
+.pnl .hu-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); min-height: 0; padding: 0; border: 0; }
+.pnl .hu-say:has(.err, .falta) { position: static; width: auto; height: auto; clip: auto; overflow: visible; padding: 10px 12px; border: 1px solid var(--line); }
 .pnl .hu .acts .nwt-button { --naotech-button-width: auto; }
 .pnl .sub { padding: 8px 10px 2px; font-size: 12px; }
 .pnl .num { flex: none; }
@@ -162,6 +177,16 @@ tr.clic { cursor: pointer; }
 .cambios .cuerpo { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .cambios .detalle, .cambios .enlaces { font-size: 13px; }
 .cambios code { font-size: 12px; }
+.cambios .donde { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; color: var(--ink); }
+.cambios .donde b { font-weight: var(--w-semi); }
+.cl-sub { margin: 0 0 12px; max-width: 760px; }
+.sec-doc .rel { margin: 10px 0 0; font-size: 13px; color: var(--mut); }
+.sec-doc .rel b { color: var(--ink); font-weight: var(--w-semi); margin-right: 4px; }
+.cl-g { margin: 4px 0 10px; font-size: 13px; font-weight: var(--w-bold); color: var(--ink); }
+.cl-g ~ .cl-g { margin-top: 20px; }
+.cl-rs { list-style: none; margin: 0 0 20px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.cl-rs li { display: flex; flex-direction: column; font-size: 12px; color: var(--mut); }
+.cl-rs b { font-size: 22px; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; }
 .cambios a, .titulo .fecha a { color: var(--v-fuerte); text-underline-offset: 2px; }
 .titulo .fecha { font-size: 14px; font-weight: 400; }
 .split { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
@@ -176,18 +201,35 @@ ol.pasos { margin: 0; padding-left: 20px; display: flex; flex-direction: column;
 .vista.docs { display: flex; flex-direction: column; overflow: hidden; }
 /* Barra de Documentación con los mismos estilos que la barra de la demo (DC-062). */
 .doc { display: flex; align-items: center; gap: 0 16px; padding: 2px 24px; min-height: 0; flex: none; }
-.doc #irDemo { --pvt-button-font-color: var(--v); color: var(--v); }
-.doc .fase { display: flex; align-items: center; gap: 10px; padding: 0; }
+.doc .fase { display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 8px 0; min-width: 0; }
+/* La fase se lee como título y su descripción como subtítulo, no como un campo de formulario (DC-105). */
+.doc .fase > b { font-size: 16px; font-weight: var(--w-semi); color: var(--ink); }
+.fase-dd { position: relative; }
+.fase-btn { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; font: inherit; font-size: 16px; font-weight: var(--w-semi); line-height: 1.25; color: var(--ink); cursor: pointer; border-radius: var(--r-sm); }
+.fase-btn:hover .fase-chev, .fase-btn.abierto .fase-chev { color: var(--v); }
+.fase-btn:focus-visible { outline: 2px solid var(--v); outline-offset: 2px; }
+.fase-chev { display: inline-flex; color: var(--mut); }
+.fase-chev svg { width: 18px; height: 18px; transition: transform .15s ease; }
+.fase-btn.abierto .fase-chev svg { transform: rotate(180deg); }
+.fase-dd .nwt-dropdown__list { position: absolute; top: calc(100% + 6px); left: 0; z-index: var(--naotech-z-drawer); min-width: 280px; padding: 4px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--sombra-3); }
+.fase-dd .nwt-dropdown__list[hidden] { display: none; }
+.fase-dd .nwt-dropdown__options { max-height: none; overflow: visible; padding: 0; margin: 0; }
+.fase-dd .nwt-dropdown__option { height: auto; min-height: 0; padding: 8px 10px; line-height: 1.3; cursor: pointer; }
+.fase-dd .fase-op { display: flex; flex-direction: column; gap: 2px; white-space: normal; }
+.fase-dd .fase-op b { font-weight: var(--w-semi); color: var(--ink); }
+.fase-dd .fase-op .mu { font-size: 12px; }
+.fase-dd .nwt-dropdown__option:hover, .fase-dd .nwt-dropdown__option:focus { background: var(--bg); outline: none; }
+.fase-dd .nwt-dropdown__option[aria-selected="true"] { background: var(--tint); }
+.doc .fase__s { font-size: 12px; line-height: 1.3; color: var(--mut); white-space: nowrap; }
 .doc > .nwt-divider { height: 32px; }
 .dt { flex: 1; min-width: 0; overflow-x: auto; align-self: flex-end; }
 .dt .nwt-tabs { width: max-content; }
-.doc > .nwt-button { margin: 0; }
 .docframe { flex: 1; min-height: 0; width: 100%; border: 0; background: var(--card); }
 /* Casos, Roles y Cambios dentro de Documentación desplazan solos: la vista no tiene scroll propio (DC-102). */
 .docfija { flex: 1; min-height: 0; overflow-y: auto; }
 
 @media (max-width: 760px) { .vista.demo { flex-direction: column; overflow: auto; } .stage { min-height: 70vh; } }
-@media (prefers-reduced-motion: reduce) { .pnl, .spot, .cursor { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pnl, .spot, .cursor, .pnl-velo { transition: none; } }
 
 /* Selector de rol (DC-048): NwtDropdown con avatar genérico, rol y quién lo ocupa. */
 .rol-dd { position: relative; }
@@ -251,15 +293,24 @@ body.presentando .cap { display: none; }
 .pnl .pie .nwt-textlink { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* Velo: tapa la app mientras el panel está abierto y lo cierra al tocarlo (DC-064). */
-.pnl-velo { display: none; }
-body.con-pnl .pnl-velo { display: block; position: fixed; inset: 0 360px 0 0; z-index: calc(var(--naotech-z-drawer) - 2); background: var(--naotech-app-color-900); opacity: .32; cursor: pointer; }
+/* Desvanecido de pantalla completa al ritmo del panel, sin borde que se desfase con el corrimiento (DC-128). */
+.pnl-velo { position: fixed; inset: 0; z-index: calc(var(--naotech-z-drawer) - 2); background: var(--naotech-app-color-900); opacity: 0; visibility: hidden; pointer-events: none; cursor: pointer; transition: opacity .25s ease, visibility 0s linear .25s; }
+body.con-pnl .pnl-velo { opacity: .32; visibility: visible; pointer-events: auto; transition: opacity .25s ease, visibility 0s; }
 
-@media (max-width: 1099px) { body.con-pnl .pnl-velo { right: 0; } }
 
 /* Configuraciones dentro de la navegación (DC-066): abierto, se marca en el color primario. */
 .top .tab-cfg[hidden] { display: none; }
 .top .tab-cfg .nwt-tabs__label { display: inline-flex; align-items: center; gap: 6px; }
 .top .tab-cfg[aria-expanded="true"], .top .tab-cfg[aria-expanded="true"] .nwt-tabs__label, .top .tab-cfg[aria-expanded="true"] .nwt-tabs__label-text { color: var(--v); }
+/* Navegación superior como botones ghost/secondary compactos en vez de pestañas (DC-159). */
+.top .nwt-toolbar__actions { align-items: center; }
+.top .nwt-tabs__list { display: flex; align-items: center; gap: 4px; border: 0; box-shadow: none; }
+.top .nwt-tabs__divider, .top .nwt-tabs__indicator { display: none; }
+.top .nwt-tabs__tab { height: 32px; min-height: 0; padding: 0 12px; border: 1px solid transparent; border-radius: var(--r-pill); background: transparent; color: var(--ink); }
+.top .nwt-tabs__tab .nwt-tabs__label, .top .nwt-tabs__tab .nwt-tabs__label-text { color: inherit; font-size: 14px; font-weight: var(--w-semi); }
+.top .nwt-tabs__tab:hover { background: var(--bg); }
+.top .nwt-tabs__tab--active, .top .tab-cfg[aria-expanded="true"] { background: var(--tint); border-color: var(--v); color: var(--v); }
+.top .nwt-tabs__tab:focus-visible { outline: 2px solid var(--v); outline-offset: 2px; }
 
 /* «Viendo como {rol}» centrado en la barra de la demo (DC-068). */
 .crumb-plat { display: flex; align-items: center; gap: 8px; }
@@ -272,13 +323,12 @@ body.con-pnl .pnl-velo { display: block; position: fixed; inset: 0 360px 0 0; z-
 .pnl .ctx > div:empty, .pnl .tabp > div:empty { display: none; }
 .pnl .ctx .g { padding: 0; }
 .pnl .ttl { font-size: 16px; font-weight: var(--w-bold); color: var(--ink); }
-.pnl .ctx-p { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; min-width: 0; }
-.pnl .ctx-t { color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .pnl .ptabs { display: flex; margin: 0 -12px; padding: 0 8px; border-bottom: 1px solid var(--line); }
 .pnl .ptabs button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 48px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; font: inherit; font-size: 14px; font-weight: var(--w-semi); color: var(--mut); cursor: pointer; }
 .pnl .ptabs button[aria-selected="true"] { color: var(--v); border-bottom-color: var(--v); }
 .pnl .ptabs button:focus-visible { outline: 2px solid var(--v); outline-offset: -2px; }
-.pnl .ptabs .cnt { min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--r-circulo); background: var(--line); color: var(--ink); font-size: 11px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+/* Contador como cuadradito parejo: el .cnt global trae flex:1 y lo estiraba (DC-129). */
+.pnl .ptabs .cnt { flex: none; box-sizing: border-box; min-width: 20px; height: 20px; padding: 0 4px; border-radius: var(--r-sm); background: var(--line); color: var(--ink); font-size: 11px; font-weight: var(--w-bold); line-height: 1; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; justify-content: center; }
 .pnl .tabp { display: flex; flex-direction: column; gap: 20px; padding: 16px 4px 8px; }
 .pnl .tabp[hidden] { display: none; }
 .pnl .tabp .g { padding: 0; gap: 20px; }
@@ -343,9 +393,11 @@ body.con-pnl .pnl-velo { display: block; position: fixed; inset: 0 360px 0 0; z-
 .sup-mini { --k: .25; position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--bg); border-bottom: 1px solid var(--line); }
 .sup-mini iframe { position: absolute; top: 0; left: 0; border: 0; transform: scale(var(--k)); transform-origin: 0 0; pointer-events: none; }
 .sup-mini.sin::after { content: "Sin vista previa"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--mut); }
-.sup-tx { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 16px; }
-.sup-tx header { display: flex; align-items: center; gap: 8px; }
-.sup-tx h3 { margin: 0; font-size: 15px; font-weight: var(--w-semi); color: var(--ink); }
+.sup-tx { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px 16px; }
+.sup-tx header { display: flex; align-items: flex-start; gap: 8px; }
+.sup-tx h3 { margin: 0; font-size: 15px; line-height: 1.35; font-weight: var(--w-semi); color: var(--ink); }
+.sup-tx header .nwt-badge { flex: none; }
+.sup-rol { position: absolute; top: 8px; left: 8px; z-index: 1; box-shadow: var(--sombra-2); border-radius: var(--r-pill); }
 .sup-tx h4 { margin: 4px 0 0; font-size: 12px; font-weight: var(--w-bold); color: var(--mut); }
 .sup-tx p, .sup-tx ul { margin: 0; font-size: 13px; line-height: 1.45; }
 .sup-tx ul { padding-left: 18px; }
@@ -403,10 +455,33 @@ body.con-pnl .pnl-velo { display: block; position: fixed; inset: 0 360px 0 0; z-
 
 /* Secciones de la fase 4 del plan (modelo IVC SVN): Para qué existe, Roles, Datos, Base técnica, Anexos, Responsive. */
 .sec-doc .sec-h2 { margin: 8px 0 0; font-size: 18px; color: var(--ink); }
+/* Mapa del proyecto: la etapa que se está viendo resalta; las demás se apagan sin desaparecer. */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mapa-donde { margin: 0 0 12px; font-size: 14px; color: var(--ink); }
+table.mapa { table-layout: fixed; min-width: 860px; }
+table.mapa thead th:first-child, table.mapa tbody th { width: 140px; }
+table.mapa th.mapa-e { vertical-align: bottom; color: var(--ink); }
+table.mapa th.mapa-e b { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.3; }
+table.mapa th.mapa-e small { display: block; margin-top: 2px; font-weight: var(--w-reg); color: var(--mut); }
+.mapa-n { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: var(--r-circulo); background: var(--line); color: var(--ink); font-size: 11px; }
+.mapa-ciclo { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; margin-top: 6px; font-size: 11px; font-weight: var(--w-reg); color: var(--mut); }
+.mapa-ciclo i { font-style: normal; opacity: .6; }
+.mapa-pin { display: inline-block; margin-bottom: 6px; padding: 2px 8px; border-radius: var(--r-pill); background: var(--v); color: var(--sobre-v); font-size: 11px; font-weight: var(--w-bold); }
+.mapa-pin--off { background: var(--line); color: var(--mut); }
+table.mapa td { padding: 10px 12px; vertical-align: top; font-size: 13px; line-height: 1.4; border-bottom: 1px solid var(--line); }
+/* Borde y no fondo: en tablas no va resaltado de color de fondo. */
+table.mapa .is-aqui { box-shadow: inset 2px 0 0 var(--v), inset -2px 0 0 var(--v); color: var(--ink); }
+table.mapa th.is-aqui { box-shadow: inset 2px 0 0 var(--v), inset -2px 0 0 var(--v), inset 0 2px 0 var(--v); }
+table.mapa tbody tr:last-child td.is-aqui { box-shadow: inset 2px 0 0 var(--v), inset -2px 0 0 var(--v), inset 0 -2px 0 var(--v); }
+table.mapa th.is-aqui .mapa-n { background: var(--v); color: var(--sobre-v); }
+table.mapa .is-fuera, table.mapa .is-antes, table.mapa .is-despues { color: var(--mut); }
+.mapa-h3 { margin: 20px 0 8px; font-size: 15px; color: var(--ink); }
+table.mapa-det th small { display: block; font-weight: var(--w-reg); color: var(--mut); }
+table.mapa-det td { padding: 10px 12px; vertical-align: top; font-size: 13px; line-height: 1.4; border-bottom: 1px solid var(--line); }
 .jtbd { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; counter-reset: jt; }
 .jtbd-t { counter-increment: jt; display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); }
-.jtbd-t h3 { margin: 0; font-size: 16px; color: var(--ink); }
-.jtbd-t h3::before { content: counter(jt); display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: var(--r-circulo); background: var(--v); color: var(--sobre-v); font-size: 12px; }
+.jtbd-t h3 { margin: 0; font-size: 16px; line-height: 1.35; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.jtbd-t h3::before { content: counter(jt); display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: var(--r-circulo); background: var(--v); color: var(--sobre-v); font-size: 12px; line-height: 1; font-variant-numeric: tabular-nums; }
 .jtbd-t dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; font-size: 14px; }
 .jtbd-t dt { font-weight: var(--w-semi); color: var(--mut); }
 .jtbd-t dd { margin: 0; }
