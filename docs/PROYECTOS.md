@@ -81,7 +81,7 @@ Es la única fuente del proyecto. El marco no lee nada más.
 | `apps[].mobile` | una de las dos | Plataforma móvil: mismos campos que `web`. |
 | `docs.historias` | no | Ruta a `docs/historias.json` (formato de `PLAN-DOCUMENTACION.md`, schema `motor/schema/docs/historias.schema.json`). La lista el panel, filtrada por rol. |
 | `docs.vistas` | no | Ruta a `docs/vistas.json`, el catálogo de vistas (schema `motor/schema/docs/vistas.schema.json`). Lo pinta la sección Superficie; las historias lo citan con `vistas[]`. |
-| `docs.fases[]` | no | `id`, `nombre`, `actual?`, `titulo?`, `pestanas[]`: cada una con `id`, `etiqueta` y **`url`** (una página del proyecto) **o `seccion`** (`historias` · `superficie` · `roles`, que pinta el marco desde JSON) con `fuente?` (por defecto `docs.historias` o `docs.vistas`). |
+| `docs.fases[]` | no | `id`, `nombre`, `actual?`, `titulo?`, `pestanas[]`: cada una con `id`, `etiqueta` y **`url`** (una página del proyecto) **o `seccion`** (`historias` · `superficie` · `flujos` · `roles`, que pinta el marco desde JSON) con `fuente?` (por defecto `docs.historias` o `docs.vistas`; `flujos` la exige) y `grupos?` (solo esos grupos de la fuente: así cada fase muestra lo suyo sin partir archivos). |
 
 Campos de `web` y `mobile`:
 
@@ -194,6 +194,7 @@ Otra capa: la app no sabe que existe. Las pestañas y fases salen de `docs.fases
 |---|---|---|
 | `historias` | `docs.historias` | Todas las historias, agrupadas y filtrables por rol, con criterios, adjuntos, Jira y botones a sus vistas o pantallas (abren la vista Demo con app, rol y pantalla). La misma fuente del panel. |
 | `superficie` | `docs.vistas` | El catálogo agrupado: una tarjeta por vista con miniatura en vivo (solo las visibles, máximo 3 cargando), app · plataforma · rol, para qué, contiene, acciones, estados, sus HU y «Abrir en la demo». |
+| `flujos` | `fuente` (`docs/flujos*.json`, schema `motor/schema/docs/flujos.schema.json`) + `docs.vistas` | Lienzo con zoom y arrastre: un carril por rol, cada nodo es una vista del catálogo en vivo (miniatura 1440×900, solo las visibles, de a 3), flechas de acción y de variante, cruces entre carriles en «Todos», lentes Producto (`d`, HU) y Técnica (`tec`, query). Clic: abre esa vista, con su variante, en la Demo. `previewQuery` se suma solo a las miniaturas. |
 | `roles` | `roles`, `capacidades`, `apps` | La matriz de capacidades y las apps por plataforma (lo mismo que la pestaña fija Roles). |
 
 Una vista del catálogo se declara con `app`, `plataforma?`, `rol?`, `pantalla?` (reusa la `query` y el `hash` de `apps[].pantallas`), `query?` y `ruta?`; con eso el marco arma la URL exacta. `registrar` avisa de fuentes que no existen, secciones desconocidas, y vistas con app, pantalla, rol o historia que no existen.

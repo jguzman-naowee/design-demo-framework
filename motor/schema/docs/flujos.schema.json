@@ -1,0 +1,166 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "flujos.schema.json",
+  "title": "Flujos de un proyecto",
+  "description": "docs/flujos*.json: lo pinta la sección Flujos como lienzo con las vistas en vivo. Cada nodo apunta a una vista del catálogo (docs/vistas.json) y puede sumar su propia query (una variante).",
+  "type": "object",
+  "required": [
+    "flujos"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "previewQuery": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Parámetros que se suman solo a las miniaturas (p. ej. preview=1 para que no escriban en el almacenamiento real)."
+    },
+    "flujos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "carriles",
+          "nodos"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "hu": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "carriles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "titulo": {
+                  "type": "string"
+                },
+                "rol": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "nodos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "carril",
+                "t"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "carril": {
+                  "type": "string"
+                },
+                "t": {
+                  "type": "string",
+                  "description": "Título del nodo."
+                },
+                "de": {
+                  "type": "string",
+                  "description": "Id del nodo padre en el mismo carril."
+                },
+                "camino": {
+                  "enum": [
+                    "principal",
+                    "aparte"
+                  ],
+                  "description": "principal: abre columna en el camino del carril; aparte: columna propia junto al padre (un caso); sin camino: variante apilada bajo el padre."
+                },
+                "rel": {
+                  "enum": [
+                    "accion"
+                  ],
+                  "description": "Flecha llena (navegación); por defecto las ramas son punteadas."
+                },
+                "et": {
+                  "type": "string",
+                  "description": "Etiqueta de la flecha."
+                },
+                "vista": {
+                  "type": "string",
+                  "description": "Id de docs/vistas.json."
+                },
+                "query": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "ruta": {
+                  "type": "string"
+                },
+                "d": {
+                  "type": "string",
+                  "description": "Qué se ve (lente Producto)."
+                },
+                "tec": {
+                  "type": "string",
+                  "description": "Cómo funciona (lente Técnica)."
+                },
+                "hu": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "cruces": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "de",
+                "a"
+              ],
+              "properties": {
+                "de": {
+                  "type": "string",
+                  "description": "carril:nodo"
+                },
+                "a": {
+                  "type": "string",
+                  "description": "carril:nodo"
+                },
+                "et": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

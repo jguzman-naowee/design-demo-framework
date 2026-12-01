@@ -1,6 +1,6 @@
 # Plan · Documentación generada por el marco
 
-Estado: **en curso**. Fase 2 (Historias, Superficie y el catálogo de vistas) hecha en el motor 1.2.0 (2026-12-01); el resto sigue como propuesta. Fecha: 2026-11-30. Toca el motor y el contrato: hay que coordinarlo con
+Estado: **en curso**. Fases 1 y 2 (Flujos, Historias, Superficie y el catálogo de vistas) hechas en el motor 1.2.0 (2026-12-01); Flujos solo en modo Vistas (sin carriles de lógica ni «Recorrer»); el resto sigue como propuesta. Fecha: 2026-11-30. Toca el motor y el contrato: hay que coordinarlo con
 quien lleva el ciclo de vida del motor antes de implementar.
 
 ## Qué se busca

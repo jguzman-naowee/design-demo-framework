@@ -86,6 +86,10 @@
           },
           "etiqueta": {
             "type": "string"
+          },
+          "grupo": {
+            "type": "string",
+            "description": "Agrupa la capacidad (p. ej. por fase). La pestaña Roles de una fase filtra por grupos."
           }
         },
         "additionalProperties": false
@@ -271,13 +275,21 @@
                       "enum": [
                         "historias",
                         "superficie",
+                        "flujos",
                         "roles"
                       ],
                       "description": "Sección que pinta el marco desde JSON; en lugar de url."
                     },
                     "fuente": {
                       "type": "string",
-                      "description": "Ruta del JSON de la sección. Por defecto: docs.historias o docs.vistas."
+                      "description": "Ruta del JSON de la sección. Por defecto: docs.historias (historias) o docs.vistas (superficie); flujos la exige."
+                    },
+                    "grupos": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Solo esos grupos de la fuente (historias y vistas por su «grupo»): para partir la documentación por fase sin partir archivos."
                     }
                   },
                   "additionalProperties": false,

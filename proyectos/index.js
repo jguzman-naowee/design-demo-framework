@@ -213,6 +213,12 @@ window.PROYECTOS = [
               "id": "superficie",
               "etiqueta": "Superficie",
               "seccion": "superficie"
+            },
+            {
+              "id": "flujos",
+              "etiqueta": "Flujos",
+              "seccion": "flujos",
+              "fuente": "docs/flujos.json"
             }
           ]
         }

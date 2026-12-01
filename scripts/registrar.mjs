@@ -65,17 +65,32 @@ function leerJSON(carpeta, ruta, av, que) {
   try { return JSON.parse(readFileSync(join(carpeta, ruta), "utf8")); } catch (e) { av.push(que + ": " + ruta + " no es JSON válido (" + e.message + ")"); return null; }
 }
 function avisosSecciones(p, carpeta) {
-  const av = [], d = p.docs || {}, SEC = ["historias", "superficie", "roles"];
+  const flujos = [];
+  const av = [], d = p.docs || {}, SEC = ["historias", "superficie", "flujos", "roles"];
   for (const f of d.fases || []) for (const t of f.pestanas || []) {
     if (!t.url && !t.seccion) av.push("docs " + f.id + "/" + t.id + ": falta «url» o «seccion»");
     if (t.seccion && !SEC.includes(t.seccion)) av.push("docs " + f.id + "/" + t.id + ": sección desconocida «" + t.seccion + "»");
     if (t.fuente && !existsSync(join(carpeta, t.fuente))) av.push("docs " + f.id + "/" + t.id + ": no existe " + t.fuente);
     if (t.seccion === "superficie" && !t.fuente && !d.vistas) av.push("docs " + f.id + "/" + t.id + ": Superficie sin docs.vistas");
+    if (t.seccion === "flujos" && !t.fuente) av.push("docs " + f.id + "/" + t.id + ": Flujos sin «fuente»");
+    if (t.seccion === "flujos" && t.fuente && existsSync(join(carpeta, t.fuente))) flujos.push(t.fuente);
   }
   if (!d.vistas) return av;
   const cat = leerJSON(carpeta, d.vistas, av, "vistas");
   if (!cat) return av;
   const vs = cat.vistas || {}, hus = new Set();
+  for (const ruta of [...new Set(flujos)]) {
+    const fj = leerJSON(carpeta, ruta, av, "flujos");
+    for (const fl of (fj && fj.flujos) || []) {
+      const cs = new Set((fl.carriles || []).map((c) => c.id)), ns = new Set((fl.nodos || []).map((n) => n.carril + ":" + n.id));
+      for (const n of fl.nodos || []) {
+        if (!cs.has(n.carril)) av.push(ruta + " " + n.id + ": carril desconocido «" + n.carril + "»");
+        if (n.vista && !vs[n.vista]) av.push(ruta + " " + n.id + ": vista desconocida «" + n.vista + "»");
+        if (n.de && !ns.has(n.carril + ":" + n.de)) av.push(ruta + " " + n.id + ": padre desconocido «" + n.de + "»");
+      }
+      for (const c of fl.cruces || []) for (const x of [c.de, c.a]) if (!ns.has(x)) av.push(ruta + ": cruce a un nodo desconocido «" + x + "»");
+    }
+  }
   const h = d.historias && existsSync(join(carpeta, d.historias)) ? leerJSON(carpeta, d.historias, [], "historias") : null;
   if (h) for (const x of h.historias || []) { hus.add(x.id); for (const v of x.vistas || []) if (!vs[v]) av.push("historias " + x.id + ": vista desconocida «" + v + "»"); }
   for (const [id, v] of Object.entries(vs)) {

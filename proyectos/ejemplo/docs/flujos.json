@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../motor/schema/docs/flujos.schema.json",
+  "flujos": [
+    {
+      "id": "base",
+      "titulo": "Recorrido base",
+      "carriles": [
+        {
+          "id": "rol-1",
+          "titulo": "Rol 1",
+          "rol": "rol-1"
+        }
+      ],
+      "nodos": [
+        {
+          "id": "inicio",
+          "carril": "rol-1",
+          "camino": "principal",
+          "t": "Inicio",
+          "vista": "inicio",
+          "d": "Punto de entrada de la app.",
+          "tec": "inicio de app-1",
+          "hu": [
+            "HU-01"
+          ]
+        },
+        {
+          "id": "segunda",
+          "carril": "rol-1",
+          "de": "inicio",
+          "camino": "principal",
+          "rel": "accion",
+          "et": "Ir a la segunda",
+          "t": "Segunda pantalla",
+          "vista": "segunda",
+          "d": "Pantalla de ejemplo.",
+          "hu": [
+            "HU-02"
+          ]
+        },
+        {
+          "id": "vacio",
+          "carril": "rol-1",
+          "de": "segunda",
+          "t": "Sin datos",
+          "vista": "segunda",
+          "query": {
+            "hoy": "vacio"
+          },
+          "d": "La misma pantalla sin datos."
+        }
+      ]
+    }
+  ]
+}
