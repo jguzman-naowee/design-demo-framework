@@ -2,6 +2,10 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.4.2 · sin publicar
+
+- Con un caso elegido el panel no pone velo: la app se ve mientras corre el caso y tocarla no cierra el panel.
+
 ## 1.4.1 · sin publicar
 
 - Paso con `abrir`: se pulsa solo si el objetivo no está todavía (alternativas `a || b`), para no cerrar un panel que ya estaba abierto.

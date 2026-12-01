@@ -440,3 +440,4 @@ body.con-pnl .pnl-velo { display: block; position: fixed; inset: 0 360px 0 0; z-
 .rsp-mini iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; pointer-events: none; background: var(--card); }
 .rsp-anchos figcaption { font-size: 12px; text-align: center; }
 .rol-c .rol-hu .nwt-badge, .sec-doc .hus .nwt-badge { white-space: nowrap; flex: none; }
+body.con-caso .pnl-velo { display: none; }

@@ -673,6 +673,7 @@
   }
   function reiniciarCaso() {
     S.caso = "";
+    document.body.classList.remove("con-caso");
     if (!R) return;
     const s = R.state;
     s.token++; s.busy = false; s.caso = null; s.i = 0;
@@ -686,6 +687,8 @@
     const want = lista(c.plataforma).filter((k) => platsApp(a).includes(k));
     if (want.length && !want.some((k) => ver()[k])) { S.plat = want[0]; pintarBarra(); escena(); }
     S.caso = id;
+    /* Con un caso elegido la app tiene que verse y no cerrar el panel al tocarla: sin velo. */
+    document.body.classList.add("con-caso");
     S.pant = ""; repintar("ctx", "pant");
     const T = superficieDe(c);
     hashes[T.dataset.surf] = "";
