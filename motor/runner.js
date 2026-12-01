@@ -20,12 +20,23 @@
     /* Coordenadas del elemento dentro del iframe a coordenadas del contenedor (el iframe puede ir escalado). */
     const rectOf = (T, el) => {
       const r = el.getBoundingClientRect(), f = T.frame.getBoundingClientRect(), k = f.width / T.frame.offsetWidth || 1, s = T.wrap.getBoundingClientRect();
-      return { x: f.left - s.left + r.left * k, y: f.top - s.top + r.top * k, w: r.width * k, h: r.height * k };
+      /* Con «>>» el elemento vive en un iframe interno: se suma dónde está cada iframe dentro del anterior. */
+      let ox = 0, oy = 0;
+      (el.__cadena || []).forEach((fr) => { const q = fr.getBoundingClientRect(); ox += q.left + fr.clientLeft; oy += q.top + fr.clientTop; });
+      return { x: f.left - s.left + (r.left + ox) * k, y: f.top - s.top + (r.top + oy) * k, w: r.width * k, h: r.height * k };
     };
-    const find = (T, sel) => {
-      const el = T.frame.contentDocument && T.frame.contentDocument.querySelector(sel);
-      if (!el) throw new Error("No se encontró «" + sel + "» en la pantalla.");
+    /* «iframe[name=x] >> .sel» entra a un iframe del mismo origen; espera un poco porque el interno carga después. */
+    const buscar = (T, sel) => {
+      const ps = String(sel).split(/\s*>>\s*/), cadena = [];
+      let d = T.frame.contentDocument;
+      for (let i = 0; i < ps.length - 1; i++) { const fr = d && d.querySelector(ps[i]); if (!fr) return null; cadena.push(fr); d = fr.contentDocument; }
+      const el = d && d.querySelector(ps[ps.length - 1]);
+      if (el) el.__cadena = cadena;
       return el;
+    };
+    const find = async (T, sel) => {
+      for (let t = 0; t < 25; t++) { const el = buscar(T, sel); if (el) return el; await sleep(200); }
+      throw new Error("No se encontró «" + sel + "» en la pantalla.");
     };
     const focus = async (T, el) => {
       el.scrollIntoView({ block: "center", behavior: RM ? "auto" : "smooth" });
@@ -42,7 +53,7 @@
       cfg.say(esc(st.body || ""));
       const T = cfg.target();
       if (st.t === "goto") { hideFx(); const w = waitLoad(T); await cfg.goto(st); await w; return; }
-      const el = find(T, st.sel), r = await focus(T, el);
+      const el = await find(T, st.sel), r = await focus(T, el);
       if (st.t === "click") {
         const { cur } = fx(T);
         cur.hidden = false;

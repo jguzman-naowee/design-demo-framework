@@ -2,6 +2,10 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.4.0 · sin publicar
+
+- **Casos dentro de iframes internos**: un `sel` con `>>` entra a un iframe del mismo origen (`iframe[name="maqueta"] >> #n2 .cell`); el runner espera a que cargue y ubica el resaltado y el cursor sumando la posición de cada iframe. Sirve para apps que montan su maqueta en un iframe propio.
+
 ## 1.3.0 · sin publicar
 
 - **Secciones del modelo IVC SVN** (fase 4 del plan): **Para qué existe** (`trabajos.json`: trabajo de fondo y JTBD con cuándo, quiero, para y «lo hacemos bien si»), **Roles** rehecha (tarjeta por rol con lo que puede, sus historias y «Ver la demo como…»; matriz rol × acción con `origen`), **Datos** (`datos.json`: entidades, campos, obligatoriedad y reglas), **Base técnica** (`tecnica.json`: alcance, decisiones y por confirmar), **Anexos** (`anexos.json`), **Responsive** (`responsive.json`: cada vista en vivo a 375, 768 y 1280 px más hallazgos), y **Cambios** y **Casos** como sección. Una sección declarada reemplaza a la pestaña fija del mismo nombre.

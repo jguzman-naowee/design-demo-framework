@@ -183,6 +183,7 @@ window.CASOS = [
 ```
 
 - `t`: `goto` (con `url` opcional), `click` o `note` (resalta sin pulsar).
+- `sel` puede entrar a un iframe interno del mismo origen con `>>`: `iframe[name="maqueta"] >> #n2 .cell`. El runner espera a que cargue (hasta 5 s) y ubica el resaltado sumando la posición de cada iframe.
 - `plataforma`: `"web"` o `"mobile"`. Sin ella, vale para la plataforma elegida.
 - Con `?dev=1` el modo dev da el selector de lo que se pulsa. Los pasos se prueban en un iframe del mismo origen, **por http** (no `file://`).
 
