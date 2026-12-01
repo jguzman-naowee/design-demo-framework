@@ -53,6 +53,11 @@
       cfg.say(esc(st.body || ""));
       const T = cfg.target();
       if (st.t === "goto") { hideFx(); const w = waitLoad(T); await cfg.goto(st); await w; return; }
+      /* abrir: «a || b», se pulsa la primera que exista solo si el objetivo todavía no está (un panel, una pestaña). */
+      if (st.abrir && !buscar(T, st.sel)) {
+        const alt = String(st.abrir).split("||").map((x) => x.trim()).map((x) => buscar(T, x)).find(Boolean);
+        if (alt) { alt.click(); for (let t = 0; t < 15 && !buscar(T, st.sel); t++) await sleep(150); }
+      }
       const el = await find(T, st.sel), r = await focus(T, el);
       if (st.t === "click") {
         const { cur } = fx(T);

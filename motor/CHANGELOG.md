@@ -2,6 +2,10 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.4.1 · sin publicar
+
+- Paso con `abrir`: se pulsa solo si el objetivo no está todavía (alternativas `a || b`), para no cerrar un panel que ya estaba abierto.
+
 ## 1.4.0 · sin publicar
 
 - **Casos dentro de iframes internos**: un `sel` con `>>` entra a un iframe del mismo origen (`iframe[name="maqueta"] >> #n2 .cell`); el runner espera a que cargue y ubica el resaltado y el cursor sumando la posición de cada iframe. Sirve para apps que montan su maqueta en un iframe propio.
