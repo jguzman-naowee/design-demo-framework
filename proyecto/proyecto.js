@@ -749,12 +749,14 @@
 
   /* ── Vista Casos ── */
   let sel = 0;
-  function pintarCasos(destino) {
+  /* t.grupos (sección de una fase): solo los casos con ese «grupo»; los que no lo traen salen en todas. */
+  function pintarCasos(destino, t) {
     const dst = destino || vista;
     dst.innerHTML = '<div class="wrap"><p class="mu">Cargando…</p></div>';
     Promise.all(apps.map(cargarCasos)).then((arr) => {
       if (!dst.isConnected || S.v !== "docs" || S.d !== "casos") return;
-      const todos = [].concat.apply([], arr);
+      const gs = t && t.grupos && t.grupos.length ? t.grupos : null;
+      const todos = [].concat.apply([], arr).filter((c) => !gs || !c.grupo || gs.includes(c.grupo));
       if (!todos.length) { dst.innerHTML = M.vacio("Sin casos"); return; }
       const i0 = todos.findIndex((c) => c.app === S.app && c.id === S.caso);
       if (i0 > -1) sel = i0;
@@ -889,7 +891,7 @@
 
   function pintarSeccion(t, dst) {
     if (t.seccion === "cambios") return pintarCambios(dst);
-    if (t.seccion === "casos") return pintarCasos(dst);
+    if (t.seccion === "casos") return pintarCasos(dst, t);
     if (t.seccion === "roles") {
       const h = P.docs && P.docs.historias ? cargarJSON(P.docs.historias).catch(() => null) : Promise.resolve(null);
       dst.innerHTML = '<div class="wrap"><p class="mu">Cargando…</p></div>';

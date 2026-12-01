@@ -2,6 +2,10 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.4.4 · sin publicar
+
+- Casos por fase: la sección `casos` con `grupos` muestra solo los casos con ese `grupo` (un caso sin `grupo` sale en todas).
+
 ## 1.4.3 · sin publicar
 
 - Roles: una historia sin `rol` (de varios roles) cuenta en las tarjetas de todos los roles que pueden algo en la fase.

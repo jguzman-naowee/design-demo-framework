@@ -186,6 +186,7 @@ window.CASOS = [
 - `sel` puede entrar a un iframe interno del mismo origen con `>>`: `iframe[name="maqueta"] >> #n2 .cell`. El runner espera a que cargue (hasta 5 s) y ubica el resaltado sumando la posición de cada iframe.
 - `abrir` (en `note` o `click`): selector que se pulsa **solo si `sel` todavía no está**, con alternativas `a || b` (un panel lateral, un menú, una pestaña).
 - `plataforma`: `"web"` o `"mobile"`. Sin ella, vale para la plataforma elegida.
+- `grupo` (opcional): la sección `casos` de una fase con `grupos` muestra solo los suyos.
 - Con `?dev=1` el modo dev da el selector de lo que se pulsa. Los pasos se prueban en un iframe del mismo origen, **por http** (no `file://`).
 
 ## Documentación
