@@ -7,8 +7,10 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => [].slice.call((r || document).querySelectorAll(s));
   const Q = new URLSearchParams(location.search);
-  const VISTAS = [["demo", "Demo"], ["casos", "Casos"], ["roles", "Roles"], ["docs", "Documentación"], ["cambios", "Cambios"]];
-  const ANCHOS = [["375", "375"], ["768", "768"], ["1280", "1280"], ["fit", "Ajustar"], ["cmp", "Comparar"]];
+  const VISTAS = [["demo", "Demo"], ["docs", "Documentación"]];
+  /* Casos, Roles y Cambios viven como pestañas fijas de Documentación (DC-036, DC-037). */
+  const DOC_FIJAS = [["casos", "Casos"], ["roles", "Roles"], ["cambios", "Cambios"]];
+  const ANCHOS = [["375", "375"], ["768", "768"], ["1280", "1280"], ["1920", "Full HD"], ["fit", "Ajustar"], ["cmp", "Comparar"]];
   const PLAT = { web: "Web", mobile: "Móvil" };
 
   const P = M.PROYECTOS.find((x) => x.id === Q.get("p"));
@@ -26,7 +28,8 @@
   const lista = (v) => [].concat(v == null ? [] : v);
 
   /* ── Estado ── */
-  const S = { v: "demo", app: "", plat: "", w: "fit", rol: "", esc: "", pant: "", f: Q.get("f") || "", d: Q.get("d") || "", caso: "", dev: Q.get("dev") === "1" };
+  const S = { v: "demo", app: "", plat: "", w: "fit", rol: "", esc: "", pant: "", f: Q.get("f") || "", d: Q.get("d") || "", caso: "", dev: Q.get("dev") === "1", modo: Q.get("modo") === "presentar" ? "presentar" : "" };
+  if (["casos", "roles", "cambios"].includes(Q.get("v"))) { S.d = Q.get("v"); Q.set("v", "docs"); }
   const hashes = { web: "", mobile: "" };
   const appActual = () => apps.find((a) => a.id === S.app) || null;
   const pantallasDe = (a) => (a && a.pantallas || []).filter((x) => !x.roles || x.roles.includes(S.rol));
@@ -35,8 +38,9 @@
 
   function rolInicial(a) {
     const ps = platsApp(a), k = ps.includes(S.plat) ? S.plat : ps[0];
-    const r = a.rolInicial || (k && a[k].rolInicial) || "";
-    return rolesApp(a).some((x) => x.id === r) ? r : "";
+    const r = a.rolInicial || (k && a[k].rolInicial) || "", rs = rolesApp(a);
+    // Sin «Público» implícito: si la app no declara un rol válido, entra con el primero.
+    return rs.some((x) => x.id === r) ? r : (rs[0] ? rs[0].id : "");
   }
   /* Ajusta plataforma, ancho, rol y escenario a lo que la app declara. */
   function ajustarApp(url) {
@@ -48,7 +52,7 @@
     if (S.plat === "ambos" && S.w === "cmp") S.w = "fit";
     const ini = rolInicial(a), ok = (r) => rolesApp(a).some((x) => x.id === r);
     const c = url ? (Q.has("rol") ? Q.get("rol") : ini) : (S.rol && ok(S.rol) ? S.rol : ini);
-    S.rol = c === "" || ok(c) ? c : ini;
+    S.rol = ok(c) ? c : ini;
     const es = a.escenarios || [], e = url ? Q.get("esc") : "";
     S.esc = es.some((x) => x.valor === e) ? e : (es[0] ? es[0].valor : "");
     S.caso = url ? Q.get("caso") || "" : "";
@@ -73,6 +77,7 @@
     if (S.f) q.set("f", S.f);
     if (S.d) q.set("d", S.d);
     if (S.dev) q.set("dev", "1");
+    if (S.modo && S.v === "demo") q.set("modo", S.modo);
     try { history.replaceState(null, "", "?" + q); } catch (e) { /* sin historial */ }
   }
 
@@ -84,25 +89,40 @@
   }
 
   /* ── Estructura ── */
-  const crumb = () => '<span class="crumb">' + M.migas([["Proyectos", "../index.html?todos"], [P.nombre]]) + (P.fase ? M.insignia(esc(P.fase), "neutral", { variante: "loud" }) : "") + "</span>";
-  root.innerHTML = M.header("../", crumb(), M.pestanas("Vistas", VISTAS, "", "v")) +
+  /* Volver a los proyectos con un botón de ícono en lugar de la miga «Proyectos ›» (DC-050, DC-051). */
+  const IC_ATRAS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
+  const IC_PRESENTAR = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  const IC_SALIR = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+  const atras = '<span class="nwt-icon-button atras" nwt-variant="mute"><a class="nwt-icon-button__content" href="../index.html?todos" aria-label="Volver a proyectos" title="Volver a proyectos">' + IC_ATRAS + "</a></span>";
+  const crumb = () => '<span class="crumb">' + M.migas([[P.nombre]]) + '<span class="crumb-plat" id="platHdr"></span></span>';
+  root.innerHTML = M.header("../", crumb(), M.pestanas("Vistas", VISTAS, "", "v"), { antes: atras,
+    acciones: "" }) +
     '<div class="nwt-subheader tool" id="tool" role="toolbar" aria-label="Demo" hidden></div><main class="vista" id="vista"></main>' +
     '<aside class="pnl" id="pnl" aria-label="Configuraciones"></aside>';
   const tool = $("#tool"), vista = $("#vista"), pnl = $("#pnl"), navVistas = $(".top .nwt-tabs");
   document.title = P.nombre + " · " + M.DEMO.nombre;
 
+  /* Configuraciones solo se muestra donde hay algo que configurar. */
+  function cfgDisponible() { const b = $("#cfg"); if (b) b.hidden = !(S.v === "demo" ? appActual() : $("iframe.docframe", vista)); }
   function mostrar(v) {
     abrir(false);
     if (R) { R.state.token++; R = null; }
     S.v = v;
+    if (v !== "demo") presentar(false, true);
     M.activarPestana(navVistas, v, "v");
     M.indicadores(navVistas);
     tool.hidden = v !== "demo";
+    platHdr();
     vista.className = "vista" + (v === "demo" ? " demo" : "");
     vista.innerHTML = "";
-    ({ demo: pintarDemo, casos: pintarCasos, roles: pintarRoles, docs: pintarDocs, cambios: pintarCambios })[v]();
+    ({ demo: pintarDemo, docs: pintarDocs })[v]();
+    cfgDisponible();
     sync();
   }
+  /* Configuraciones es una opción más de la navegación; abre el panel en vez de cambiar de vista (DC-066). */
+  $(".nwt-tabs__indicator", navVistas).insertAdjacentHTML("beforebegin", '<button type="button" class="nwt-tabs__tab nwt-tabs__tab--auto tab-cfg" id="cfg" aria-expanded="false" aria-controls="pnl">' +
+    '<span class="nwt-tabs__label">' + M.ICON.sliders + '<span class="nwt-tabs__label-text">Configuraciones Demo</span></span></button>');
+  $("#cfg").addEventListener("click", () => abrir(!pnl.classList.contains("open")));
   navVistas.addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (b && b.dataset.v !== S.v) mostrar(b.dataset.v); });
 
   /* ── Casos: se cargan con <script> porque cada archivo escribe el mismo global ── */
@@ -140,12 +160,12 @@
     if (S.esc) u.searchParams.set(ep, S.esc);
     const pa = o.rel == null ? pantallaActual() : null;
     if (pa) Object.keys(pa.query || {}).forEach((x) => u.searchParams.set(x, pa.query[x]));
-    /* Con el marco, la app oculta su panel propio; «Abrir solo» la deja como viene. */
+    /* Con el marco, la app oculta su panel propio; «Abrir en pestaña nueva» la deja como viene. */
     if (!o.solo) u.searchParams.set(c.marcoParam || "marco", "1");
     if (!o.sinHash && (hashes[k] || (pa && pa.hash))) u.hash = hashes[k] || pa.hash;
     return u.href;
   }
-  const frames = () => $$(".stage iframe", vista);
+  const frames = () => $$(".stage iframe, iframe.docframe", vista);
   const claveDe = (fr) => fr.closest("[data-surf]").dataset.surf;
   const primera = () => (ver().web ? "web" : ver().mobile ? "mobile" : "");
   const actualizarSolo = () => { const l = $("#solo"), k = primera(); if (l && k) l.href = urlSup(k, { solo: true }); };
@@ -159,6 +179,16 @@
     actualizarSolo();
   }
 
+  /* Un ancho fijo que no cabe (p. ej. Full HD) se escala para entrar entero en el escenario (DC-072). */
+  function escalar() {
+    const st = $("#stage"), w = st && $('[data-surf="web"]:not([data-sec])', st);
+    if (!w) return;
+    const fijo = !(S.w === "fit" || S.w === "cmp"), disp = st.clientWidth - 32, z = fijo && +S.w > disp ? disp / +S.w : 1;
+    w.style.zoom = z === 1 ? "" : String(z);
+    w.style.height = z === 1 ? "" : Math.round((st.clientHeight - 32) / z) + "px";
+    w.title = z === 1 ? "" : "Escalado al " + Math.round(z * 100) + " %";
+  }
+  addEventListener("resize", escalar);
   let sig = "";
   function escena(forzar) {
     const st = $("#stage"), a = appActual(), v = ver(), cmp = v.web && S.w === "cmp";
@@ -181,42 +211,49 @@
       }));
     }
     const w = $('[data-surf="web"]:not([data-sec])', st);
-    if (w) { const fit = S.w === "fit" || S.w === "cmp"; w.classList.toggle("fill", fit); w.style.width = fit ? "" : S.w + "px"; }
+    if (w) { const fit = S.w === "fit" || S.w === "cmp"; w.classList.toggle("fill", fit); w.style.width = fit ? "" : S.w + "px"; escalar(); }
     actualizarSolo();
   }
 
   /* ── Barra de la demo ── */
   const seg = (lbl, opts, cur, k) => M.segmento(lbl, opts.map((o) => [o[0], esc(o[1])]), cur, (o) => ({ "data-k": k, "data-v": o[0], "data-foco": k + ":" + o[0] }));
-  /* «Ver como»: el chip es NwtTag; el <button> que lo envuelve da el objetivo de 44 px. */
-  const chip = (v, html, on, extra) => '<button type="button" class="chip" data-k="rol" data-v="' + esc(v) + '" data-foco="rol:' + esc(v) + '" aria-pressed="' + on + '"' + (extra || "") +
-    '><span class="nwt-tag' + (on ? " nwt-tag--active" : "") + (v === "" ? " pub" : "") + '" nwt-size="large">' + html + "</span></button>";
 
   function barra() {
     const a = appActual(), ps = platsApp(a);
     let h = "";
-    if (apps.length > 1) h += M.selector("selApp", "App", apps.map((x) => [x.id, x.nombre || x.id]), a.id, "app");
     if (ps.length > 1) h += seg("Plataforma", [["web", "Web"], ["mobile", "Móvil"], ["ambos", "Ambos"]], S.plat, "plat");
-    else if (ps.length) h += '<span class="fila">' + M.badges(ps) + "</span>";
-    if (ver().web) h += seg("Ancho", ANCHOS.filter((x) => !(x[0] === "cmp" && S.plat === "ambos")), S.w, "w");
-    h += '<div class="pills" role="group" aria-label="Ver como"><span class="lbl">Ver como</span>' + chip("", M.ICON.globe + "Público", S.rol === "") +
-      rolesApp(a).map((r) => chip(r.id, esc(r.etiqueta), S.rol === r.id, ' title="' + esc(r.desc || "") + '"')).join("") + "</div>";
-    const acc = M.boton("Abrir solo " + M.ICON.out, { href: "about:blank", variante: "quiet", attrs: { id: "solo", target: "_blank", rel: "noopener" } }) +
-      M.boton(M.ICON.sliders + "Configuraciones", { attrs: { id: "cfg", "aria-expanded": "false", "aria-controls": "pnl" } });
-    return '<div class="nwt-subheader__content"><div class="nwt-subheader__body">' + h + '</div><div class="nwt-subheader__actions">' + acc + "</div></div>";
+    // «Comparar» deja de ser un ancho: es un botón junto a Presentar (DC-079).
+    if (ver().web) h += seg("Ancho", ANCHOS.filter((x) => x[0] !== "cmp"), S.w === "cmp" ? "" : S.w, "w");
+    const IC_CMP = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="13" height="12" rx="1.5"/><rect x="17" y="8" width="5" height="11" rx="1"/><path d="M6 21h5"/></svg>';
+    const cmpOn = S.w === "cmp", cmpOk = ver().web && S.plat !== "ambos";
+    const acc = (cmpOk ? M.boton(IC_CMP + "Comparar", { variante: "mute", attrs: { id: "comparar", "nwt-size": "small", "aria-pressed": String(cmpOn), title: "Ver escritorio y 375 px lado a lado" } }) : "") +
+      M.boton(IC_PRESENTAR + "Presentar", { variante: "mute", attrs: { id: "presentar", "nwt-size": "small", title: "Llenar la ventana con la app (Esc para volver)" } });
+    /* Plegador a la izquierda; plegada, solo asoma una franja con un botón de 16 px para volver a abrirla (DC-059). */
+    const ICP = (d) => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+    const plegar = M.botonIcono(ICP("M6 15l6-6 6 6"), "Ocultar la barra de la demo", { attrs: { id: "plegar", title: "Ocultar la barra de la demo" } });
+    return '<button type="button" class="tool-abrir" id="desplegar" aria-label="Mostrar la barra de la demo" title="Mostrar la barra de la demo">' + ICP("M6 9l6 6 6-6") + "</button>" +
+      '<div class="nwt-subheader__content"><div class="nwt-subheader__body">' + plegar + h + "</div>" + '<div class="nwt-subheader__actions">' + acc + "</div></div>";
   }
-  const pintarBarra = () => { conFoco(() => { tool.innerHTML = barra(); }); M.indicadores(tool); actualizarSolo(); };
+  /* Con qué rol se está viendo la demo: en la cabecera, a la derecha de la plataforma (DC-068, DC-080). */
+  const viendo = () => { const r = roles.find((x) => x.id === S.rol); return r ? '<span class="viendo" aria-live="polite">Viendo como <b>' + esc(r.etiqueta) + "</b></span>" : ""; };
+  const pintarBarra = () => { conFoco(() => { tool.innerHTML = barra(); }); M.indicadores(tool); actualizarSolo(); platHdr(); };
+  const platHdr = () => { const el = $("#platHdr"), a = appActual(); if (el) el.innerHTML = a && S.v === "demo" ? M.badges(platsApp(a)) + viendo() : ""; };
 
   tool.addEventListener("click", (e) => {
+    if (e.target.closest("#plegar")) { tool.classList.add("plegada"); $("#desplegar").focus(); return; }
+    if (e.target.closest("#desplegar")) { tool.classList.remove("plegada"); $("#plegar").focus(); return; }
+    if (e.target.closest("#presentar")) return presentar(true);
+    if (e.target.closest("#comparar")) { S.w = S.w === "cmp" ? "fit" : "cmp"; pintarBarra(); escena(); sync(); return; }
     const b = e.target.closest("button[data-k]");
     if (b) {
       const k = b.dataset.k, v = b.dataset.v;
       if (k === "plat") { S.plat = v; if (v === "ambos" && S.w === "cmp") S.w = "fit"; pintarBarra(); escena(); }
       if (k === "w") { S.w = v; pintarBarra(); escena(); }
-      if (k === "rol") { S.rol = v; if (!pantallaActual()) S.pant = ""; reiniciarCaso(); pintarBarra(); repintar("perfil", "pant", "hist"); recargar(); }
+      if (k === "rol") { S.rol = v; if (!pantallaActual()) S.pant = ""; reiniciarCaso(); pintarBarra(); repintar("perfil", "ctx", "tabs", "pant", "hist"); recargar(); }
       sync();
-    } else if (e.target.closest("#cfg")) abrir(true);
+    }
   });
-  tool.addEventListener("change", (e) => { if (e.target.id === "selApp") cambiarApp(e.target.value); });
+
 
   function cambiarApp(id) {
     S.app = id;
@@ -229,79 +266,170 @@
   /* ── Panel de la demo: el único centralizador de configuración y contenido ── */
   const sim = { grupos: [], visto: false };
   let hist = null;
-  const SECC = ["perfil", "pant", "hist", "sim", "esc", "casos", "datos"];
+  /* Un solo panel: lo del marco más lo que traía el panel propio de la demo (DC-055). */
+  /* Variante B: contexto fijo arriba y el resto en pestañas Simular · Historias · Pantallas. */
+  /* Orden fijo en todos los roles: estado de la fase (Ventana) → perfil (Ver como) → escenario → mapa. */
+  const SECC = ["perfil", "ctx", "tabs", "sim", "vercomo", "esc", "mapa", "pant", "hist", "casos"];
+  const TAB_DE = { vercomo: "sim", sim: "sim", esc: "sim", mapa: "sim", casos: "sim", pant: "pant", hist: "hist" };
   const grupo = (id, titulo, cuerpo) => '<section class="g" id="p-' + id + '" aria-label="' + esc(titulo) + '"><span class="lbl">' + esc(titulo) + "</span>" + cuerpo + "</section>";
 
+  const ic = (d) => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
+  const IC_INICIO = ic('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>');
+  const IC_RESET = ic('<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>');
+  const IC_MAPA = ic('<rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M6 9v6a3 3 0 0 0 3 3h6"/>');
+  const IC_COMPACTAR = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h8M6 7l5 5-5 5M22 12h-8M18 7l-5 5 5 5"/></svg>';
+  const IC_EMPUJAR = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12H8M13 6l-6 6 6 6M3 4v16"/></svg>';
+  const modoBtn = () => { const cp = document.body.classList.contains("pnl-compacto"), t = cp ? "Empujar la demo en vez de angostarla" : "Angostar la demo en vez de empujarla";
+    return M.botonIcono(cp ? IC_EMPUJAR : IC_COMPACTAR, t, { attrs: { id: "modoPnl", title: t, "aria-pressed": String(cp) } }); };
   function pintarPanel() {
     const a = appActual();
-    pnl.innerHTML = '<div class="h"><div><span class="lbl">Configuraciones</span><h2>' + esc(a.nombre || a.id) + "</h2></div>" + M.botonIcono(M.ICON.x, "Cerrar", { attrs: { id: "cerrar" } }) + "</div>" +
-      SECC.map((s) => '<div data-secc="' + s + '"></div>').join("");
+    /* Encabezado compacto con botones de ícono, como el panel de metodólogos (DC-044). */
+    if (!S.tab) S.tab = "sim";
+    const caja = (ss) => ss.map((s) => '<div data-secc="' + s + '"></div>').join("");
+    pnl.innerHTML = '<div class="ctx"><div class="h"><span class="ttl">Configuraciones</span><div class="acts">' +
+      M.botonIcono(IC_INICIO, "Ir al inicio de la app", { attrs: { id: "inicio", title: "Ir al inicio de la app" } }) +
+      M.botonIcono(IC_RESET, "Reiniciar la demo: borra los datos guardados", { attrs: { id: "reset", title: "Reiniciar la demo: borra los datos guardados" } }) + modoBtn() +
+      M.botonIcono(M.ICON.x, "Cerrar", { attrs: { id: "cerrar", title: "Cerrar" } }) + '</div></div><span class="ok-reset mu" id="okReset" role="status" aria-live="polite"></span>' +
+      caja(["perfil", "ctx"]) + "</div>" + caja(["tabs"]) +
+      ["sim", "hist", "pant"].map((t) => '<div class="tabp" role="tabpanel" id="tp-' + t + '" aria-labelledby="tb-' + t + '"' + (S.tab === t ? "" : " hidden") + ">" +
+        caja(SECC.filter((s) => TAB_DE[s] === t)) + "</div>").join("") +
+      '<p class="pie"><a class="nwt-textlink" id="solo" href="about:blank" target="_blank" rel="noopener">Abrir en pestaña nueva ↗</a></p>';
     SECC.forEach((s) => s !== "casos" && pintarSecc(s));
+    actualizarSolo();
     cargarCasos(a).then((cs) => { if (S.v === "demo" && appActual() === a && !R) seccCasos(cs, a); });
+  }
+  /* En Documentación el panel solo muestra los controles que publica la página abierta (DC-046). */
+  function pintarPanelDoc() {
+    pnl.innerHTML = '<div class="ctx"><div class="h"><span class="ttl">Configuraciones</span><div class="acts">' + modoBtn() + M.botonIcono(M.ICON.x, "Cerrar", { attrs: { id: "cerrar", title: "Cerrar" } }) + "</div></div></div>" +
+      '<div class="tabp"><div data-secc="sim"></div></div>';
+    repintar("sim");
   }
   /* Cada sección se repinta sola: así el runner de casos no se pierde al cambiar de rol o escenario. */
   function pintarSecc(s) {
     const el = $('[data-secc="' + s + '"]', pnl);
     if (!el) return;
-    const h = ({ perfil: seccPerfil, pant: seccPant, hist: seccHist, sim: seccSim, esc: seccEsc, datos: seccDatos })[s]();
-    conFoco(() => { el.innerHTML = h ? M.divisor() + h : ""; });
+    const h = ({ perfil: seccPerfil, ctx: seccCtx, tabs: seccTabs, vercomo: seccVerComo, sim: seccSim, mapa: seccMapa, pant: seccPant, hist: seccHist, esc: seccEsc })[s]();
+    conFoco(() => { el.innerHTML = h || ""; });
     M.indicadores(el);
   }
   const repintar = (...ss) => ss.forEach(pintarSecc);
 
+  /* Selector de rol propio (no nativo), con la anatomía de NwtDropdown: avatar genérico, rol y quién lo ocupa (DC-048). */
+  const IC_PERSONA = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4 20.5c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>';
+  function opcionesRol() {
+    const ops = [];
+    apps.forEach((a) => { const rs = rolesApp(a); rs.forEach((r) => ops.push({ v: a.id + "|" + r.id, t: r.etiqueta + (rs.length > 1 && apps.length > 1 ? " · " + (a.nombre || a.id) : ""), s: r.quien || r.desc || "" })); });
+    return ops;
+  }
+  const filaRol = (o) => '<span class="nwt-avatar rol-av" nwt-size="small"><span class="nwt-avatar__content">' + IC_PERSONA + '</span></span><span class="rol-tx"><b>' + esc(o.t) + "</b>" + (o.s ? "<small>" + esc(o.s) + "</small>" : "") + "</span>";
   function seccPerfil() {
-    const rs = rolesApp(appActual());
-    if (!rs.length) return "";
-    return grupo("perfil", "Ver como", '<div class="pills envuelve">' + chip("", M.ICON.globe + "Público", S.rol === "") + rs.map((r) => chip(r.id, esc(r.etiqueta), S.rol === r.id, ' title="' + esc(r.desc || "") + '"')).join("") + "</div>");
+    const ops = opcionesRol(), cur = ops.find((o) => o.v === S.app + "|" + S.rol) || ops[0];
+    if (!ops.length) return "";
+    const vc = sim.grupos.find((x) => x.id === "perfil"), vco = vc && (vc.opciones || []).find((o) => o.valor === vc.valor);
+    const curTx = vco ? Object.assign({}, cur, { t: cur.t + " · " + vco.etiqueta }) : cur;
+    return sinTitulo("perfil", '<div class="nwt-dropdown rol-dd" nwt-size="large"><div class="nwt-input-box"><div class="nwt-input-box__content"><div class="nwt-input-box__control">' +
+      '<button type="button" class="nwt-dropdown__content rol-btn" id="rolBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="rolLista" aria-label="Rol: ' + esc(curTx.t) + '" data-foco="rol">' + filaRol(curTx) +
+      '<span class="rol-chev" aria-hidden="true">' + M.ICON.chev + "</span></button></div></div></div>" +
+      '<div class="nwt-dropdown__list nwt-dropdown__list--bottom" id="rolLista" hidden><ul class="nwt-dropdown__options" role="listbox" aria-label="Rol">' +
+      ops.map((o) => '<li class="nwt-dropdown__option rol-op" role="option" tabindex="-1" data-rolv="' + esc(o.v) + '" aria-selected="' + (o === cur) + '">' + filaRol(o) + "</li>").join("") + "</ul></div></div>");
+  }
+  function listaRol(on) {
+    const l = $("#rolLista", pnl), b = $("#rolBtn", pnl);
+    if (!l || !b) return;
+    l.hidden = !on; b.setAttribute("aria-expanded", String(on));
+    b.classList.toggle("abierto", on);
+    if (on) ($('[aria-selected="true"]', l) || $("li", l)).focus();
+  }
+  const hayHist = () => !!(P.docs && P.docs.historias);
+  const sinTitulo = (id, cuerpo) => '<section class="g" id="p-' + id + '">' + cuerpo + "</section>";
+  const histRol = () => ((hist && hist.historias) || []).filter((h) => !S.rol || !h.rol || h.rol === S.rol);
+  /* Pantalla abierta: le da nombre a lo que se simula. */
+  function seccCtx() {
+    const p = pantallaActual();
+    return '<p class="ctx-p mu">Pantalla ' + (p ? (p.codigo ? M.insignia(esc(p.codigo), "primary", { variante: "loud", clase: "num" }) : "") + '<span class="ctx-t">' + esc(p.titulo) + "</span>" : '<span class="ctx-t">Inicio de la app</span>') + "</p>";
+  }
+  function seccTabs() {
+    const np = pantallasDe(appActual()).length, nh = hayHist() ? (hist && !hist.cargando && !hist.error ? histRol().length : "") : null;
+    const ts = [["sim", "Simular", null], nh !== null && ["hist", "Historias", nh], np && ["pant", "Pantallas", np]].filter(Boolean);
+    if (!ts.some((t) => t[0] === S.tab)) S.tab = "sim";
+    return '<div class="ptabs" role="tablist" aria-label="Contenido del panel">' + ts.map((t) => '<button type="button" role="tab" id="tb-' + t[0] + '" aria-controls="tp-' + t[0] + '" aria-selected="' + (S.tab === t[0]) + '" tabindex="' + (S.tab === t[0] ? 0 : -1) + '" data-tab="' + t[0] + '" data-foco="tab:' + t[0] + '">' + t[1] +
+      (t[2] !== null && t[2] !== "" ? '<span class="cnt">' + t[2] + "</span>" : "") + "</button>").join("") + "</div>";
+  }
+  function elegirTab(t) {
+    S.tab = t;
+    ["sim", "hist", "pant"].forEach((x) => { const p = $("#tp-" + x, pnl); if (p) p.hidden = x !== t; });
+    repintar("tabs");
   }
   function seccPant() {
     const ps = pantallasDe(appActual());
     if (!ps.length) return "";
-    return grupo("pant", "Pantallas", '<ul class="lista">' + ps.map((x) => '<li><button type="button" class="item" data-pant="' + esc(x.id) + '" aria-pressed="' + (x.id === S.pant) + '">' +
+    return sinTitulo("pant", '<ul class="lista">' + ps.map((x) => '<li><button type="button" class="item" data-pant="' + esc(x.id) + '" aria-pressed="' + (x.id === S.pant) + '">' +
       (x.codigo ? M.insignia(esc(x.codigo), x.id === S.pant ? "primary" : "neutral", { variante: "loud", clase: "num" }) : "") + "<span>" + esc(x.titulo) + "</span></button></li>").join("") + "</ul>");
   }
+  const resumenHU = (h) => (h.como || h.quiero || h.para ? [h.como && "Como " + h.como, h.quiero && "quiero " + h.quiero, h.para && "para " + h.para].filter(Boolean).join(", ") + "." : h.texto || "");
   function textoHU(h) {
-    const cqp = h.como || h.quiero || h.para ? [h.como && "Como " + h.como, h.quiero && "quiero " + h.quiero, h.para && "para " + h.para].filter(Boolean).join(", ") + "." : h.texto || "";
+    const cqp = resumenHU(h);
     const crit = (h.criterios || []).map((c) => "<li>" + esc(Array.isArray(c) ? "Dado " + c[0] + ", cuando " + c[1] + ", entonces " + c[2] : c) + "</li>").join("");
     const jira = h.jira ? (M.DEMO.jira ? '<a class="nwt-textlink" href="' + esc(M.DEMO.jira.replace(/\/?$/, "/") + h.jira) + '" target="_blank" rel="noopener">' + esc(h.jira) + " ↗</a>" : "<code>" + esc(h.jira) + "</code>") : "";
     const pant = (h.pantallas || []).map((id) => { const [ap, ps] = id.includes(":") ? id.split(":") : [S.app, id]; const app = apps.find((x) => x.id === ap), p = app && (app.pantallas || []).find((x) => x.id === ps);
       return p ? M.boton(esc(p.codigo || p.titulo), { variante: "quiet", attrs: { "data-ir": ap + ":" + ps, title: p.titulo } }) : ""; }).join("");
     return (cqp ? "<p>" + esc(cqp) + "</p>" : "") + (crit ? '<span class="lbl">Criterios</span><ul class="crit">' + crit + "</ul>" : "") +
-      ((h.adjuntos || []).length ? '<p class="mu">Adjuntos: ' + h.adjuntos.map(esc).join(" · ") + "</p>" : "") + (jira ? "<p>" + jira + "</p>" : "") + (pant ? '<div class="acts">' + pant + "</div>" : "");
+      ((h.adjuntos || []).length ? '<p class="mu">Adjuntos: ' + h.adjuntos.map(esc).join(" · ") + "</p>" : "") + (jira ? "<p>" + jira + "</p>" : "") +
+      '<div class="acts">' + (h.recorrido === false ? "" : M.boton("Ver recorrido", { attrs: { "data-hu": h.id } })) + pant + "</div>";
   }
   function seccHist() {
-    if (!(P.docs && P.docs.historias)) return "";
-    if (!hist) { cargarHist(); return grupo("hist", "Historias", '<p class="mu">Cargando…</p>'); }
-    if (hist.error) return grupo("hist", "Historias", '<p class="mu">No se pudieron cargar.</p>');
-    const hs = (hist.historias || []).filter((h) => !S.rol || !h.rol || h.rol === S.rol);
-    if (!hs.length) return grupo("hist", "Historias", '<p class="mu">Sin historias para este rol.</p>');
+    if (!hayHist()) return "";
+    if (!hist || hist.cargando) { cargarHist(); return sinTitulo("hist", '<p class="mu">Cargando…</p>'); }
+    if (hist.error) return sinTitulo("hist", '<p class="mu">No se pudieron cargar.</p>');
+    const hs = histRol();
+    if (!hs.length) return sinTitulo("hist", '<p class="mu">Sin historias para este rol.</p>');
     const gs = hist.grupos || [], tit = (id) => (gs.find((g) => g.id === id) || {}).titulo || "";
     let prev = null, h = "";
     hs.forEach((x) => {
       if (x.grupo !== prev && tit(x.grupo)) h += '<li class="sub mu">' + esc(tit(x.grupo)) + "</li>";
       prev = x.grupo;
-      h += '<li><details class="hu"><summary>' + M.insignia(esc(x.id), "neutral", { variante: "quiet", clase: "num" }) + "<span>" + esc(x.titulo) + "</span></summary>" + textoHU(x) + "</details></li>";
+      h += '<li><details class="hu"><summary>' + M.insignia(esc(x.id), "primary", { variante: "quiet", clase: "num" }) + '<span class="hu-t"><b>' + esc(x.titulo) + "</b>" +
+        (resumenHU(x) ? '<small class="mu">' + esc(resumenHU(x)) + "</small>" : "") + "</span></summary>" + textoHU(x) + "</details></li>";
     });
-    return grupo("hist", "Historias · " + hs.length, '<ul class="lista">' + h + "</ul>");
+    return sinTitulo("hist", '<p class="mu">Abra una para ver sus criterios; «Ver recorrido» resalta dónde verlos en la pantalla.</p><ul class="lista">' + h + "</ul>");
   }
   function cargarHist() {
     if (hist) return;
     hist = { cargando: true, historias: [] };
     fetch(new URL(P.docs.historias, base)).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((j) => { hist = j; }).catch(() => { hist = { error: true }; }).then(() => repintar("hist"));
+      .then((j) => { hist = j; }).catch(() => { hist = { error: true }; }).then(() => repintar("hist", "tabs"));
+  }
+  const segSim = (g) => M.segmento(g.etiqueta || g.id, (g.opciones || []).map((o) => [o.valor, esc(o.etiqueta)]), g.valor, (o) => ({ "data-sim": g.id, "data-val": o[0], "data-foco": "sim:" + g.id + ":" + o[0] }));
+  /* «Ver como» es el perfil dentro del rol (p. ej. Gestor o Auxiliar del delegado). */
+  function seccVerComo() {
+    const g = sim.grupos.find((x) => x.id === "perfil");
+    return g ? bloque("vercomo", "Ver como", segSim(g)) : "";
+  }
+  function seccMapa() {
+    const f = ((P.docs && P.docs.fases) || []).find((x) => (x.pestanas || []).some((t) => t.id === "flujos"));
+    return S.v === "demo" && f ? sinTitulo("mapa", '<button type="button" class="ir-mapa" id="verMapa" data-fase="' + esc(f.id) + '">' + IC_MAPA + "<span>Mapa de flujos del rol</span>" + M.ICON.chev + "</button>") : "";
+  }
+  /* Opciones con detalle van como tarjetas; sin detalle, segmento; más de tres, lista. */
+  const bloque = (id, titulo, cuerpo) => '<section class="b" id="p-' + id + '" aria-label="' + esc(titulo) + '"><h3>' + esc(titulo) + "</h3>" + cuerpo + "</section>";
+  function opcionesSim(g) {
+    const os = g.opciones || [], at = (o) => 'data-sim="' + esc(g.id) + '" data-val="' + esc(o.valor) + '" data-foco="sim:' + esc(g.id) + ":" + esc(o.valor) + '" aria-pressed="' + (o.valor === g.valor) + '"';
+    if (os.some((o) => o.detalle)) return '<div class="opts">' + os.map((o) => '<button type="button" class="opt" ' + at(o) + '><span class="dot" aria-hidden="true"></span><span class="ot"><b>' + esc(o.etiqueta) + "</b>" + (o.detalle ? "<small>" + esc(o.detalle) + "</small>" : "") + "</span></button>").join("") + "</div>";
+    if (os.length > 3) return '<ul class="lista">' + os.map((o) => '<li><button type="button" class="item" ' + at(o) + "><span>" + esc(o.etiqueta) + "</span></button></li>").join("") + "</ul>";
+    return segSim(g);
   }
   function seccSim() {
-    if (!sim.visto) return "";
-    if (!sim.grupos.length) return grupo("sim", "Simulación", '<p class="mu">Esta pantalla no tiene simulación.</p>');
-    return grupo("sim", "Simulación", sim.grupos.map((g) => '<div class="ancho"><span class="mu">' + esc(g.etiqueta || g.id) + "</span>" +
-      M.segmento(g.etiqueta || g.id, (g.opciones || []).map((o) => [o.valor, esc(o.etiqueta)]), g.valor, (o) => ({ "data-sim": g.id, "data-val": o[0], "data-foco": "sim:" + g.id + ":" + o[0] })) + "</div>").join(""));
+    const doc = S.v === "docs", gs = sim.grupos.filter((g) => g.id !== "perfil");
+    const vacio = '<p class="mu">' + (doc ? "Esta página no tiene opciones." : "Esta pantalla no tiene estados para simular.") + "</p>";
+    if (!sim.visto || !gs.length) return doc || sim.visto ? sinTitulo("sim", vacio) : "";
+    const cuerpo = gs.map((g) => bloque("sim-" + g.id, g.etiqueta || g.id, g.accion ?
+      M.boton(esc((g.opciones[0] || {}).etiqueta || g.id), { variante: "quiet", attrs: { "data-sim": g.id, "data-val": (g.opciones[0] || {}).valor || "", "data-foco": "sim:" + g.id } }) : opcionesSim(g))).join("");
+    return sinTitulo("sim", cuerpo);
   }
   function seccEsc() {
     const es = appActual().escenarios || [];
     if (!es.length) return "";
-    return grupo("esc", "Escenario", M.segmento("Escenario", es.map((x) => [x.valor, esc(x.etiqueta)]), S.esc, (o) => ({ "data-esc": o[0], "data-foco": "esc:" + o[0] })));
+    return bloque("esc", "Escenario", M.segmento("Escenario", es.map((x) => [x.valor, esc(x.etiqueta)]), S.esc, (o) => ({ "data-esc": o[0], "data-foco": "esc:" + o[0] })));
   }
-  const seccDatos = () => grupo("datos", "Datos", M.boton("Restablecer datos de la demo", { variante: "quiet", attrs: { id: "reset" } }) + '<span class="mu" id="okReset" role="status"></span>');
 
   const aFrames = (msg) => frames().forEach((fr) => { try { fr.contentWindow.postMessage(msg, "*"); } catch (e) { /* otro origen */ } });
   /* Sin «almacen» declarado se borra todo lo del iframe, menos lo que el marco guarda. */
@@ -314,29 +442,67 @@
     if (ap !== S.app) { S.app = ap; ajustarApp(false); S.pant = id; pintarDemo(); abrir(true); sync(); return; }
     S.pant = S.pant === id ? "" : id;
     hashes.web = hashes.mobile = "";
-    reiniciarCaso(); repintar("pant"); recargar(); sync();
+    reiniciarCaso(); repintar("ctx", "pant"); recargar(); sync();
   }
 
+  function elegirRol(v) {
+    const [ap, r] = v.split("|");
+    if (ap !== S.app) { S.app = ap; ajustarApp(false); S.rol = r; if (R) { R.state.token++; R = null; } pintarDemo(); sync(); $("#rolBtn") && $("#rolBtn").focus(); return; }
+    S.rol = r; if (!pantallaActual()) S.pant = ""; reiniciarCaso(); pintarBarra(); repintar("perfil", "ctx", "tabs", "pant", "hist"); recargar(); sync();
+    $("#rolBtn") && $("#rolBtn").focus();
+  }
+  /* Teclado del selector de rol: flechas recorren, Enter elige, Esc cierra solo la lista. */
+  pnl.addEventListener("keydown", (e) => {
+    const l = $("#rolLista", pnl);
+    if (!l || l.hidden) return;
+    const ops = $$("li", l), i = ops.indexOf(document.activeElement);
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); listaRol(false); $("#rolBtn").focus(); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); ops[(i + (e.key === "ArrowDown" ? 1 : -1) + ops.length) % ops.length].focus(); }
+    else if ((e.key === "Enter" || e.key === "Spacebar" || e.code === "Space") && i > -1) { e.preventDefault(); listaRol(false); elegirRol(ops[i].dataset.rolv); }
+  }, true);
+  /* Flechas entre pestañas, como pide el patrón ARIA de tablist. */
+  pnl.addEventListener("keydown", (e) => {
+    const t = e.target.closest('[role="tab"]');
+    if (!t || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+    const ts = $$('[role="tab"]', pnl), n = ts[(ts.indexOf(t) + (e.key === "ArrowRight" ? 1 : -1) + ts.length) % ts.length];
+    e.preventDefault(); elegirTab(n.dataset.tab); const f = $("#tb-" + n.dataset.tab, pnl); if (f) f.focus();
+  });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".rol-dd")) listaRol(false); });
   pnl.addEventListener("click", (e) => {
     if (e.target.closest("#cerrar")) return abrir(false);
+    if (e.target.closest("#rolBtn")) { const l = $("#rolLista", pnl); return listaRol(l && l.hidden); }
+    const op = e.target.closest("[data-rolv]");
+    if (op) { listaRol(false); return elegirRol(op.dataset.rolv); }
+    // Empujar es el modo por defecto en cada carga; compactar es la opción (DC-047).
+    if (e.target.closest("#modoPnl")) { document.body.classList.toggle("pnl-compacto");
+      const w = $("#modoPnl").closest(".nwt-icon-button"); w.outerHTML = modoBtn(); $("#modoPnl").focus(); return; }
     const b = e.target.closest("button");
     if (!b) return;
-    if (b.dataset.k === "rol") { S.rol = b.dataset.v; if (!pantallaActual()) S.pant = ""; reiniciarCaso(); pintarBarra(); repintar("perfil", "pant", "hist"); recargar(); sync(); }
+    if (b.dataset.k === "rol") { S.rol = b.dataset.v; if (!pantallaActual()) S.pant = ""; reiniciarCaso(); pintarBarra(); repintar("perfil", "ctx", "tabs", "pant", "hist"); recargar(); sync(); }
     else if (b.dataset.pant) irPantalla(S.app, b.dataset.pant);
     else if (b.dataset.ir) { const [ap, id] = b.dataset.ir.split(":"); S.pant = ""; irPantalla(ap, id); }
-    else if (b.dataset.sim) { const g = sim.grupos.find((x) => x.id === b.dataset.sim); if (g) g.valor = b.dataset.val; aFrames({ type: "demo-sim-set", id: b.dataset.sim, valor: b.dataset.val }); repintar("sim"); }
+    else if (b.dataset.sim) { const g = sim.grupos.find((x) => x.id === b.dataset.sim); if (g) g.valor = b.dataset.val; aFrames({ type: "demo-sim-set", id: b.dataset.sim, valor: b.dataset.val }); repintar("perfil", "vercomo", "sim"); }
+    else if (b.dataset.tab) elegirTab(b.dataset.tab);
+    else if (b.dataset.hu) { aFrames({ type: "demo-hu", id: b.dataset.hu }); abrir(false); }
+    else if (b.id === "verMapa") { S.f = b.dataset.fase; S.d = "flujos"; S.docHash = S.rol; mostrar("docs"); }
+    else if (b.id === "inicio") { S.pant = ""; hashes.web = hashes.mobile = ""; reiniciarCaso(); repintar("ctx", "pant"); recargar(); sync(); }
     else if (b.dataset.esc) { S.esc = b.dataset.esc; reiniciarCaso(); repintar("esc"); recargar(); sync(); }
     else if (b.id === "reset") {
       frames().forEach((fr) => { try { restablecer(fr); } catch (x) { /* otro origen */ } });
       hashes.web = hashes.mobile = "";
       reiniciarCaso();
       recargar();
-      $("#okReset").textContent = "Listo";
+      $("#okReset").textContent = "Datos de la demo reiniciados";
     }
   });
   let ultimoFoco = null;
+  /* Con el panel abierto un velo cubre la app; tocarlo cierra el panel (DC-064, ahora en todos los modos). */
+  const velo = document.createElement("div");
+  velo.className = "pnl-velo"; velo.setAttribute("aria-hidden", "true");
+  velo.addEventListener("click", () => abrir(false));
+  root.appendChild(velo);
   function abrir(on) {
-    if (on && (S.v !== "demo" || !appActual())) return;
+    if (on && !(S.v === "demo" ? appActual() : $("iframe.docframe", vista))) return;
     if (pnl.classList.contains("open") === on) return;
     pnl.classList.toggle("open", on);
     document.body.classList.toggle("con-pnl", on);
@@ -345,21 +511,89 @@
     if (on) { ultimoFoco = document.activeElement; $("#cerrar").focus(); aFrames({ type: "demo-sim-get" }); }
     else { const f = ultimoFoco && ultimoFoco.isConnected ? ultimoFoco : cfg; if (f) f.focus(); }
   }
+  /* Presentar: la app llena la ventana en la misma página; el panel sigue siendo el de Configuraciones. */
+  const ctl = document.createElement("div");
+  ctl.className = "presentar-ctl"; ctl.setAttribute("role", "toolbar"); ctl.setAttribute("aria-label", "Presentación"); ctl.hidden = true;
+  const IC_ASA = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
+  ctl.innerHTML = '<button type="button" class="asa" id="ctlAsa" aria-label="Mover el control: arrástrelo o use las flechas" title="Arrastre para moverlo">' + IC_ASA + "</button>" +
+    M.botonIcono(M.ICON.sliders, "Configuraciones", { attrs: { id: "ctlCfg", title: "Configuraciones (⌘⇧L)" } }) +
+    M.botonIcono(IC_SALIR, "Salir de la presentación", { attrs: { id: "ctlSalir", title: "Salir de la presentación (Esc)" } });
+  root.appendChild(ctl);
+  /* El control flota pegado a cualquier borde y se arrastra libremente; al soltarlo se imanta al borde más cercano (DC-063). */
+  const POS_KEY = "marco-ctl-pos", MARGEN = 16;
+  let pos = { borde: "abajo", t: 1 };
+  try { const g = JSON.parse(localStorage.getItem(POS_KEY) || "null"); if (g && /^(arriba|abajo|izq|der)$/.test(g.borde)) pos = { borde: g.borde, t: Math.min(1, Math.max(0, +g.t || 0)) }; } catch (e) { /* sin almacenamiento */ }
+  function ubicar() {
+    if (ctl.hidden) return;
+    const lado = pos.borde === "izq" || pos.borde === "der";
+    ctl.classList.toggle("vertical", lado);
+    const w = ctl.offsetWidth, h = ctl.offsetHeight, W = innerWidth, H = innerHeight;
+    const x = lado ? (pos.borde === "izq" ? MARGEN : W - w - MARGEN) : MARGEN + pos.t * (W - w - 2 * MARGEN);
+    const y = lado ? MARGEN + pos.t * (H - h - 2 * MARGEN) : (pos.borde === "arriba" ? MARGEN : H - h - MARGEN);
+    Object.assign(ctl.style, { left: x + "px", top: y + "px", right: "auto", bottom: "auto" });
+  }
+  function imantar(x, y) {
+    const w = ctl.offsetWidth, h = ctl.offsetHeight, W = innerWidth, H = innerHeight;
+    const d = { izq: x, der: W - (x + w), arriba: y, abajo: H - (y + h) };
+    pos.borde = Object.keys(d).reduce((a, b) => (d[b] < d[a] ? b : a));
+    const lado = pos.borde === "izq" || pos.borde === "der";
+    pos.t = lado ? (y - MARGEN) / Math.max(1, H - h - 2 * MARGEN) : (x - MARGEN) / Math.max(1, W - w - 2 * MARGEN);
+    pos.t = Math.min(1, Math.max(0, pos.t));
+    try { localStorage.setItem(POS_KEY, JSON.stringify(pos)); } catch (e) { /* sin almacenamiento */ }
+    ubicar();
+  }
+  let arrastre = null;
+  $("#ctlAsa", ctl).addEventListener("pointerdown", (e) => {
+    const r = ctl.getBoundingClientRect();
+    arrastre = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top };
+    e.target.setPointerCapture(e.pointerId); ctl.classList.add("moviendo"); e.preventDefault();
+  });
+  $("#ctlAsa", ctl).addEventListener("pointermove", (e) => {
+    if (!arrastre || e.pointerId !== arrastre.id) return;
+    const x = Math.min(innerWidth - ctl.offsetWidth, Math.max(0, e.clientX - arrastre.dx)), y = Math.min(innerHeight - ctl.offsetHeight, Math.max(0, e.clientY - arrastre.dy));
+    Object.assign(ctl.style, { left: x + "px", top: y + "px" });
+  });
+  const soltar = (e) => { if (!arrastre || e.pointerId !== arrastre.id) return; arrastre = null; ctl.classList.remove("moviendo"); const r = ctl.getBoundingClientRect(); imantar(r.left, r.top); };
+  $("#ctlAsa", ctl).addEventListener("pointerup", soltar);
+  $("#ctlAsa", ctl).addEventListener("pointercancel", soltar);
+  /* Teclado: las flechas llevan el control al borde de esa dirección. */
+  $("#ctlAsa", ctl).addEventListener("keydown", (e) => {
+    const b = { ArrowLeft: "izq", ArrowRight: "der", ArrowUp: "arriba", ArrowDown: "abajo" }[e.key];
+    if (!b) return;
+    e.preventDefault(); pos.borde = b; try { localStorage.setItem(POS_KEY, JSON.stringify(pos)); } catch (x) { /* sin almacenamiento */ } ubicar();
+  });
+  addEventListener("resize", ubicar);
+  ctl.addEventListener("click", (e) => {
+    if (e.target.closest("#ctlCfg")) abrir(!pnl.classList.contains("open"));
+    else if (e.target.closest("#ctlSalir")) presentar(false);
+  });
+  function presentar(on, quieto) {
+    S.modo = on && S.v === "demo" && appActual() ? "presentar" : "";
+    document.body.classList.toggle("presentando", !!S.modo);
+    ctl.hidden = !S.modo;
+    ubicar();
+    if (quieto) return;
+    sync();
+    const f = S.modo ? $("#ctlSalir") : $("#presentar");
+    if (f) f.focus();
+  }
   /* El marco es otro documento: el atajo también se engancha dentro de cada iframe. */
   function atajo(e) {
     if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.code === "KeyL") { e.preventDefault(); abrir(!pnl.classList.contains("open")); }
     else if (e.key === "Escape" && pnl.classList.contains("open")) abrir(false);
+    // Si la app ya usó el Esc (cerrar su modal), no saca de la presentación.
+    else if (e.key === "Escape" && S.modo && !e.defaultPrevented) presentar(false);
   }
   document.addEventListener("keydown", atajo);
   window.addEventListener("message", (e) => {
     const fr = frames().find((f) => f.contentWindow === e.source);
     if (!fr || !e.data) return;
-    const s = fr.closest("[data-surf]");
-    if (e.data.type === "demo-ruta" && !s.hasAttribute("data-sec")) { hashes[s.dataset.surf] = String(e.data.hash || "").slice(0, 500); actualizarSolo(); }
+    const s = fr.closest("[data-surf]") || fr;
+    if (e.data.type === "demo-ruta" && s.dataset.surf && !s.hasAttribute("data-sec")) { hashes[s.dataset.surf] = String(e.data.hash || "").slice(0, 500); actualizarSolo(); }
     if (e.data.type === "demo-sim" && !s.hasAttribute("data-sec")) {
       sim.visto = true;
       sim.grupos = (Array.isArray(e.data.grupos) ? e.data.grupos : []).filter((g) => g && g.id && Array.isArray(g.opciones)).slice(0, 12);
-      repintar("sim");
+      repintar("perfil", "vercomo", "sim");
     }
     if (e.data.demo === "abrir-panel") abrir(true);
   });
@@ -425,7 +659,7 @@
     const want = lista(c.plataforma).filter((k) => platsApp(a).includes(k));
     if (want.length && !want.some((k) => ver()[k])) { S.plat = want[0]; pintarBarra(); escena(); }
     S.caso = id;
-    S.pant = ""; repintar("pant");
+    S.pant = ""; repintar("ctx", "pant");
     const T = superficieDe(c);
     hashes[T.dataset.surf] = "";
     await blanquear($("iframe", T));
@@ -475,6 +709,7 @@
     if (!a) { tool.innerHTML = ""; vista.innerHTML = M.vacio("Sin apps"); return; }
     tool.innerHTML = barra();
     M.indicadores(tool);
+    platHdr();
     vista.innerHTML = '<div class="stage" id="stage"></div>';
     const pedido = S.caso;
     escena(true);
@@ -484,19 +719,20 @@
 
   /* ── Vista Casos ── */
   let sel = 0;
-  function pintarCasos() {
-    vista.innerHTML = '<div class="wrap"><h1>Casos</h1><p class="mu">Cargando…</p></div>';
+  function pintarCasos(destino) {
+    const dst = destino || vista;
+    dst.innerHTML = '<div class="wrap"><p class="mu">Cargando…</p></div>';
     Promise.all(apps.map(cargarCasos)).then((arr) => {
-      if (S.v !== "casos") return;
+      if (!dst.isConnected || S.v !== "docs" || S.d !== "casos") return;
       const todos = [].concat.apply([], arr);
-      if (!todos.length) { vista.innerHTML = M.vacio("Sin casos"); return; }
+      if (!todos.length) { dst.innerHTML = M.vacio("Sin casos"); return; }
       const i0 = todos.findIndex((c) => c.app === S.app && c.id === S.caso);
       if (i0 > -1) sel = i0;
       if (sel >= todos.length) sel = 0;
       const nomApp = (id) => { const a = apps.find((x) => x.id === id); return a ? a.nombre || a.id : id; };
       const plats = (c) => { const a = apps.find((x) => x.id === c.app), ps = platsApp(a), ks = lista(c.plataforma).filter((k) => ps.includes(k)); return M.badges(ks.length ? ks : ps) || '<span class="mu">—</span>'; };
       const filas = todos.map((c, i) => '<tr class="clic' + (i === sel ? " sel" : "") + '" data-i="' + i + '"><th scope="row"><button type="button" class="lnk" aria-pressed="' + (i === sel) + '">' + esc(c.id) + " · " + esc(c.titulo) + "</button></th><td>" + esc(nomApp(c.app)) + "</td><td>" + plats(c) + '</td><td>' + (c.falta ? '<span class="cut" title="' + esc(c.falta) + '">' + esc(c.falta) + "</span>" : '<span class="mu">—</span>') + "</td></tr>").join("");
-      vista.innerHTML = '<div class="wrap"><h1>Casos</h1><div class="split"><div class="main">' +
+      dst.innerHTML = '<div class="wrap"><div class="split"><div class="main">' +
         M.tarjeta('<div class="tw"><table><thead><tr><th scope="col">Caso</th><th scope="col">App</th><th scope="col">Plataforma</th><th scope="col">Pendiente</th></tr></thead><tbody id="filas">' + filas + "</tbody></table></div>") +
         "</div>" + M.tarjeta("", { tag: "aside", attrs: { id: "detalle" }, attrsContenido: { id: "detalleIn", "aria-live": "polite" } }) + "</div></div>";
       const detalle = () => {
@@ -523,17 +759,16 @@
   }
 
   /* ── Vista Roles ── */
-  function pintarRoles() {
-    const pub = M.insignia(M.ICON.globe + "Público · sin rol", null, { variante: "loud", clase: "nwt-badge--off nwt-badge--bordered pub" });
-    let h = '<div class="wrap"><h1>Roles</h1>';
+  function pintarRoles(destino) {
+    let h = '<div class="wrap">';
     if (roles.length) {
       const ids = [];
       roles.forEach((r) => (r.puede || []).forEach((c) => { if (!ids.includes(c)) ids.push(c); }));
       const et = (id) => (caps.find((c) => c.id === id) || {}).etiqueta || id;
       h += M.tarjeta('<div class="tw"><table><thead><tr><th scope="col">Capacidad</th>' + roles.map((r) => '<th scope="col">' + esc(r.etiqueta) + "</th>").join("") + "</tr></thead><tbody>" +
         (ids.length ? ids.map((id) => '<tr><th scope="row">' + esc(et(id)) + "</th>" + roles.map((r) => ((r.puede || []).includes(id) ? "<td><b>Sí</b></td>" : '<td class="mu">No</td>')).join("") + "</tr>").join("") : '<tr><td colspan="' + (roles.length + 1) + '" class="mu">Sin capacidades</td></tr>') +
-        "</tbody></table></div><div>" + pub + "</div>", { tag: "section", cabeza: "<h2>Capacidades</h2>" });
-    } else h += "<div>" + pub + "</div>";
+        "</tbody></table></div>", { tag: "section", cabeza: "<h2>Capacidades</h2>" });
+    }
     const filas = [];
     apps.forEach((a) => {
       const ps = platsApp(a);
@@ -546,11 +781,12 @@
     });
     h += M.tarjeta('<div class="tw"><table><thead><tr><th scope="col">App</th><th scope="col">Plataforma</th><th scope="col">Roles</th><th scope="col">Diferencias</th></tr></thead><tbody>' +
       (filas.join("") || '<tr><td colspan="4" class="mu">Sin apps</td></tr>') + "</tbody></table></div>", { tag: "section", cabeza: "<h2>Apps</h2>" }) + "</div>";
-    vista.innerHTML = h;
+    (destino || vista).innerHTML = h;
   }
 
   /* ── Vista Cambios: proyecto.json → cambios, lo escribe npm run cambio ── */
-  function pintarCambios() {
+  function pintarCambios(destino) {
+    const vista = destino;
     const c = P.cambios || {}, pend = c.pendiente || [], vs = c.versiones || [];
     if (!pend.length && !vs.length) { vista.innerHTML = M.vacio("Sin cambios", "Se anotan con <code>npm run cambio</code>"); return; }
     const TIPO = { rompe: ["Rompe", "negative"], nuevo: ["Nuevo", "positive"], ajuste: ["Ajuste", "informative"], arreglo: ["Arreglo", "caution"] };
@@ -573,32 +809,40 @@
   /* ── Vista Documentación ── */
   function pintarDocs() {
     const fs = (P.docs && P.docs.fases) || [];
-    if (!fs.length) { vista.innerHTML = M.vacio("Sin documentación"); return; }
     vista.className = "vista docs";
-    const f = fs.find((x) => x.id === S.f) || fs.find((x) => x.actual) || fs[0], ts = f.pestanas || [];
+    const f = fs.find((x) => x.id === S.f) || fs.find((x) => x.actual) || fs[0] || { id: "", nombre: "Documentación" };
+    const ts = (f.pestanas || []).concat(DOC_FIJAS.map((x) => ({ id: x[0], etiqueta: x[1], fija: true })));
     const t = ts.find((x) => x.id === S.d) || ts[0];
     let dest = "";
-    if (t) {
+    if (t && !t.fija) {
       try {
         const u = new URL(t.url, base), i = String(t.id).indexOf("#");
         if (!u.hash && i > -1) u.hash = String(t.id).slice(i);
+        if (S.docHash && t.id === "flujos") { u.hash = S.docHash; S.docHash = ""; }
         if (/^https?:$/.test(u.protocol)) dest = u.href;
       } catch (e) { /* sin url válida */ }
     }
     const num = (x, i) => M.insignia(String(i + 1).padStart(2, "0"), x === t ? "primary" : "neutral", { size: "small", variante: x === t ? "loud" : "quiet", clase: "num" });
-    vista.innerHTML = '<div class="doc"><div class="fase">' +
+    vista.innerHTML = '<div class="doc nwt-subheader"><div class="fase">' +
       (fs.length > 1 ? M.selector("selFase", "Fase", fs.map((x) => [x.id, x.nombre || x.id]), f.id, "fase") : "<b>" + esc(f.nombre || f.id) + "</b>") +
       (f.titulo ? '<span class="mu">' + esc(f.titulo) + "</span>" : "") + "</div>" + M.divisor(true) + '<div class="dt">' +
       M.pestanas("Documentación", ts.map((x, i) => [x.id, x.etiqueta || x.id, num(x, i)]), t ? t.id : "", "d") + "</div>" +
-      M.boton("Abrir la demo →", { variante: "quiet", attrs: { id: "irDemo" } }) + "</div>" +
-      (dest ? '<iframe class="docframe" title="' + esc((t && t.etiqueta) || "Documentación") + '" src="' + esc(dest) + '"></iframe>' : M.vacio("Sin pestañas"));
+      M.boton("Abrir la demo →", { variante: "mute", attrs: { id: "irDemo", "nwt-size": "small" } }) +
+      "</div>" +
+      (t && t.fija ? '<div class="docfija" id="docFija"></div>' : dest ? '<iframe class="docframe" title="' + esc((t && t.etiqueta) || "Documentación") + '" src="' + esc(dest) + '"></iframe>' : M.vacio("Sin pestañas"));
+    if (t && t.fija) { S.d = t.id; ({ casos: pintarCasos, roles: pintarRoles, cambios: pintarCambios })[t.id]($("#docFija")); }
     M.indicadores(vista);
     $("#selFase") && $("#selFase").addEventListener("change", (e) => { S.f = e.target.value; S.d = ""; conFoco(pintarDocs); sync(); });
     $(".dt", vista).addEventListener("click", (e) => { const b = e.target.closest("button[data-d]"); if (b) { S.d = b.dataset.d; conFoco(pintarDocs); sync(); } });
     $("#irDemo").addEventListener("click", () => mostrar("demo"));
+    sim.grupos = []; sim.visto = false;
+    if (t && !t.fija) pintarPanelDoc(); else abrir(false);
+    cfgDisponible();
   }
 
   /* ── Arranque ── */
+  try { localStorage.removeItem("marco-pnl-compacto"); } catch (e) { /* sin almacenamiento */ }
   if (apps.length) { S.app = (apps.find((a) => a.id === Q.get("app")) || apps[0]).id; ajustarApp(true); }
   mostrar(VISTAS.some((x) => x[0] === Q.get("v")) ? Q.get("v") : "demo");
+  if (S.modo) presentar(true, true);
 })();

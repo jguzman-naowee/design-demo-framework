@@ -106,11 +106,14 @@
   });
 
   /* Cabecera: nombre del demo y cliente (NwtToolbar). Lo de abajo (proyectos) deriva de él. */
-  const header = (raiz, medio, tabs) =>
-    '<header class="nwt-toolbar top"><div class="nwt-toolbar__content"><div class="nwt-toolbar__body"><a class="brand" href="' + raiz + 'index.html?todos">' +
-    '<span class="nwt-avatar" nwt-size="small" nwt-variant="loud"><span class="nwt-avatar__content"><span>' + esc(ini) + "</span></span></span>" + esc(DEMO.nombre) + "</a>" +
-    (DEMO.cliente ? '<span class="cli">' + esc(DEMO.cliente) + "</span>" : "") + (medio ? divisor(true) + medio : "") + "</div>" +
-    (tabs ? '<div class="nwt-toolbar__actions">' + tabs + "</div>" : "") +
+  /* o.antes va antes de la marca (volver) y o.acciones antes del logo de Naowee (Configuraciones). */
+  const header = (raiz, medio, tabs, o) =>
+    '<header class="nwt-toolbar top"><div class="nwt-toolbar__content"><div class="nwt-toolbar__body">' + ((o && o.antes) || "") + '<a class="brand" href="' + raiz + 'index.html?todos">' +
+    (DEMO.logo ? '<img class="logo-demo" src="' + raiz + esc(DEMO.logo) + '" alt="' + esc(DEMO.cliente || DEMO.nombre) + '" height="40">'
+      : '<span class="nwt-avatar" nwt-size="small" nwt-variant="loud"><span class="nwt-avatar__content"><span>' + esc(ini) + "</span></span></span>") +
+    '<span class="brand-txt"><span>' + esc(DEMO.nombre) + "</span>" + (DEMO.cliente ? '<span class="cli">' + esc(DEMO.cliente) + "</span>" : "") + "</span></a>" +
+    (medio ? divisor(true) + medio : "") + "</div>" +
+    (tabs ? '<div class="nwt-toolbar__actions">' + tabs + "</div>" : "") + ((o && o.acciones) ? '<div class="top-acc">' + o.acciones + "</div>" : "") +
     '<img class="logo-nao" src="' + raiz + 'motor/img/naowee-logo.svg" alt="Naowee" width="106" height="20">' + "</div></header>";
 
   const plataformas = (p) => ["web", "mobile"].filter((k) => (p.apps || []).some((a) => a[k]));

@@ -142,11 +142,11 @@ Se definen **una vez**, en el proyecto. Cada plataforma declara cuáles consume 
 
 ## Barra de la demo
 
-Una sola línea bajo el navbar: **app · plataforma · responsive · Ver como · Abrir solo ↗ · Configuraciones**.
+Una sola línea bajo el navbar: **app · plataforma · responsive · Ver como · Presentar · Configuraciones**.
 
 | Control | Hace |
 |---|---|
-| Abrir solo ↗ | La app sola, a pantalla completa, sin marco. |
+| Presentar | La app llena la ventana en la misma página (`&modo=presentar`). Un control flotante abre Configuraciones o sale; Esc sale. «Abrir en pestaña nueva ↗», al pie del panel, abre la app sin marco. |
 | Configuraciones | El **panel de la demo** (ver abajo). Atajo ⌘/Ctrl+Shift+L; Esc cierra. |
 
 La interfaz no lleva copys largos (regla 18).

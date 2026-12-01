@@ -22,6 +22,7 @@
           "etiqueta": { "type": "string" },
           "ini": { "type": "string", "maxLength": 3, "description": "Iniciales." },
           "desc": { "type": "string" },
+          "quien": { "type": "string", "description": "Quién ocupa el rol en la vida real (subtítulo del selector)." },
           "puede": { "type": "array", "items": { "type": "string" }, "description": "Ids de capacidades." }
         },
         "additionalProperties": false

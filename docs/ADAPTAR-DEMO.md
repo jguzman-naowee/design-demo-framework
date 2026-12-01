@@ -50,7 +50,7 @@ Todos son opcionales. Sin ellos el marco funciona con menos comodidad.
 |---|---|
 | `parent.postMessage({ type: "demo-ruta", hash: location.hash }, "*")` en cada navegación | Conservar la ruta al cambiar de rol. |
 | `window.DEMO.restablecer()` | «Restablecer datos» del panel. Sin él, se borran las claves con el prefijo `apps[].almacen` (o todo menos `marco*`). |
-| Ocultar el panel propio si llega `?marco=1` | Que el panel del marco sea el único (regla 25). «Abrir solo» no manda el parámetro: la app sola sigue con su panel. |
+| Ocultar el panel propio si llega `?marco=1` | Que el panel del marco sea el único (regla 25). «Abrir en pestaña nueva» no manda el parámetro: la app sola sigue con su panel. |
 | `parent.postMessage({ type: "demo-sim", grupos: [{ id, etiqueta, valor, opciones: [{ valor, etiqueta }] }] }, "*")` | Controles de simulación de la pantalla en el panel. El marco responde `{ type: "demo-sim-set", id, valor }` y pide el estado con `{ type: "demo-sim-get" }`; una pantalla sin simulación manda `grupos: []`. |
 | `parent.postMessage({ demo: "abrir-panel" }, "*")` | Que la app abra Configuraciones. |
 
@@ -79,7 +79,7 @@ Publicar el repo completo, no solo `marco/`: la app y el marco deben salir del m
 
 | Síntoma | Causa y arreglo |
 |---|---|
-| El iframe sale en blanco | La app o su servidor manda `X-Frame-Options` o `Content-Security-Policy: frame-ancestors`. Quitarlo en el entorno de la demo. «Abrir solo ↗» abre la app sin marco. |
+| El iframe sale en blanco | La app o su servidor manda `X-Frame-Options` o `Content-Security-Policy: frame-ancestors`. Quitarlo en el entorno de la demo. «Abrir en pestaña nueva ↗» (pie del panel) abre la app sin marco. |
 | Los casos no pulsan nada | Origen distinto o `file://`. Servir todo con `RAIZ=..` o Pages. |
 | `registrar` avisa «no existe …» | La ruta de `inicio` no resuelve desde `proyectos/<id>/`. Contar los `../`. |
 | El hash se pierde al cambiar de rol | Falta el gancho `demo-ruta`. |

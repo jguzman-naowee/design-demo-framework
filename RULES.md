@@ -26,7 +26,7 @@ Modelo: **demo → proyectos → apps → plataformas**. Detalle en `docs/PROYEC
 15. **Conectado o desconectado.** Web y móvil son el mismo proyecto mientras compartan roles, casos y ciclo de entrega. Si dejan de compartirlos son dos proyectos independientes, cada uno su propia tarjeta en la portada, sin vínculo; para agruparlos comparten `etiqueta`.
 16. **La documentación es otra capa.** Sus fases y pestañas las declara el proyecto; la app no sabe que existe.
 17. **Cada demo nueva es una copia limpia del marco.** `new-demo` copia el marco sin apps ni proyectos de otras demos y deja un `proyecto.json` esqueleto. Nunca hace push, commit ni crea repo remoto. Pasos en `docs/CREAR-DEMO.md`.
-18. **La barra bajo el navbar es de una sola línea** (app · plataforma · responsive · Ver como · Abrir solo · Configuraciones) y la interfaz no lleva copys largos.
+18. **La barra bajo el navbar es de una sola línea** (app · plataforma · responsive · Ver como · Presentar · Configuraciones) y la interfaz no lleva copys largos.
 19. **Adaptar es aditivo.** Sobre una demo existente el marco vive en `<repo>/marco/` (`new-demo --sobre`), apunta a las pantallas con `inicio` y **nunca edita la app** (regla 1). Exige mismo origen y servidor http: el recorrido de casos no corre en `file://`. Pasos en `docs/ADAPTAR-DEMO.md`.
 20. **El motor manda y no se edita en las copias.** Las rutas de `motor/motor.json → archivos` se cambian solo en la plantilla, con versión y CHANGELOG, y llegan a cada demo con `update-motor`. Ver `docs/MOTOR.md`.
 21. **El marco no define valores propios: traduce foundations** (`motor/tokens.css`) y usa clases `nwt-*` donde existan; lo que no existe en el SDK se declara en `docs/SDK.md`; `npm run check-sdk` en 0 errores antes de cerrar.
