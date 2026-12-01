@@ -183,6 +183,8 @@ ol.pasos { margin: 0; padding-left: 20px; display: flex; flex-direction: column;
 .dt .nwt-tabs { width: max-content; }
 .doc > .nwt-button { margin: 0; }
 .docframe { flex: 1; min-height: 0; width: 100%; border: 0; background: var(--card); }
+/* Casos, Roles y Cambios dentro de Documentación desplazan solos: la vista no tiene scroll propio (DC-102). */
+.docfija { flex: 1; min-height: 0; overflow-y: auto; }
 
 @media (max-width: 760px) { .vista.demo { flex-direction: column; overflow: auto; } .stage { min-height: 70vh; } }
 @media (prefers-reduced-motion: reduce) { .pnl, .spot, .cursor { transition: none; } }
@@ -219,9 +221,11 @@ ol.pasos { margin: 0; padding-left: 20px; display: flex; flex-direction: column;
 
 /* «Presentar» como botón de texto en el color primario, igual que el ancho activo (DC-060). */
 /* Comparar y Presentar: botones de texto con ícono, mismo tamaño de letra que los anchos (DC-079). */
-.tool #presentar, .tool #comparar { --pvt-button-font-color: var(--v); color: var(--v); font-size: 14px; }
-.tool #presentar .nwt-button__content, .tool #comparar .nwt-button__content { font-size: 14px; }
-.tool #comparar[aria-pressed="true"] { background: var(--tint); }
+.tool .acc-l { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: var(--w-semi); color: var(--v); cursor: pointer; white-space: nowrap; }
+.tool .acc-l svg { width: 18px; height: 18px; flex: none; }
+.tool .acc-l:hover { text-decoration: underline; text-underline-offset: 3px; }
+.tool .acc-l:focus-visible { outline: 2px solid var(--v); outline-offset: 1px; }
+.tool .acc-l[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 
 /* Presentar: la app llena la ventana; quedan el panel y un control flotante para salir. */
 body.presentando .top, body.presentando .tool { display: none; }
@@ -298,7 +302,26 @@ body.con-pnl .pnl-velo { display: block; position: fixed; inset: 0 360px 0 0; z-
 .pnl .pie { border-top: 1px solid var(--line); margin-left: -12px; margin-right: -12px; padding: 4px 16px 0; }
 
 /* Comparar y Presentar pegados, sin separación entre botones (DC-081). */
-.tool .nwt-subheader__actions { column-gap: 0; gap: 0; }
+.tool .nwt-subheader__actions { column-gap: 16px; gap: 16px; }
+
+/* Título del panel en dos líneas (DC-083, DC-084) y mapa de flujos a 16px (DC-085). */
+.pnl .ttl { display: flex; flex-direction: column; line-height: 1.2; }
+.pnl .ttl-2 { font-size: 13px; font-weight: var(--w-med); color: var(--mut); }
+.pnl .ir-mapa > span { font-size: 16px; }
+/* Vista previa de la portada (DC-086): la app real a 1280 px, reducida al ancho de la tarjeta. */
+.pv { position: relative; display: block; height: 180px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--hundido); }
+.pv iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; transform: scale(var(--pv-esc, .25)); transform-origin: 0 0; pointer-events: none; }
+
+/* Entrada por rol en la tarjeta del proyecto (DC-091). */
+.nwt-card__footer { flex-wrap: wrap; gap: 8px; }
+.nwt-card__footer .entrar { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* «Ver como» pegado debajo del rol (DC-098). */
+.pnl [data-secc="vercomo"]:not(:empty) { margin-top: 6px; }
+.pnl .vc-dd .rol-btn { min-height: 48px; }
+
+/* Barras de la demo y de Documentación sin radio en las esquinas (DC-100). */
+.tool.nwt-subheader, .doc.nwt-subheader { border-radius: 0; }
 
 /* Secciones de Documentación desde JSON: Historias y Superficie (PLAN-DOCUMENTACION). */
 .sec-doc { display: flex; flex-direction: column; gap: 16px; }

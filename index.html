@@ -6,13 +6,13 @@
 <title>Proyectos · Demo</title>
 <link rel="stylesheet" href="motor/vendor/foundations/styles.css">
 <link rel="stylesheet" href="motor/vendor/foundations/components.css">
-<link rel="stylesheet" href="motor/tokens.css">
-<link rel="stylesheet" href="motor/marco.css">
+<link rel="stylesheet" href="motor/tokens.css?v=1.2.0">
+<link rel="stylesheet" href="motor/marco.css?v=1.2.0">
 </head>
 <body class="marco">
 <div id="root"></div>
-<script src="proyectos/index.js"></script>
-<script src="motor/marco.js"></script>
+<script src="proyectos/index.js?v=1.2.0"></script>
+<script src="motor/marco.js?v=1.2.0"></script>
 <script>
 (() => {
   "use strict";
@@ -23,19 +23,38 @@
 
   const root = document.getElementById("root");
   let filtro = "todos";
+  /* Vista previa en vivo de la primera app web, reducida y sin interacción (DC-086). */
+  const vista = (p) => {
+    const a = (p.apps || []).find((x) => x.web && x.web.inicio);
+    if (!a) return '<div class="ph">Vista previa</div>';
+    let u = "";
+    try { u = new URL(a.web.inicio, new URL("proyectos/" + encodeURIComponent(p.id) + "/", location.href)); u.searchParams.set("marco", "1"); } catch (e) { return '<div class="ph">Vista previa</div>'; }
+    return '<a class="pv" href="proyecto/?p=' + encodeURIComponent(p.id) + '" aria-label="Entrar a ' + esc(p.nombre) + '"><iframe src="' + esc(u.href) + '" title="Vista previa de ' + esc(p.nombre) + '" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></a>';
+  };
+  function escalarVistas() { document.querySelectorAll(".pv").forEach((v) => v.style.setProperty("--pv-esc", String(v.clientWidth / 1280))); }
+  addEventListener("resize", escalarVistas);
+  /* Un botón de entrada por rol: cada uno abre su app con ese rol (DC-091). */
+  const entrar = (p, url) => {
+    const rs = p.roles || [], ops = [];
+    (p.apps || []).forEach((a) => { const ids = (a.web && a.web.roles) || (a.mobile && a.mobile.roles) || rs.map((r) => r.id); rs.filter((r) => ids.includes(r.id)).forEach((r) => ops.push([a.id, r])); });
+    if (!ops.length) return M.boton("Entrar", { href: url });
+    return ops.map((o) => M.boton("Entrar como " + esc(o[1].etiqueta), { href: url + "&app=" + encodeURIComponent(o[0]) + "&rol=" + encodeURIComponent(o[1].id), attrs: { "nwt-size": "medium" } })).join("");
+  };
   const card = (p) => {
     const ks = M.plataformas(p), n = (p.apps || []).length, docs = ((p.docs || {}).fases || []).length, v = (((p.cambios || {}).versiones || [])[0] || {}).version, url = "proyecto/?p=" + encodeURIComponent(p.id);
-    return '<article class="nwt-card" nwt-variant="quiet" nwt-size="large"><div class="nwt-card__body"><div class="nwt-card__header"><div class="ph">Vista previa</div>' +
+    return '<article class="nwt-card" nwt-variant="quiet" nwt-size="large"><div class="nwt-card__body"><div class="nwt-card__header">' + vista(p) +
       '<h3 class="titulo">' + esc(p.nombre) + (p.fase ? M.insignia(esc(p.fase), "neutral", { variante: "loud" }) : "") + "</h3></div>" +
       '<div class="nwt-card__content">' + (p.descripcion ? '<p class="mu">' + esc(p.descripcion) + "</p>" : "") +
       '<div class="fila">' + M.badges(ks) + M.insignia(n + (n === 1 ? " app" : " apps"), "neutral") + (v ? M.insignia("v" + esc(v), "neutral") : "") + "</div></div>" +
-      '<div class="nwt-card__footer">' + M.boton("Entrar", { href: url }) +
+      '<div class="nwt-card__footer"><div class="entrar">' + entrar(p, url) + "</div>" +
       (docs ? M.boton("Documentación", { href: url + "&v=docs", variante: "quiet" }) : M.boton("Sin documentación", { variante: "quiet", disabled: true })) +
       "</div></div></article>";
   };
   const FILTROS = [["todos", "Todos"], ["web", "Web"], ["mobile", "Móvil"]];
   const pintar = () => {
     const lista = P.filter((p) => filtro === "todos" || M.plataformas(p).includes(filtro));
+    // La vista previa (1280 px) se escala al ancho real de cada tarjeta.
+    requestAnimationFrame(escalarVistas);
     document.getElementById("grid").innerHTML = lista.map(card).join("") ||
       '<div class="vacia">' + M.vacio("Sin proyectos", "Crea uno con <code>proyecto.json</code>") + "</div>";
     const f = document.getElementById("filtro");
@@ -43,7 +62,7 @@
     M.indicadores(f);
   };
   root.innerHTML = M.header("", "") +
-    '<main class="vista"><div class="wrap"><h1>Proyectos</h1><div id="filtro" class="filtro">' + M.segmento("Filtrar por plataforma", FILTROS, filtro, (o) => ({ "data-f": o[0] })) + "</div>" +
+    '<main class="vista"><div class="wrap"><h1>Módulo de inscripciones</h1><div id="filtro" class="filtro">' + M.segmento("Filtrar por plataforma", FILTROS, filtro, (o) => ({ "data-f": o[0] })) + "</div>" +
     '<div class="grid" id="grid"></div></div></main>';
   document.getElementById("filtro").addEventListener("click", (e) => { const b = e.target.closest("button[data-f]"); if (b) { filtro = b.dataset.f; pintar(); } });
   pintar();

@@ -7,7 +7,8 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => [].slice.call((r || document).querySelectorAll(s));
   const Q = new URLSearchParams(location.search);
-  const VISTAS = [["demo", "Demo"], ["docs", "Documentación"]];
+  /* Documentación primero y Demo después, junto a Configuraciones Demo (DC-092). */
+  const VISTAS = [["docs", "Documentación"], ["demo", "Demo"]];
   /* Casos, Roles y Cambios viven como pestañas fijas de Documentación (DC-036, DC-037). */
   const DOC_FIJAS = [["casos", "Casos"], ["roles", "Roles"], ["cambios", "Cambios"]];
   const ANCHOS = [["375", "375"], ["768", "768"], ["1280", "1280"], ["1920", "Full HD"], ["fit", "Ajustar"], ["cmp", "Comparar"]];
@@ -227,8 +228,9 @@
     if (ver().web) h += seg("Ancho", ANCHOS.filter((x) => x[0] !== "cmp"), S.w === "cmp" ? "" : S.w, "w");
     const IC_CMP = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="13" height="12" rx="1.5"/><rect x="17" y="8" width="5" height="11" rx="1"/><path d="M6 21h5"/></svg>';
     const cmpOn = S.w === "cmp", cmpOk = ver().web && S.plat !== "ambos";
-    const acc = (cmpOk ? M.boton(IC_CMP + "Comparar", { variante: "mute", attrs: { id: "comparar", "nwt-size": "small", "aria-pressed": String(cmpOn), title: "Ver escritorio y 375 px lado a lado" } }) : "") +
-      M.boton(IC_PRESENTAR + "Presentar", { variante: "mute", attrs: { id: "presentar", "nwt-size": "small", title: "Llenar la ventana con la app (Esc para volver)" } });
+    /* Enlaces de texto con ícono, no botones, para tenerlos juntos (DC-094); «Full page view» (DC-095). */
+    const acc = (cmpOk ? '<button type="button" class="acc-l" id="comparar" aria-pressed="' + cmpOn + '" title="Ver escritorio y 375 px lado a lado">' + IC_CMP + "Comparar</button>" : "") +
+      '<button type="button" class="acc-l" id="presentar" title="Llenar la ventana con la app (Esc para volver)">' + IC_PRESENTAR + "Full page view</button>";
     /* Plegador a la izquierda; plegada, solo asoma una franja con un botón de 16 px para volver a abrirla (DC-059). */
     const ICP = (d) => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
     const plegar = M.botonIcono(ICP("M6 15l6-6 6 6"), "Ocultar la barra de la demo", { attrs: { id: "plegar", title: "Ocultar la barra de la demo" } });
@@ -271,7 +273,7 @@
   /* Variante B: contexto fijo arriba y el resto en pestañas Simular · Historias · Pantallas. */
   /* Orden fijo en todos los roles: estado de la fase (Ventana) → perfil (Ver como) → escenario → mapa. */
   const SECC = ["perfil", "ctx", "tabs", "sim", "vercomo", "esc", "mapa", "pant", "hist", "casos"];
-  const TAB_DE = { vercomo: "sim", sim: "sim", esc: "sim", mapa: "sim", casos: "sim", pant: "pant", hist: "hist" };
+  const TAB_DE = { sim: "sim", esc: "sim", mapa: "sim", casos: "sim", pant: "pant", hist: "hist" };
   const grupo = (id, titulo, cuerpo) => '<section class="g" id="p-' + id + '" aria-label="' + esc(titulo) + '"><span class="lbl">' + esc(titulo) + "</span>" + cuerpo + "</section>";
 
   const ic = (d) => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
@@ -287,11 +289,11 @@
     /* Encabezado compacto con botones de ícono, como el panel de metodólogos (DC-044). */
     if (!S.tab) S.tab = "sim";
     const caja = (ss) => ss.map((s) => '<div data-secc="' + s + '"></div>').join("");
-    pnl.innerHTML = '<div class="ctx"><div class="h"><span class="ttl">Configuraciones</span><div class="acts">' +
+    pnl.innerHTML = '<div class="ctx"><div class="h"><span class="ttl">Configuraciones<span class="ttl-2">Demo</span></span><div class="acts">' +
       M.botonIcono(IC_INICIO, "Ir al inicio de la app", { attrs: { id: "inicio", title: "Ir al inicio de la app" } }) +
       M.botonIcono(IC_RESET, "Reiniciar la demo: borra los datos guardados", { attrs: { id: "reset", title: "Reiniciar la demo: borra los datos guardados" } }) + modoBtn() +
       M.botonIcono(M.ICON.x, "Cerrar", { attrs: { id: "cerrar", title: "Cerrar" } }) + '</div></div><span class="ok-reset mu" id="okReset" role="status" aria-live="polite"></span>' +
-      caja(["perfil", "ctx"]) + "</div>" + caja(["tabs"]) +
+      caja(["perfil", "vercomo", "ctx"]) + "</div>" + caja(["tabs"]) +
       ["sim", "hist", "pant"].map((t) => '<div class="tabp" role="tabpanel" id="tp-' + t + '" aria-labelledby="tb-' + t + '"' + (S.tab === t ? "" : " hidden") + ">" +
         caja(SECC.filter((s) => TAB_DE[s] === t)) + "</div>").join("") +
       '<p class="pie"><a class="nwt-textlink" id="solo" href="about:blank" target="_blank" rel="noopener">Abrir en pestaña nueva ↗</a></p>';
@@ -301,7 +303,7 @@
   }
   /* En Documentación el panel solo muestra los controles que publica la página abierta (DC-046). */
   function pintarPanelDoc() {
-    pnl.innerHTML = '<div class="ctx"><div class="h"><span class="ttl">Configuraciones</span><div class="acts">' + modoBtn() + M.botonIcono(M.ICON.x, "Cerrar", { attrs: { id: "cerrar", title: "Cerrar" } }) + "</div></div></div>" +
+    pnl.innerHTML = '<div class="ctx"><div class="h"><span class="ttl">Configuraciones<span class="ttl-2">Demo</span></span><div class="acts">' + modoBtn() + M.botonIcono(M.ICON.x, "Cerrar", { attrs: { id: "cerrar", title: "Cerrar" } }) + "</div></div></div>" +
       '<div class="tabp"><div data-secc="sim"></div></div>';
     repintar("sim");
   }
@@ -326,8 +328,7 @@
   function seccPerfil() {
     const ops = opcionesRol(), cur = ops.find((o) => o.v === S.app + "|" + S.rol) || ops[0];
     if (!ops.length) return "";
-    const vc = sim.grupos.find((x) => x.id === "perfil"), vco = vc && (vc.opciones || []).find((o) => o.valor === vc.valor);
-    const curTx = vco ? Object.assign({}, cur, { t: cur.t + " · " + vco.etiqueta }) : cur;
+    const curTx = cur;
     return sinTitulo("perfil", '<div class="nwt-dropdown rol-dd" nwt-size="large"><div class="nwt-input-box"><div class="nwt-input-box__content"><div class="nwt-input-box__control">' +
       '<button type="button" class="nwt-dropdown__content rol-btn" id="rolBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="rolLista" aria-label="Rol: ' + esc(curTx.t) + '" data-foco="rol">' + filaRol(curTx) +
       '<span class="rol-chev" aria-hidden="true">' + M.ICON.chev + "</span></button></div></div></div>" +
@@ -402,9 +403,28 @@
   }
   const segSim = (g) => M.segmento(g.etiqueta || g.id, (g.opciones || []).map((o) => [o.valor, esc(o.etiqueta)]), g.valor, (o) => ({ "data-sim": g.id, "data-val": o[0], "data-foco": "sim:" + g.id + ":" + o[0] }));
   /* «Ver como» es el perfil dentro del rol (p. ej. Gestor o Auxiliar del delegado). */
+  /* «Ver como» va pegado al rol y con su mismo selector, para leerse como parte de él (DC-098). */
+  const IC_VC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const filaVc = (t, s) => '<span class="nwt-avatar rol-av" nwt-size="small"><span class="nwt-avatar__content">' + IC_VC + '</span></span><span class="rol-tx"><b>' + esc(t) + "</b>" + (s ? "<small>" + esc(s) + "</small>" : "") + "</span>";
   function seccVerComo() {
     const g = sim.grupos.find((x) => x.id === "perfil");
-    return g ? bloque("vercomo", "Ver como", segSim(g)) : "";
+    if (!g) return "";
+    const os = g.opciones || [], cur = os.find((o) => o.valor === g.valor) || os[0];
+    return sinTitulo("vercomo", '<div class="nwt-dropdown rol-dd vc-dd" nwt-size="large"><div class="nwt-input-box"><div class="nwt-input-box__content"><div class="nwt-input-box__control">' +
+      '<button type="button" class="nwt-dropdown__content rol-btn" id="vcBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="vcLista" aria-label="Ver como: ' + esc(cur ? cur.etiqueta : "") + '" data-foco="vc">' + filaVc(cur ? cur.etiqueta : "", "Ver como") +
+      '<span class="rol-chev" aria-hidden="true">' + M.ICON.chev + "</span></button></div></div></div>" +
+      '<div class="nwt-dropdown__list nwt-dropdown__list--bottom" id="vcLista" hidden><ul class="nwt-dropdown__options" role="listbox" aria-label="Ver como">' +
+      os.map((o) => '<li class="nwt-dropdown__option rol-op" role="option" tabindex="-1" data-vcv="' + esc(o.valor) + '" aria-selected="' + (o === cur) + '">' + filaVc(o.etiqueta, "") + "</li>").join("") + "</ul></div></div>");
+  }
+  function listaVc(on) {
+    const l = $("#vcLista", pnl), b = $("#vcBtn", pnl);
+    if (!l || !b) return;
+    l.hidden = !on; b.setAttribute("aria-expanded", String(on)); b.classList.toggle("abierto", on);
+    if (on) ($('[aria-selected="true"]', l) || $("li", l)).focus();
+  }
+  function elegirVc(v) {
+    const g = sim.grupos.find((x) => x.id === "perfil"); if (g) g.valor = v;
+    aFrames({ type: "demo-sim-set", id: "perfil", valor: v }); repintar("vercomo"); $("#vcBtn") && $("#vcBtn").focus();
   }
   function seccMapa() {
     const f = ((P.docs && P.docs.fases) || []).find((x) => (x.pestanas || []).some((t) => t.id === "flujos"));
@@ -450,18 +470,19 @@
   function elegirRol(v) {
     S.qx = null;
     const [ap, r] = v.split("|");
-    if (ap !== S.app) { S.app = ap; ajustarApp(false); S.rol = r; if (R) { R.state.token++; R = null; } pintarDemo(); sync(); $("#rolBtn") && $("#rolBtn").focus(); return; }
+    // Al cambiar de rol se conserva la vista (fase) en la que se estaba (DC-097).
+    if (ap !== S.app) { const h = { web: hashes.web, mobile: hashes.mobile }; S.app = ap; ajustarApp(false); hashes.web = h.web; hashes.mobile = h.mobile; S.rol = r; if (R) { R.state.token++; R = null; } pintarDemo(); sync(); $("#rolBtn") && $("#rolBtn").focus(); return; }
     S.rol = r; if (!pantallaActual()) S.pant = ""; reiniciarCaso(); pintarBarra(); repintar("perfil", "ctx", "tabs", "pant", "hist"); recargar(); sync();
     $("#rolBtn") && $("#rolBtn").focus();
   }
   /* Teclado del selector de rol: flechas recorren, Enter elige, Esc cierra solo la lista. */
   pnl.addEventListener("keydown", (e) => {
-    const l = $("#rolLista", pnl);
-    if (!l || l.hidden) return;
-    const ops = $$("li", l), i = ops.indexOf(document.activeElement);
-    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); listaRol(false); $("#rolBtn").focus(); }
+    const rl = $("#rolLista", pnl), vl = $("#vcLista", pnl), l = rl && !rl.hidden ? rl : vl && !vl.hidden ? vl : null;
+    if (!l) return;
+    const esRol = l === rl, cerrar = esRol ? listaRol : listaVc, ops = $$("li", l), i = ops.indexOf(document.activeElement);
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); cerrar(false); $(esRol ? "#rolBtn" : "#vcBtn").focus(); }
     else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); ops[(i + (e.key === "ArrowDown" ? 1 : -1) + ops.length) % ops.length].focus(); }
-    else if ((e.key === "Enter" || e.key === "Spacebar" || e.code === "Space") && i > -1) { e.preventDefault(); listaRol(false); elegirRol(ops[i].dataset.rolv); }
+    else if ((e.key === "Enter" || e.key === "Spacebar" || e.code === "Space") && i > -1) { e.preventDefault(); cerrar(false); esRol ? elegirRol(ops[i].dataset.rolv) : elegirVc(ops[i].dataset.vcv); }
   }, true);
   /* Flechas entre pestañas, como pide el patrón ARIA de tablist. */
   pnl.addEventListener("keydown", (e) => {
@@ -470,10 +491,13 @@
     const ts = $$('[role="tab"]', pnl), n = ts[(ts.indexOf(t) + (e.key === "ArrowRight" ? 1 : -1) + ts.length) % ts.length];
     e.preventDefault(); elegirTab(n.dataset.tab); const f = $("#tb-" + n.dataset.tab, pnl); if (f) f.focus();
   });
-  document.addEventListener("click", (e) => { if (!e.target.closest(".rol-dd")) listaRol(false); });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".rol-dd")) { listaRol(false); listaVc(false); } });
   pnl.addEventListener("click", (e) => {
     if (e.target.closest("#cerrar")) return abrir(false);
-    if (e.target.closest("#rolBtn")) { const l = $("#rolLista", pnl); return listaRol(l && l.hidden); }
+    if (e.target.closest("#rolBtn")) { const l = $("#rolLista", pnl); listaVc(false); return listaRol(l && l.hidden); }
+    if (e.target.closest("#vcBtn")) { const l = $("#vcLista", pnl); listaRol(false); return listaVc(l && l.hidden); }
+    const vo = e.target.closest("[data-vcv]");
+    if (vo) { listaVc(false); return elegirVc(vo.dataset.vcv); }
     const op = e.target.closest("[data-rolv]");
     if (op) { listaRol(false); return elegirRol(op.dataset.rolv); }
     // Empujar es el modo por defecto en cada carga; compactar es la opción (DC-047).

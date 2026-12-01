@@ -12,6 +12,7 @@ Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major
 - `registrar` avisa de pestañas sin `url` ni `seccion`, fuentes inexistentes, vistas con app, pantalla, rol o historia desconocidas, y nodos de flujo con carril, vista o padre desconocidos.
 - **Panel en pestañas**: contexto fijo arriba (rol con su perfil y la pantalla abierta) y Simular · Historias · Pantallas abajo. En Simular el orden es fijo (estado de la fase, Ver como, escenario, mapa); las opciones de simulación pueden traer `detalle` y se pintan como tarjetas. Con el panel abierto, un velo cubre la app y tocarlo lo cierra en cualquier modo.
 - **Presentar** reemplaza a «Abrir solo»: la app llena la ventana en la misma página (`&modo=presentar`); «Abrir en pestaña nueva ↗» queda al pie del panel.
+- Del trabajo en la copia de inscripción numérica (DC-083 a DC-100): título del panel en dos líneas, «Ver como» pegado al rol, vista previa en vivo y entrada por rol en la tarjeta de la portada, Documentación antes que Demo, barras sin radio. Los archivos del motor se piden con `?v=<versión del motor>` para no servir caché vieja tras `update-motor`.
 - Qué hace una copia: `npm run update-motor`; para aprovecharlo, declarar `docs.vistas` y las pestañas con `seccion`.
 
 ## 1.1.0 · sin publicar
