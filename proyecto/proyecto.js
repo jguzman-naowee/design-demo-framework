@@ -1173,7 +1173,7 @@
     const cs = caps.filter((c) => ok(c.grupo)), hs = ((hd && hd.historias) || []).filter((h) => ok(h.grupo));
     if (!roles.length) { dst.innerHTML = M.vacio("Sin roles"); return; }
     const appDe = (r) => apps.find((a) => rolesApp(a).some((x) => x.id === r.id));
-    const tarjeta = (r) => { const pu = cs.filter((c) => (r.puede || []).includes(c.id)), mh = hs.filter((h) => h.rol === r.id), a = appDe(r);
+    const tarjeta = (r) => { const pu = cs.filter((c) => (r.puede || []).includes(c.id)), mh = hs.filter((h) => h.rol === r.id || (!h.rol && (r.puede || []).length)), a = appDe(r);
       return '<article class="rol-c"><header><span class="nwt-avatar" nwt-size="medium" nwt-variant="loud"><span class="nwt-avatar__content"><span>' + esc(r.ini || r.etiqueta.slice(0, 2)) + "</span></span></span>" +
         "<div><h3>" + esc(r.etiqueta) + "</h3>" + (r.quien ? '<span class="mu">' + esc(r.quien) + "</span>" : "") + "</div></header>" + (r.desc ? "<p>" + esc(r.desc) + "</p>" : "") +
         "<h4>Puede</h4>" + (pu.length ? '<ul class="chips">' + pu.map((c) => "<li>" + esc(c.etiqueta) + "</li>").join("") + "</ul>" : '<p class="mu">Nada en esta fase.</p>') +

@@ -2,6 +2,10 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.4.3 · sin publicar
+
+- Roles: una historia sin `rol` (de varios roles) cuenta en las tarjetas de todos los roles que pueden algo en la fase.
+
 ## 1.4.2 · sin publicar
 
 - Con un caso elegido el panel no pone velo: la app se ve mientras corre el caso y tocarla no cierra el panel.
