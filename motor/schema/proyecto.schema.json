@@ -90,6 +90,14 @@
           "grupo": {
             "type": "string",
             "description": "Agrupa la capacidad (p. ej. por fase). La pestaña Roles de una fase filtra por grupos."
+          },
+          "desc": {
+            "type": "string",
+            "description": "Qué incluye la acción (la matriz de Roles lo muestra bajo el nombre)."
+          },
+          "origen": {
+            "type": "string",
+            "description": "De dónde sale: la HU que la pide o «Criterio de diseño»."
           }
         },
         "additionalProperties": false
@@ -273,16 +281,23 @@
                     },
                     "seccion": {
                       "enum": [
+                        "para",
                         "historias",
+                        "roles",
                         "superficie",
                         "flujos",
-                        "roles"
+                        "datos",
+                        "tecnica",
+                        "anexos",
+                        "responsive",
+                        "cambios",
+                        "casos"
                       ],
                       "description": "Sección que pinta el marco desde JSON; en lugar de url."
                     },
                     "fuente": {
                       "type": "string",
-                      "description": "Ruta del JSON de la sección. Por defecto: docs.historias (historias) o docs.vistas (superficie); flujos la exige."
+                      "description": "Ruta del JSON de la sección. Por defecto: docs.historias (historias) o docs.vistas (superficie); para, flujos, datos, tecnica, anexos y responsive la exigen; roles, cambios y casos salen de proyecto.json."
                     },
                     "grupos": {
                       "type": "array",

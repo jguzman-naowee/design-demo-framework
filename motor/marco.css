@@ -400,3 +400,43 @@ body.con-pnl .pnl-velo { display: block; position: fixed; inset: 0 360px 0 0; z-
 .fx-ayuda { position: absolute; left: 16px; bottom: 16px; margin: 0; font-size: 12px; }
 @media (max-width: 900px) { .fx-ayuda { display: none; } .fx-zoom { margin-left: 0; } }
 .docfija table tr.sub th { padding-top: 16px; font-size: 12px; font-weight: var(--w-bold); color: var(--mut); background: var(--card); }
+
+/* Secciones de la fase 4 del plan (modelo IVC SVN): Para qué existe, Roles, Datos, Base técnica, Anexos, Responsive. */
+.sec-doc .sec-h2 { margin: 8px 0 0; font-size: 18px; color: var(--ink); }
+.jtbd { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; counter-reset: jt; }
+.jtbd-t { counter-increment: jt; display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); }
+.jtbd-t h3 { margin: 0; font-size: 16px; color: var(--ink); }
+.jtbd-t h3::before { content: counter(jt); display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: var(--r-circulo); background: var(--v); color: var(--sobre-v); font-size: 12px; }
+.jtbd-t dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; font-size: 14px; }
+.jtbd-t dt { font-weight: var(--w-semi); color: var(--mut); }
+.jtbd-t dd { margin: 0; }
+.jtbd-t p, .sec-doc .hus { margin: 0; font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px; }
+.rol-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.rol-c { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); }
+.rol-c header { display: flex; align-items: center; gap: 12px; }
+.rol-c header div { display: flex; flex-direction: column; }
+.rol-c h3 { margin: 0; font-size: 16px; color: var(--ink); }
+.rol-c h4 { margin: 4px 0 0; font-size: 13px; font-weight: var(--w-bold); color: var(--ink); }
+.rol-c p { margin: 0; font-size: 14px; }
+.rol-c .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.rol-c .chips li { padding: 4px 10px; border-radius: var(--r-pill); background: var(--bg); font-size: 13px; }
+.rol-c .rol-hu { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.rol-c .rol-hu li { display: flex; align-items: flex-start; gap: 8px; }
+.rol-c .acts { margin-top: auto; }
+.sec-doc th small { display: block; font-weight: var(--w-reg); }
+.sec-doc .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.sec-doc .dec { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 12px; }
+.sec-doc .dec h3 { margin: 0; font-size: 15px; color: var(--ink); }
+.sec-doc .dec p, .sec-doc .crit { margin: 4px 0 0; font-size: 14px; line-height: 1.5; }
+.sec-doc .anx { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.sec-doc .anx li { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.rsp-v { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); }
+.rsp-v header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; }
+.rsp-v h3 { margin: 0; font-size: 16px; color: var(--ink); }
+.rsp-v header .nwt-button { margin-left: auto; --naotech-button-width: auto; }
+.rsp-anchos { display: flex; align-items: flex-end; gap: 16px; overflow-x: auto; }
+.rsp-anchos figure { margin: 0; display: flex; flex-direction: column; gap: 4px; flex: none; }
+.rsp-mini { position: relative; width: calc(var(--w) * 0.22px); height: 260px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r); background: var(--hundido); }
+.rsp-mini iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; pointer-events: none; background: var(--card); }
+.rsp-anchos figcaption { font-size: 12px; text-align: center; }
+.rol-c .rol-hu .nwt-badge, .sec-doc .hus .nwt-badge { white-space: nowrap; flex: none; }

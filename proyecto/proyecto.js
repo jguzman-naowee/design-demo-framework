@@ -841,7 +841,7 @@
   }
 
   /* ── Secciones de Documentación pintadas desde JSON (PLAN-DOCUMENTACION, fase 2) ── */
-  const SECCIONES = ["historias", "superficie", "flujos", "roles"];
+  const SECCIONES = ["para", "historias", "roles", "superficie", "flujos", "datos", "tecnica", "anexos", "responsive", "cambios", "casos"];
   const json = new Map();
   /* Las fuentes se cargan al abrir la sección, no en la portada: pueden pesar decenas de KB. */
   function cargarJSON(ruta) {
@@ -849,6 +849,8 @@
     return json.get(ruta);
   }
   const fuenteDe = (t) => t.fuente || (t.seccion === "historias" ? P.docs && P.docs.historias : t.seccion === "superficie" ? P.docs && P.docs.vistas : "");
+  /* Una sección declarada en la fase reemplaza a la pestaña fija del mismo nombre (Casos, Roles, Cambios). */
+  const fijasDe = (ps) => DOC_FIJAS.filter((x) => !ps.some((p) => p.seccion === x[0] || p.id === x[0]));
   const nomRol = (id) => (roles.find((r) => r.id === id) || {}).etiqueta || id;
   const nomApp = (id) => { const a = apps.find((x) => x.id === id); return a ? a.nombre || a.id : id; };
 
@@ -883,14 +885,20 @@
   }
 
   function pintarSeccion(t, dst) {
-    if (t.seccion === "roles") return pintarRoles(dst, t);
+    if (t.seccion === "cambios") return pintarCambios(dst);
+    if (t.seccion === "casos") return pintarCasos(dst);
+    if (t.seccion === "roles") {
+      const h = P.docs && P.docs.historias ? cargarJSON(P.docs.historias).catch(() => null) : Promise.resolve(null);
+      dst.innerHTML = '<div class="wrap"><p class="mu">Cargando…</p></div>';
+      return h.then((hd) => { if (dst.isConnected) secRoles(t, dst, hd); });
+    }
     const ruta = fuenteDe(t), nombre = (t.etiqueta || t.seccion).toLowerCase();
     if (!ruta) { dst.innerHTML = M.vacio("Sin " + nombre, "Falta la fuente en <code>proyecto.json</code>"); return; }
     dst.innerHTML = '<div class="wrap"><p class="mu">Cargando…</p></div>';
-    const extra = t.seccion !== "superficie" && P.docs.vistas ? cargarJSON(P.docs.vistas).catch(() => null) : Promise.resolve(null);
+    const extra = P.docs.vistas ? cargarJSON(P.docs.vistas).catch(() => null) : Promise.resolve(null);
     Promise.all([cargarJSON(ruta), extra]).then(([d, cat]) => {
       if (!dst.isConnected) return;
-      ({ historias: secHistorias, superficie: secSuperficie, flujos: secFlujos })[t.seccion](filtrar(d, t), dst, cat);
+      ({ para: secPara, historias: secHistorias, superficie: secSuperficie, flujos: secFlujos, datos: secDatos, tecnica: secTecnica, anexos: secAnexos, responsive: secResponsive })[t.seccion](filtrar(d, t), dst, cat, t);
     }).catch(() => { if (dst.isConnected) dst.innerHTML = M.vacio("Sin " + nombre, "No se pudo leer <code>" + esc(ruta) + "</code>"); });
   }
 
@@ -900,7 +908,9 @@
     const ok = (g) => t.grupos.includes(g || ""), o = Object.assign({}, d);
     if (d.grupos) o.grupos = d.grupos.filter((g) => ok(g.id));
     if (d.historias) o.historias = d.historias.filter((h) => ok(h.grupo));
-    if (d.vistas) o.vistas = Object.fromEntries(Object.entries(d.vistas).filter(([, v]) => ok(v.grupo)));
+    if (d.vistas && Object.values(d.vistas).every((v) => v && typeof v === "object")) o.vistas = Object.fromEntries(Object.entries(d.vistas).filter(([, v]) => ok(v.grupo)));
+    ["trabajos", "entidades", "hallazgos", "decisiones", "abiertos"].forEach((k) => { if (Array.isArray(d[k])) o[k] = d[k].filter((x) => !x.grupo || ok(x.grupo)); });
+    if (d.grupos && d.grupos.some((g) => g.items)) o.grupos = d.grupos.filter((g) => !g.fase || ok(g.fase));
     return o;
   }
   /* Historias: una sola fuente con el panel; aquí completas, agrupadas y filtradas por rol. */
@@ -1134,12 +1144,115 @@
     construir();
   }
 
+  /* ── Secciones de la fase 4 del plan: Para qué existe, Datos, Base técnica, Anexos, Responsive (modelo IVC SVN) ── */
+  const md = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+  const cab = (tit, sub) => '<div class="sec-cab"><h1 class="titulo">' + esc(tit) + "</h1>" + (sub ? '<p class="mu">' + md(sub) + "</p>" : "") + "</div>";
+  const chipsHU = (xs) => ((xs || []).length ? '<p class="hus">' + xs.map((h) => M.insignia(esc(h), "primary", { variante: "quiet", clase: "num" })).join("") + "</p>" : "");
+  const botonesVistas = (ids, vs) => (ids || []).filter((id) => vs[id]).map((id) => M.boton(esc(vs[id].titulo || id) + " →", { variante: "quiet", attrs: { "data-vista": id, "nwt-size": "small" } })).join("");
+  const irVistas = (dst, vs) => { dst.onclick = (e) => { const b = e.target.closest("button[data-vista]"); if (b && vs[b.dataset.vista]) abrirEnDemo(vs[b.dataset.vista]); }; };
+
+  /* Para qué existe: el trabajo de fondo y los trabajos (JTBD), cada uno con cuándo, quiero, para y cómo sabremos que está bien. */
+  function secPara(d, dst, cat) {
+    const vs = (cat && cat.vistas) || {}, f = d.fondo, ts = d.trabajos || [];
+    if (!f && !ts.length) { dst.innerHTML = M.vacio("Sin trabajos"); return; }
+    dst.innerHTML = '<div class="wrap sec-doc">' + cab(d.titulo || "Para qué existe", d.sub) +
+      (f ? M.tarjeta("<p>" + md(f.texto || "") + "</p>" + (f.fuente ? '<p class="mu">De: ' + esc(f.fuente) + "</p>" : ""), { tag: "section", cabeza: "<h2>" + esc(f.titulo || "El trabajo de fondo") + "</h2>" }) : "") +
+      (ts.length ? '<h2 class="sec-h2">' + ts.length + (ts.length === 1 ? " trabajo" : " trabajos") + ' que debe hacer bien</h2><ol class="jtbd">' + ts.map((x) => '<li class="jtbd-t"><h3>' + esc(x.titulo) + "</h3><dl>" +
+        (x.cuando ? "<dt>Cuando</dt><dd>" + md(x.cuando) + "</dd>" : "") + (x.quiero ? "<dt>Quiero</dt><dd>" + md(x.quiero) + "</dd>" : "") + (x.para ? "<dt>Para</dt><dd>" + md(x.para) + "</dd>" : "") +
+        (x.bien ? "<dt>Lo hacemos bien si</dt><dd>" + md(x.bien) + "</dd>" : "") + "</dl>" + chipsHU(x.hu) +
+        (x.vistas && x.vistas.length ? '<div class="acts">' + botonesVistas(x.vistas, vs) + "</div>" : "") + (x.fuente ? '<p class="mu">De: ' + esc(x.fuente) + "</p>" : "") + "</li>").join("") + "</ol>" : "") + "</div>";
+    M.indicadores(dst); irVistas(dst, vs);
+  }
+
+  /* Roles: quién es cada uno, qué puede (filtrado por fase), sus historias y la matriz rol × acción con su origen. */
+  function secRoles(t, dst, hd) {
+    const gs = t.grupos && t.grupos.length ? t.grupos : null, ok = (g) => !gs || gs.includes(g || "");
+    const cs = caps.filter((c) => ok(c.grupo)), hs = ((hd && hd.historias) || []).filter((h) => ok(h.grupo));
+    if (!roles.length) { dst.innerHTML = M.vacio("Sin roles"); return; }
+    const appDe = (r) => apps.find((a) => rolesApp(a).some((x) => x.id === r.id));
+    const tarjeta = (r) => { const pu = cs.filter((c) => (r.puede || []).includes(c.id)), mh = hs.filter((h) => h.rol === r.id), a = appDe(r);
+      return '<article class="rol-c"><header><span class="nwt-avatar" nwt-size="medium" nwt-variant="loud"><span class="nwt-avatar__content"><span>' + esc(r.ini || r.etiqueta.slice(0, 2)) + "</span></span></span>" +
+        "<div><h3>" + esc(r.etiqueta) + "</h3>" + (r.quien ? '<span class="mu">' + esc(r.quien) + "</span>" : "") + "</div></header>" + (r.desc ? "<p>" + esc(r.desc) + "</p>" : "") +
+        "<h4>Puede</h4>" + (pu.length ? '<ul class="chips">' + pu.map((c) => "<li>" + esc(c.etiqueta) + "</li>").join("") + "</ul>" : '<p class="mu">Nada en esta fase.</p>') +
+        "<h4>Sus historias · " + mh.length + "</h4>" + (mh.length ? '<ul class="rol-hu">' + mh.map((h) => "<li>" + M.insignia(esc(h.id), "primary", { variante: "quiet", clase: "num" }) + "<span>" + esc(h.titulo) + "</span></li>").join("") + "</ul>" : '<p class="mu">Sin historias en esta fase.</p>') +
+        (a ? '<div class="acts">' + M.boton("Ver la demo como " + esc(r.etiqueta) + " →", { variante: "quiet", attrs: { "data-rolv": a.id + "|" + r.id, "nwt-size": "small" } }) + "</div>" : "") + "</article>"; };
+    const matriz = cs.length ? '<div class="tw"><table><thead><tr><th scope="col">Acción</th>' + roles.map((r) => '<th scope="col">' + esc(r.etiqueta) + "</th>").join("") + '<th scope="col">Origen</th></tr></thead><tbody>' +
+      cs.map((c, i) => (!gs && c.grupo && c.grupo !== (cs[i - 1] || {}).grupo ? '<tr class="sub"><th scope="rowgroup" colspan="' + (roles.length + 2) + '">' + esc(c.grupo) + "</th></tr>" : "") +
+        '<tr><th scope="row">' + esc(c.etiqueta) + (c.desc ? '<small class="mu">' + esc(c.desc) + "</small>" : "") + "</th>" +
+        roles.map((r) => ((r.puede || []).includes(c.id) ? '<td><b aria-label="Sí">✓</b></td>' : '<td class="mu" aria-label="No">—</td>')).join("") +
+        '<td class="mu">' + esc(c.origen || "—") + "</td></tr>").join("") + "</tbody></table></div>" : "";
+    dst.innerHTML = '<div class="wrap sec-doc">' + cab(t.etiqueta && t.seccion === "roles" && gs ? "Roles de la fase" : "Roles", "Quién interviene, qué puede hacer y qué historias le tocan.") +
+      '<h2 class="sec-h2">Los ' + roles.length + ' roles</h2><div class="rol-grid">' + roles.map(tarjeta).join("") + "</div>" +
+      (matriz ? M.tarjeta(matriz, { tag: "section", cabeza: "<h2>Matriz rol × acción</h2>" }) : "") + "</div>";
+    M.indicadores(dst);
+    dst.onclick = (e) => { const b = e.target.closest("button[data-rolv]"); if (!b) return; const [ap, r] = b.dataset.rolv.split("|"); abrirEnDemo({ app: ap, rol: r }); };
+  }
+
+  /* Datos: entidades con sus campos, obligatoriedad y catálogos. */
+  function secDatos(d, dst) {
+    const es = d.entidades || [];
+    if (!es.length) { dst.innerHTML = M.vacio("Sin datos"); return; }
+    const OB = { req: ["Obligatorio", "negative"], opc: ["Opcional", "neutral"], auto: ["Automático", "informative"] };
+    dst.innerHTML = '<div class="wrap sec-doc">' + cab(d.titulo || "Datos", d.sub) + es.map((x) => M.tarjeta((x.desc ? "<p>" + md(x.desc) + "</p>" : "") +
+      '<div class="tw"><table><thead><tr><th scope="col">Campo</th><th scope="col">Tipo</th><th scope="col">Obligatoriedad</th><th scope="col">Reglas y catálogo</th></tr></thead><tbody>' +
+      (x.campos || []).map((c) => { const o = OB[c.obligatorio] || [c.obligatorio || "—", "neutral"];
+        return '<tr><th scope="row">' + esc(c.nombre) + "</th><td>" + esc(c.tipo || "—") + "</td><td>" + M.insignia(esc(o[0]), o[1], { size: "small" }) + "</td><td>" + md(c.reglas || c.desc || "—") + "</td></tr>"; }).join("") +
+      "</tbody></table></div>" + chipsHU(x.hu), { tag: "section", cabeza: "<h2>" + esc(x.titulo) + "</h2>" })).join("") + "</div>";
+    M.indicadores(dst);
+  }
+
+  /* Base técnica: alcance, decisiones con su porqué y lo que sigue abierto. */
+  function secTecnica(d, dst) {
+    const a = d.alcance || {}, ds = d.decisiones || [], ab = d.abiertos || [];
+    const lista = (xs) => '<ul class="crit">' + xs.map((x) => "<li>" + md(x) + "</li>").join("") + "</ul>";
+    dst.innerHTML = '<div class="wrap sec-doc">' + cab(d.titulo || "Base técnica", d.sub) +
+      ((a.entra || a.no_entra) ? '<div class="dos">' + (a.entra ? M.tarjeta(lista(a.entra), { tag: "section", cabeza: "<h2>Entra</h2>" }) : "") + (a.no_entra ? M.tarjeta(lista(a.no_entra), { tag: "section", cabeza: "<h2>No entra</h2>" }) : "") + "</div>" : "") +
+      (ds.length ? M.tarjeta('<ol class="dec">' + ds.map((x) => "<li><h3>" + (x.id ? "<code>" + esc(x.id) + "</code> " : "") + esc(x.titulo) + "</h3><p>" + md(x.texto || "") + "</p>" + (x.fuente ? '<p class="mu">De: ' + esc(x.fuente) + "</p>" : "") + "</li>").join("") + "</ol>", { tag: "section", cabeza: "<h2>Decisiones</h2>" }) : "") +
+      (ab.length ? M.tarjeta('<ul class="crit">' + ab.map((x) => "<li><b>" + esc(x.titulo) + ".</b> " + md(x.texto || "") + "</li>").join("") + "</ul>", { tag: "section", cabeza: "<h2>Por confirmar</h2>" }) : "") + "</div>";
+    M.indicadores(dst);
+  }
+
+  /* Anexos: insumos y enlaces, agrupados. */
+  function secAnexos(d, dst) {
+    const gs = d.grupos || [];
+    if (!gs.length) { dst.innerHTML = M.vacio("Sin anexos"); return; }
+    const sitio = (r) => (/^https?:/.test(r) ? r : new URL(r, base).href);
+    dst.innerHTML = '<div class="wrap sec-doc">' + cab(d.titulo || "Anexos", d.sub) + gs.map((g) => M.tarjeta((g.sub ? '<p class="mu">' + md(g.sub) + "</p>" : "") +
+      '<ul class="anx">' + (g.items || []).map((x) => "<li>" + (x.url ? '<a class="nwt-textlink" href="' + esc(sitio(x.url)) + '" target="_blank" rel="noopener">' + esc(x.titulo) + " ↗</a>" : "<b>" + esc(x.titulo) + "</b>") +
+        (x.desc ? '<span class="mu">' + md(x.desc) + "</span>" : "") + "</li>").join("") + "</ul>", { tag: "section", cabeza: "<h2>" + esc(g.titulo) + "</h2>" })).join("") + "</div>";
+    M.indicadores(dst);
+  }
+
+  /* Responsive: cada vista en vivo a los anchos declarados, con su nota y los hallazgos. */
+  function secResponsive(d, dst, cat, t) {
+    const gs = t && t.grupos, vs = (cat && cat.vistas) || {}, ids = Object.keys(d.vistas || {}).filter((id) => vs[id] && (!gs || gs.includes(vs[id].grupo))), an = d.anchos || [375, 768, 1280], hz = d.hallazgos || [];
+    const TIPO = { rompe: ["Rompe", "negative"], variante: ["Variante", "informative"], ajuste: ["Ajuste", "caution"] };
+    const fila = (id) => '<section class="rsp-v"><header><h3>' + esc(vs[id].titulo || id) + '</h3><span class="mu">' + md(d.vistas[id] || "") + "</span>" +
+      M.boton("Abrir en la demo →", { variante: "quiet", attrs: { "data-vista": id, "nwt-size": "small" } }) + '</header><div class="rsp-anchos">' +
+      an.map((w) => '<figure style="--w:' + w + '"><div class="rsp-mini" data-src="' + esc(urlVista(vs[id])) + '" data-w="' + w + '"></div><figcaption class="mu">' + w + " px</figcaption></figure>").join("") + "</div></section>";
+    dst.innerHTML = '<div class="wrap sec-doc">' + cab(d.titulo || "Responsive", (d.sub || "") + (d.fecha ? " Medido el " + d.fecha + "." : "")) +
+      (hz.length ? M.tarjeta('<ul class="cambios">' + hz.map((h) => { const t2 = TIPO[h.tipo] || [h.tipo, "neutral"];
+        return "<li>" + M.insignia(esc(t2[0]), t2[1]) + '<span class="cuerpo"><span>' + (h.id ? "<code>" + esc(h.id) + "</code> " : "") + esc(h.titulo) + (h.estado ? ' <span class="mu">· ' + esc(h.estado) + "</span>" : "") + "</span>" + (h.que ? '<span class="detalle mu">' + md(h.que) + "</span>" : "") + "</span></li>"; }).join("") + "</ul>", { tag: "section", cabeza: "<h2>Hallazgos</h2>" }) : "") +
+      (ids.length ? ids.map(fila).join("") : M.vacio("Sin vistas medidas")) + "</div>";
+    M.indicadores(dst); irVistas(dst, vs);
+    /* Miniaturas al ancho real de cada dispositivo, reducidas a su caja; solo las visibles, de a 3. */
+    const cola = [], act = new Set();
+    const sig = () => { while (act.size < 3 && cola.length) { const m = cola.shift(); if (m.dataset.ok) continue; m.dataset.ok = "1";
+      const w = +m.dataset.w, k = m.clientWidth / w, fr = document.createElement("iframe");
+      fr.title = "Vista a " + w + " px"; fr.tabIndex = -1; fr.setAttribute("aria-hidden", "true"); fr.width = w; fr.height = Math.round(m.clientHeight / k);
+      fr.style.transform = "scale(" + k + ")"; act.add(fr);
+      const fin = () => { act.delete(fr); sig(); }; fr.addEventListener("load", fin, { once: true }); setTimeout(fin, 8000);
+      fr.src = m.dataset.src; m.appendChild(fr); } };
+    const io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { io.unobserve(x.target); cola.push(x.target); sig(); } }), { rootMargin: "200px" });
+    $$(".rsp-mini", dst).forEach((m) => io.observe(m));
+  }
+
   /* ── Vista Documentación ── */
   function pintarDocs() {
     const fs = (P.docs && P.docs.fases) || [];
     vista.className = "vista docs";
     const f = fs.find((x) => x.id === S.f) || fs.find((x) => x.actual) || fs[0] || { id: "", nombre: "Documentación" };
-    const ts = (f.pestanas || []).concat(DOC_FIJAS.map((x) => ({ id: x[0], etiqueta: x[1], fija: true })));
+    const ts = (f.pestanas || []).concat(fijasDe(f.pestanas || []).map((x) => ({ id: x[0], etiqueta: x[1], fija: true })));
     const t = ts.find((x) => x.id === S.d) || ts[0];
     let dest = "";
     const sec = t && SECCIONES.includes(t.seccion);

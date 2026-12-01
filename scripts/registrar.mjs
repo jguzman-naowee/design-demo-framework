@@ -66,13 +66,13 @@ function leerJSON(carpeta, ruta, av, que) {
 }
 function avisosSecciones(p, carpeta) {
   const flujos = [];
-  const av = [], d = p.docs || {}, SEC = ["historias", "superficie", "flujos", "roles"];
+  const av = [], d = p.docs || {}, SEC = ["para", "historias", "roles", "superficie", "flujos", "datos", "tecnica", "anexos", "responsive", "cambios", "casos"];
   for (const f of d.fases || []) for (const t of f.pestanas || []) {
     if (!t.url && !t.seccion) av.push("docs " + f.id + "/" + t.id + ": falta «url» o «seccion»");
     if (t.seccion && !SEC.includes(t.seccion)) av.push("docs " + f.id + "/" + t.id + ": sección desconocida «" + t.seccion + "»");
     if (t.fuente && !existsSync(join(carpeta, t.fuente))) av.push("docs " + f.id + "/" + t.id + ": no existe " + t.fuente);
     if (t.seccion === "superficie" && !t.fuente && !d.vistas) av.push("docs " + f.id + "/" + t.id + ": Superficie sin docs.vistas");
-    if (t.seccion === "flujos" && !t.fuente) av.push("docs " + f.id + "/" + t.id + ": Flujos sin «fuente»");
+    if (["para", "flujos", "datos", "tecnica", "anexos", "responsive"].includes(t.seccion) && !t.fuente) av.push("docs " + f.id + "/" + t.id + ": la sección «" + t.seccion + "» necesita «fuente»");
     if (t.seccion === "flujos" && t.fuente && existsSync(join(carpeta, t.fuente))) flujos.push(t.fuente);
   }
   if (!d.vistas) return av;
