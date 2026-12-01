@@ -46,6 +46,7 @@
           "adjuntos": { "type": "array", "items": { "type": "string" } },
           "jira": { "type": "string" },
           "recorrido": { "type": "boolean", "description": "false: la demo no tiene recorrido guiado y el panel oculta «Ver recorrido»." },
+          "vistas": { "type": "array", "items": { "type": "string" }, "description": "Ids del catálogo docs/vistas.json." },
           "pantallas": { "type": "array", "items": { "type": "string" }, "description": "Ids de pantallas; «app:id» si el id se repite entre apps." }
         },
         "additionalProperties": false

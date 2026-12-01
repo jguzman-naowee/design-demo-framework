@@ -2,6 +2,15 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.2.0 · sin publicar
+
+- **Documentación desde JSON** (fase 2 de `PLAN-DOCUMENTACION.md`): una pestaña puede ser `seccion` en vez de `url`. Secciones: **Historias** (agrupadas, filtro por rol, criterios, adjuntos, Jira y enlaces a vistas o pantallas), **Superficie** (catálogo `docs/vistas.json` con miniatura en vivo de cada vista y «Abrir en la demo») y **Roles**.
+- Contrato aditivo (sigue `motor: 1`): `docs.vistas`, `pestanas[].seccion` y `pestanas[].fuente` (`url` deja de ser obligatoria si hay `seccion`); schema nuevo `motor/schema/docs/vistas.schema.json`; las historias suman `vistas[]` y `recorrido` (`false` oculta «Ver recorrido» en el panel).
+- `registrar` avisa de pestañas sin `url` ni `seccion`, fuentes inexistentes y vistas con app, pantalla, rol o historia desconocidas.
+- **Panel en pestañas**: contexto fijo arriba (rol con su perfil y la pantalla abierta) y Simular · Historias · Pantallas abajo. En Simular el orden es fijo (estado de la fase, Ver como, escenario, mapa); las opciones de simulación pueden traer `detalle` y se pintan como tarjetas. Con el panel abierto, un velo cubre la app y tocarlo lo cierra en cualquier modo.
+- **Presentar** reemplaza a «Abrir solo»: la app llena la ventana en la misma página (`&modo=presentar`); «Abrir en pestaña nueva ↗» queda al pie del panel.
+- Qué hace una copia: `npm run update-motor`; para aprovecharlo, declarar `docs.vistas` y las pestañas con `seccion`.
+
 ## 1.1.0 · sin publicar
 
 - **Panel de la demo**: «Configuraciones» pasa a ser el único centralizador de configuración y contenido. Secciones, cada una solo si hay datos: Ver como · Pantallas · Historias · Simulación · Escenario · Casos · Datos.

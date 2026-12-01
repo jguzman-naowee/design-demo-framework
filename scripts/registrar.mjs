@@ -59,6 +59,35 @@ function avisosHistorias(p, carpeta) {
   return av;
 }
 
+/* Secciones de Documentación: cada pestaña con url o seccion, fuentes existentes y vistas que apuntan a apps y pantallas reales. */
+function leerJSON(carpeta, ruta, av, que) {
+  if (!existsSync(join(carpeta, ruta))) { av.push(que + ": no existe " + ruta); return null; }
+  try { return JSON.parse(readFileSync(join(carpeta, ruta), "utf8")); } catch (e) { av.push(que + ": " + ruta + " no es JSON válido (" + e.message + ")"); return null; }
+}
+function avisosSecciones(p, carpeta) {
+  const av = [], d = p.docs || {}, SEC = ["historias", "superficie", "roles"];
+  for (const f of d.fases || []) for (const t of f.pestanas || []) {
+    if (!t.url && !t.seccion) av.push("docs " + f.id + "/" + t.id + ": falta «url» o «seccion»");
+    if (t.seccion && !SEC.includes(t.seccion)) av.push("docs " + f.id + "/" + t.id + ": sección desconocida «" + t.seccion + "»");
+    if (t.fuente && !existsSync(join(carpeta, t.fuente))) av.push("docs " + f.id + "/" + t.id + ": no existe " + t.fuente);
+    if (t.seccion === "superficie" && !t.fuente && !d.vistas) av.push("docs " + f.id + "/" + t.id + ": Superficie sin docs.vistas");
+  }
+  if (!d.vistas) return av;
+  const cat = leerJSON(carpeta, d.vistas, av, "vistas");
+  if (!cat) return av;
+  const vs = cat.vistas || {}, hus = new Set();
+  const h = d.historias && existsSync(join(carpeta, d.historias)) ? leerJSON(carpeta, d.historias, [], "historias") : null;
+  if (h) for (const x of h.historias || []) { hus.add(x.id); for (const v of x.vistas || []) if (!vs[v]) av.push("historias " + x.id + ": vista desconocida «" + v + "»"); }
+  for (const [id, v] of Object.entries(vs)) {
+    const a = (p.apps || []).find((x) => x.id === v.app);
+    if (!a) { av.push("vistas " + id + ": app desconocida «" + v.app + "»"); continue; }
+    if (v.pantalla && !(a.pantallas || []).some((x) => x.id === v.pantalla)) av.push("vistas " + id + ": pantalla desconocida «" + v.pantalla + "»");
+    if (v.rol && !(p.roles || []).some((r) => r.id === v.rol)) av.push("vistas " + id + ": rol desconocido «" + v.rol + "»");
+    if (h) for (const x of v.hu || []) if (!hus.has(x)) av.push("vistas " + id + ": historia desconocida «" + x + "»");
+  }
+  return av;
+}
+
 /* Devuelve { demo, proyectos, avisos }. Los avisos no frenan: el marco los muestra vacíos antes que romperse. */
 export function registrarProyectos(dir = base, escribir = true) {
   const avisos = [];
@@ -101,6 +130,7 @@ export function registrarProyectos(dir = base, escribir = true) {
         }
       }
       avisosHistorias(p, join(raiz, d.name)).forEach((x) => avisos.push(d.name + ": " + x));
+      avisosSecciones(p, join(raiz, d.name)).forEach((x) => avisos.push(d.name + ": " + x));
       avisosCambios(p, ids, join(raiz, d.name)).forEach((x) => avisos.push(d.name + ": " + x));
       proyectos.push(p);
     }

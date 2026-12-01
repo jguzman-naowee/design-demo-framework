@@ -806,6 +806,139 @@
     vista.innerHTML = h + "</div>";
   }
 
+  /* ── Secciones de Documentación pintadas desde JSON (PLAN-DOCUMENTACION, fase 2) ── */
+  const SECCIONES = ["historias", "superficie", "roles"];
+  const json = new Map();
+  /* Las fuentes se cargan al abrir la sección, no en la portada: pueden pesar decenas de KB. */
+  function cargarJSON(ruta) {
+    if (!json.has(ruta)) json.set(ruta, fetch(new URL(ruta, base)).then((r) => (r.ok ? r.json() : Promise.reject(r.status))));
+    return json.get(ruta);
+  }
+  const fuenteDe = (t) => t.fuente || (t.seccion === "historias" ? P.docs && P.docs.historias : t.seccion === "superficie" ? P.docs && P.docs.vistas : "");
+  const nomRol = (id) => (roles.find((r) => r.id === id) || {}).etiqueta || id;
+  const nomApp = (id) => { const a = apps.find((x) => x.id === id); return a ? a.nombre || a.id : id; };
+
+  /* Lleva a la vista Demo con la app, el rol y la pantalla de una vista del catálogo o de una pantalla. */
+  function abrirEnDemo(o) {
+    if (o.app && apps.some((a) => a.id === o.app) && o.app !== S.app) { S.app = o.app; ajustarApp(false); }
+    if (o.plataforma && platsApp(appActual()).includes(o.plataforma)) S.plat = o.plataforma;
+    if (o.rol && rolesApp(appActual()).some((r) => r.id === o.rol)) S.rol = o.rol;
+    S.pant = o.pantalla && pantallasDe(appActual()).some((x) => x.id === o.pantalla) ? o.pantalla : "";
+    hashes.web = hashes.mobile = o.ruta ? String(o.ruta).replace(/^#?/, "#") : "";
+    mostrar("demo"); sync();
+  }
+  /* URL de una vista para su miniatura: inicio de la app + rol + pantalla (query/hash) + query y ruta propias. */
+  function urlVista(v) {
+    const a = apps.find((x) => x.id === v.app);
+    if (!a) return "";
+    const k = v.plataforma && a[v.plataforma] ? v.plataforma : platsApp(a)[0], c = a[k];
+    if (!c) return "";
+    let u;
+    try { u = new URL(c.inicio, base); } catch (e) { return ""; }
+    if (!/^https?:$/.test(u.protocol)) return "";
+    if (v.rol) u.searchParams.set(c.rolParam || "rol", v.rol);
+    const pa = v.pantalla ? (a.pantallas || []).find((x) => x.id === v.pantalla) : null;
+    if (pa) Object.keys(pa.query || {}).forEach((x) => u.searchParams.set(x, pa.query[x]));
+    Object.keys(v.query || {}).forEach((x) => u.searchParams.set(x, v.query[x]));
+    u.searchParams.set(c.marcoParam || "marco", "1");
+    const h = v.ruta || (pa && pa.hash);
+    if (h) u.hash = String(h).replace(/^#?/, "#");
+    return u.href;
+  }
+
+  function pintarSeccion(t, dst) {
+    if (t.seccion === "roles") return pintarRoles(dst);
+    const ruta = fuenteDe(t), nombre = (t.etiqueta || t.seccion).toLowerCase();
+    if (!ruta) { dst.innerHTML = M.vacio("Sin " + nombre, "Falta la fuente en <code>proyecto.json</code>"); return; }
+    dst.innerHTML = '<div class="wrap"><p class="mu">Cargando…</p></div>';
+    const extra = t.seccion === "historias" && P.docs.vistas ? cargarJSON(P.docs.vistas).catch(() => null) : Promise.resolve(null);
+    Promise.all([cargarJSON(ruta), extra]).then(([d, cat]) => {
+      if (!dst.isConnected) return;
+      (t.seccion === "historias" ? secHistorias : secSuperficie)(d, dst, cat);
+    }).catch(() => { if (dst.isConnected) dst.innerHTML = M.vacio("Sin " + nombre, "No se pudo leer <code>" + esc(ruta) + "</code>"); });
+  }
+
+  /* Historias: una sola fuente con el panel; aquí completas, agrupadas y filtradas por rol. */
+  function secHistorias(d, dst, cat) {
+    const hs = d.historias || [], gs = d.grupos || [], vs = (cat && cat.vistas) || {};
+    if (!hs.length) { dst.innerHTML = M.vacio("Sin historias"); return; }
+    const rs = roles.filter((r) => hs.some((h) => h.rol === r.id));
+    if (S.hRol && !rs.some((r) => r.id === S.hRol)) S.hRol = "";
+    const vis = hs.filter((h) => !S.hRol || !h.rol || h.rol === S.hRol);
+    const crit = (c) => "<li>" + esc(Array.isArray(c) ? "Dado " + c[0] + ", cuando " + c[1] + ", entonces " + c[2] : c) + "</li>";
+    const jira = (k) => (M.DEMO.jira ? '<a class="nwt-textlink" href="' + esc(M.DEMO.jira.replace(/\/?$/, "/") + k) + '" target="_blank" rel="noopener">' + esc(k) + " ↗</a>" : "<code>" + esc(k) + "</code>");
+    const ir = (h) => (h.vistas || []).filter((id) => vs[id]).map((id) => M.boton(esc(vs[id].titulo || id), { variante: "quiet", attrs: { "data-vista": id, "nwt-size": "small" } })).concat((h.pantallas || []).map((id) => {
+      const [ap, ps] = id.includes(":") ? id.split(":") : [(apps.find((a) => (a.pantallas || []).some((x) => x.id === id)) || {}).id, id];
+      const a = apps.find((x) => x.id === ap), p = a && (a.pantallas || []).find((x) => x.id === ps);
+      return p ? M.boton(esc((p.codigo ? p.codigo + " · " : "") + p.titulo), { variante: "quiet", attrs: { "data-ir": ap + ":" + ps + ":" + (h.rol || ""), "nwt-size": "small" } }) : "";
+    })).join("");
+    const art = (h) => '<article class="hu-doc" id="hu-' + esc(h.id) + '"><header>' + M.insignia(esc(h.id), "primary", { variante: "quiet", clase: "num" }) + "<h3>" + esc(h.titulo) + "</h3>" +
+      (h.rol ? '<span class="mu">' + esc(nomRol(h.rol)) + "</span>" : "") + "</header>" +
+      (h.como || h.quiero || h.para ? "<p>" + esc([h.como && "Como " + h.como, h.quiero && "quiero " + h.quiero, h.para && "para " + h.para].filter(Boolean).join(", ")) + ".</p>" : h.texto ? "<p>" + esc(h.texto) + "</p>" : "") +
+      ((h.criterios || []).length ? '<h4>Criterios de aceptación</h4><ul>' + h.criterios.map(crit).join("") + "</ul>" : "") +
+      ((h.adjuntos || []).length ? '<p class="mu">Adjuntos: ' + h.adjuntos.map(esc).join(" · ") + "</p>" : "") +
+      (h.jira || ir(h) ? '<div class="acts">' + (h.jira ? jira(h.jira) : "") + ir(h) + "</div>" : "") + "</article>";
+    const orden = gs.map((g) => g.id).concat([...new Set(vis.map((h) => h.grupo || ""))].filter((g) => !gs.some((x) => x.id === g)));
+    const bloques = orden.map((g) => { const xs = vis.filter((h) => (h.grupo || "") === g); if (!xs.length) return "";
+      const tit = (gs.find((x) => x.id === g) || {}).titulo || (g ? g : "Sin grupo");
+      return M.tarjeta(xs.map(art).join(""), { tag: "section", cabeza: "<h2>" + esc(tit) + ' <span class="mu">· ' + xs.length + "</span></h2>" }); }).join("");
+    const o = d.origen || {};
+    dst.innerHTML = '<div class="wrap sec-doc"><div class="sec-cab"><h1 class="titulo">Historias de usuario</h1>' +
+      (o.detalle || o.sincronizado ? '<p class="mu">' + esc(o.detalle || "") + (o.sincronizado ? " · Al " + esc(o.sincronizado) : "") + "</p>" : "") +
+      (rs.length > 1 ? '<div class="ancho">' + M.segmento("Rol", [["", "Todos"]].concat(rs.map((r) => [r.id, esc(r.etiqueta)])), S.hRol || "", (x) => ({ "data-hrol": x[0] })) + "</div>" : "") +
+      "</div>" + bloques + "</div>";
+    M.indicadores(dst);
+    dst.onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.hrol != null) { S.hRol = b.dataset.hrol; secHistorias(d, dst, cat); }
+      else if (b.dataset.vista) abrirEnDemo(vs[b.dataset.vista]);
+      else if (b.dataset.ir) { const [ap, ps, r] = b.dataset.ir.split(":"); abrirEnDemo({ app: ap, pantalla: ps, rol: r }); }
+    };
+  }
+
+  /* Superficie: el catálogo de vistas, agrupado, con miniatura en vivo de cada una. */
+  const MINI = { ancho: 1280, alto: 800, max: 3 };
+  function secSuperficie(d, dst) {
+    const vs = d.vistas || {}, ids = Object.keys(vs), gs = d.grupos || [];
+    if (!ids.length) { dst.innerHTML = M.vacio("Sin vistas", "Se declaran en <code>docs/vistas.json</code>"); return; }
+    const lista = (t, xs) => ((xs || []).length ? "<h4>" + t + "</h4><ul>" + xs.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul>" : "");
+    const card = (id) => { const v = vs[id], a = apps.find((x) => x.id === v.app), p = v.pantalla && a && (a.pantallas || []).find((x) => x.id === v.pantalla);
+      return '<article class="sup-v" id="v-' + esc(id) + '"><div class="sup-mini" data-src="' + esc(urlVista(v)) + '"></div><div class="sup-tx"><header>' +
+        (p && p.codigo ? M.insignia(esc(p.codigo), "neutral", { variante: "loud", clase: "num" }) : "") + "<h3>" + esc(v.titulo || id) + "</h3></header>" +
+        '<p class="mu">' + [nomApp(v.app), v.plataforma, v.rol && nomRol(v.rol)].filter(Boolean).map(esc).join(" · ") + "</p>" +
+        (v.para ? "<p>" + esc(v.para) + "</p>" : "") + lista("Contiene", v.contiene) + lista("Acciones", v.acciones) + lista("Estados", v.estados) +
+        ((v.hu || []).length ? '<p class="hus">' + v.hu.map((h) => M.insignia(esc(h), "primary", { variante: "quiet", clase: "num" })).join("") + "</p>" : "") +
+        '<div class="acts">' + M.boton("Abrir en la demo →", { variante: "quiet", attrs: { "data-vista": id, "nwt-size": "small" } }) + "</div></div></article>"; };
+    const orden = gs.map((g) => g.id).concat([...new Set(ids.map((i) => vs[i].grupo || ""))].filter((g) => !gs.some((x) => x.id === g)));
+    dst.innerHTML = '<div class="wrap sec-doc"><div class="sec-cab"><h1 class="titulo">Superficie</h1><p class="mu">' + ids.length + " vistas. Cada miniatura es la app en vivo.</p></div>" +
+      orden.map((g) => { const xs = ids.filter((i) => (vs[i].grupo || "") === g); if (!xs.length) return "";
+        return '<section class="sup-g"><h2>' + esc((gs.find((x) => x.id === g) || {}).titulo || g || "Sin grupo") + ' <span class="mu">· ' + xs.length + '</span></h2><div class="sup-grid">' + xs.map(card).join("") + "</div></section>"; }).join("") + "</div>";
+    M.indicadores(dst);
+    dst.onclick = (e) => { const b = e.target.closest("button[data-vista]"); if (b) abrirEnDemo(vs[b.dataset.vista]); };
+    miniaturas(dst);
+  }
+  /* Miniaturas: solo las que se ven y como mucho MINI.max cargando a la vez. */
+  function miniaturas(dst) {
+    const cola = [], cargando = new Set();
+    const escala = (m) => m.style.setProperty("--k", String(m.clientWidth / MINI.ancho));
+    const siguiente = () => { while (cargando.size < MINI.max && cola.length) {
+      const m = cola.shift(), src = m.dataset.src;
+      if (!src || m.dataset.ok) continue;
+      m.dataset.ok = "1"; escala(m);
+      const fr = document.createElement("iframe");
+      fr.title = "Miniatura"; fr.tabIndex = -1; fr.setAttribute("aria-hidden", "true"); fr.loading = "lazy";
+      fr.width = MINI.ancho; fr.height = MINI.alto; cargando.add(fr);
+      const fin = () => { cargando.delete(fr); siguiente(); };
+      fr.addEventListener("load", fin, { once: true }); setTimeout(fin, 8000);
+      fr.src = src; m.appendChild(fr);
+    } };
+    const io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { io.unobserve(x.target); cola.push(x.target); siguiente(); } }), { rootMargin: "200px" });
+    $$(".sup-mini", dst).forEach((m) => (m.dataset.src ? io.observe(m) : m.classList.add("sin")));
+    const rs = new ResizeObserver(() => $$(".sup-mini", dst).forEach(escala));
+    $$(".sup-mini", dst).forEach((m) => rs.observe(m));
+  }
+
   /* ── Vista Documentación ── */
   function pintarDocs() {
     const fs = (P.docs && P.docs.fases) || [];
@@ -814,7 +947,8 @@
     const ts = (f.pestanas || []).concat(DOC_FIJAS.map((x) => ({ id: x[0], etiqueta: x[1], fija: true })));
     const t = ts.find((x) => x.id === S.d) || ts[0];
     let dest = "";
-    if (t && !t.fija) {
+    const sec = t && SECCIONES.includes(t.seccion);
+    if (t && !t.fija && !sec) {
       try {
         const u = new URL(t.url, base), i = String(t.id).indexOf("#");
         if (!u.hash && i > -1) u.hash = String(t.id).slice(i);
@@ -829,14 +963,15 @@
       M.pestanas("Documentación", ts.map((x, i) => [x.id, x.etiqueta || x.id, num(x, i)]), t ? t.id : "", "d") + "</div>" +
       M.boton("Abrir la demo →", { variante: "mute", attrs: { id: "irDemo", "nwt-size": "small" } }) +
       "</div>" +
-      (t && t.fija ? '<div class="docfija" id="docFija"></div>' : dest ? '<iframe class="docframe" title="' + esc((t && t.etiqueta) || "Documentación") + '" src="' + esc(dest) + '"></iframe>' : M.vacio("Sin pestañas"));
+      (t && (t.fija || sec) ? '<div class="docfija" id="docFija"></div>' : dest ? '<iframe class="docframe" title="' + esc((t && t.etiqueta) || "Documentación") + '" src="' + esc(dest) + '"></iframe>' : M.vacio("Sin pestañas"));
     if (t && t.fija) { S.d = t.id; ({ casos: pintarCasos, roles: pintarRoles, cambios: pintarCambios })[t.id]($("#docFija")); }
+    else if (sec) { S.d = t.id; pintarSeccion(t, $("#docFija")); }
     M.indicadores(vista);
     $("#selFase") && $("#selFase").addEventListener("change", (e) => { S.f = e.target.value; S.d = ""; conFoco(pintarDocs); sync(); });
     $(".dt", vista).addEventListener("click", (e) => { const b = e.target.closest("button[data-d]"); if (b) { S.d = b.dataset.d; conFoco(pintarDocs); sync(); } });
     $("#irDemo").addEventListener("click", () => mostrar("demo"));
     sim.grupos = []; sim.visto = false;
-    if (t && !t.fija) pintarPanelDoc(); else abrir(false);
+    if (t && !t.fija && !sec) pintarPanelDoc(); else abrir(false);
     cfgDisponible();
   }
 

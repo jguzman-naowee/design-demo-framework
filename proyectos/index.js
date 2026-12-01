@@ -203,10 +203,21 @@ window.PROYECTOS = [
               "id": "dos",
               "etiqueta": "Pestaña 2",
               "url": "docs/dos.html"
+            },
+            {
+              "id": "historias",
+              "etiqueta": "Historias",
+              "seccion": "historias"
+            },
+            {
+              "id": "superficie",
+              "etiqueta": "Superficie",
+              "seccion": "superficie"
             }
           ]
         }
-      ]
+      ],
+      "vistas": "docs/vistas.json"
     },
     "cambios": {
       "pendiente": [],

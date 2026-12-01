@@ -80,7 +80,8 @@ Es la única fuente del proyecto. El marco no lee nada más.
 | `apps[].web` | una de las dos | Plataforma web. Ver abajo. |
 | `apps[].mobile` | una de las dos | Plataforma móvil: mismos campos que `web`. |
 | `docs.historias` | no | Ruta a `docs/historias.json` (formato de `PLAN-DOCUMENTACION.md`, schema `motor/schema/docs/historias.schema.json`). La lista el panel, filtrada por rol. |
-| `docs.fases[]` | no | `id`, `nombre`, `actual?`, `titulo?`, `pestanas[]` (`id`, `etiqueta`, `url`). |
+| `docs.vistas` | no | Ruta a `docs/vistas.json`, el catálogo de vistas (schema `motor/schema/docs/vistas.schema.json`). Lo pinta la sección Superficie; las historias lo citan con `vistas[]`. |
+| `docs.fases[]` | no | `id`, `nombre`, `actual?`, `titulo?`, `pestanas[]`: cada una con `id`, `etiqueta` y **`url`** (una página del proyecto) **o `seccion`** (`historias` · `superficie` · `roles`, que pinta el marco desde JSON) con `fuente?` (por defecto `docs.historias` o `docs.vistas`). |
 
 Campos de `web` y `mobile`:
 
@@ -187,7 +188,15 @@ window.CASOS = [
 
 ## Documentación
 
-Otra capa: la app no sabe que existe. Las pestañas y fases salen de `docs.fases[]`, `actual` marca la fase que abre por defecto, y cada `url` es una página del proyecto. Sin `docs`, la vista muestra su estado vacío.
+Otra capa: la app no sabe que existe. Las pestañas y fases salen de `docs.fases[]`, `actual` marca la fase que abre por defecto. Una pestaña es una página del proyecto (`url`) o una **sección** que el marco pinta desde JSON (`seccion`). Sin `docs`, la vista muestra su estado vacío.
+
+| Sección | Fuente | Qué pinta el marco |
+|---|---|---|
+| `historias` | `docs.historias` | Todas las historias, agrupadas y filtrables por rol, con criterios, adjuntos, Jira y botones a sus vistas o pantallas (abren la vista Demo con app, rol y pantalla). La misma fuente del panel. |
+| `superficie` | `docs.vistas` | El catálogo agrupado: una tarjeta por vista con miniatura en vivo (solo las visibles, máximo 3 cargando), app · plataforma · rol, para qué, contiene, acciones, estados, sus HU y «Abrir en la demo». |
+| `roles` | `roles`, `capacidades`, `apps` | La matriz de capacidades y las apps por plataforma (lo mismo que la pestaña fija Roles). |
+
+Una vista del catálogo se declara con `app`, `plataforma?`, `rol?`, `pantalla?` (reusa la `query` y el `hash` de `apps[].pantallas`), `query?` y `ruta?`; con eso el marco arma la URL exacta. `registrar` avisa de fuentes que no existen, secciones desconocidas, y vistas con app, pantalla, rol o historia que no existen.
 
 ## Conectado, una plataforma o desconectado
 
@@ -250,4 +259,5 @@ Después de editar `proyecto.json`: `npm run registrar` (`npm run dev` lo hace a
 - Mover las apps del marco anterior (`web/apps/`, `mobile/apps/`) a `proyectos/<id>/` una vez probado el modelo; hoy `proyectos/digitacion` solo apunta a ellas.
 - Qué rutas ve cada rol: al cambiar de rol se conserva la ruta (hash) siempre; el JSON todavía no declara permisos por ruta.
 - «Comparar» no se combina con «Ambos» (serían tres superficies).
-- Validar en `registrar` los campos de `roles`, `capacidades` y `docs.fases` (hoy solo avisa de nombre, ids, plataformas y rutas).
+- Validar en `registrar` los campos de `roles` y `capacidades` (las pestañas de `docs.fases` y el catálogo de vistas ya se validan).
+- Secciones del plan que faltan: Para qué existe, Flujos, Datos, Base técnica, Anexos y Responsive (`PLAN-DOCUMENTACION.md`).

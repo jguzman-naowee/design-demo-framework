@@ -4,26 +4,70 @@
   "title": "proyecto.json del marco de demos",
   "description": "Contrato de proyectos/<id>/proyecto.json. El id del proyecto sale de la carpeta. Detalle en docs/PROYECTOS.md.",
   "type": "object",
-  "required": ["motor", "nombre"],
+  "required": [
+    "motor",
+    "nombre"
+  ],
   "properties": {
-    "$schema": { "type": "string" },
-    "motor": { "type": "integer", "minimum": 1, "description": "Versión del contrato (motor.json → contrato)." },
-    "nombre": { "type": "string", "minLength": 1, "description": "Título del proyecto." },
-    "fase": { "type": "string", "description": "Píldora en la tarjeta." },
-    "etiqueta": { "type": "string", "description": "Cliente o vertical." },
-    "descripcion": { "type": "string", "description": "Texto corto de la tarjeta." },
+    "$schema": {
+      "type": "string"
+    },
+    "motor": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Versión del contrato (motor.json → contrato)."
+    },
+    "nombre": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Título del proyecto."
+    },
+    "fase": {
+      "type": "string",
+      "description": "Píldora en la tarjeta."
+    },
+    "etiqueta": {
+      "type": "string",
+      "description": "Cliente o vertical."
+    },
+    "descripcion": {
+      "type": "string",
+      "description": "Texto corto de la tarjeta."
+    },
     "roles": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "etiqueta"],
+        "required": [
+          "id",
+          "etiqueta"
+        ],
         "properties": {
-          "id": { "$ref": "#/definitions/id" },
-          "etiqueta": { "type": "string" },
-          "ini": { "type": "string", "maxLength": 3, "description": "Iniciales." },
-          "desc": { "type": "string" },
-          "quien": { "type": "string", "description": "Quién ocupa el rol en la vida real (subtítulo del selector)." },
-          "puede": { "type": "array", "items": { "type": "string" }, "description": "Ids de capacidades." }
+          "id": {
+            "$ref": "#/definitions/id"
+          },
+          "etiqueta": {
+            "type": "string"
+          },
+          "ini": {
+            "type": "string",
+            "maxLength": 3,
+            "description": "Iniciales."
+          },
+          "desc": {
+            "type": "string"
+          },
+          "quien": {
+            "type": "string",
+            "description": "Quién ocupa el rol en la vida real (subtítulo del selector)."
+          },
+          "puede": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Ids de capacidades."
+          }
         },
         "additionalProperties": false
       }
@@ -32,8 +76,18 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "etiqueta"],
-        "properties": { "id": { "$ref": "#/definitions/id" }, "etiqueta": { "type": "string" } },
+        "required": [
+          "id",
+          "etiqueta"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/definitions/id"
+          },
+          "etiqueta": {
+            "type": "string"
+          }
+        },
         "additionalProperties": false
       }
     },
@@ -41,47 +95,128 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id"],
-        "anyOf": [{ "required": ["web"] }, { "required": ["mobile"] }],
+        "required": [
+          "id"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "web"
+            ]
+          },
+          {
+            "required": [
+              "mobile"
+            ]
+          }
+        ],
         "properties": {
-          "id": { "$ref": "#/definitions/id" },
-          "nombre": { "type": "string" },
-          "sdk": { "enum": ["original", "react", "stencil"], "description": "Con qué sigue la app (regla 24): original = como viene; lo nuevo, stencil." },
-          "rolInicial": { "type": "string", "description": "Sin él abre como Público." },
-          "escenarioParam": { "type": "string", "default": "hoy" },
+          "id": {
+            "$ref": "#/definitions/id"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "sdk": {
+            "enum": [
+              "original",
+              "react",
+              "stencil"
+            ],
+            "description": "Con qué sigue la app (regla 24): original = como viene; lo nuevo, stencil."
+          },
+          "rolInicial": {
+            "type": "string",
+            "description": "Sin él abre como Público."
+          },
+          "escenarioParam": {
+            "type": "string",
+            "default": "hoy"
+          },
           "escenarios": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["valor", "etiqueta"],
-              "properties": { "valor": { "type": "string" }, "etiqueta": { "type": "string" } },
+              "required": [
+                "valor",
+                "etiqueta"
+              ],
+              "properties": {
+                "valor": {
+                  "type": "string"
+                },
+                "etiqueta": {
+                  "type": "string"
+                }
+              },
               "additionalProperties": false
             }
           },
           "casos": {
             "description": "Ruta a casos/<app>.js (relativa a proyectos/<id>/) o los casos inline.",
-            "oneOf": [{ "type": "string" }, { "type": "array", "items": { "$ref": "#/definitions/caso" } }]
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/caso"
+                }
+              }
+            ]
           },
           "pantallas": {
             "type": "array",
             "description": "Pantallas que lista el panel de la demo. hash y query se suman al inicio, conservando rol y escenario.",
             "items": {
               "type": "object",
-              "required": ["id", "titulo"],
+              "required": [
+                "id",
+                "titulo"
+              ],
               "properties": {
-                "id": { "type": "string" },
-                "codigo": { "type": "string", "maxLength": 6 },
-                "titulo": { "type": "string" },
-                "roles": { "type": "array", "items": { "type": "string" }, "description": "Solo se lista con estos roles; sin él, con todos." },
-                "hash": { "type": "string" },
-                "query": { "type": "object", "additionalProperties": { "type": "string" } }
+                "id": {
+                  "type": "string"
+                },
+                "codigo": {
+                  "type": "string",
+                  "maxLength": 6
+                },
+                "titulo": {
+                  "type": "string"
+                },
+                "roles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Solo se lista con estos roles; sin él, con todos."
+                },
+                "hash": {
+                  "type": "string"
+                },
+                "query": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
               },
               "additionalProperties": false
             }
           },
-          "almacen": { "type": "string", "minLength": 1, "description": "Prefijo de las claves de localStorage/sessionStorage de la app: «Restablecer» borra solo esas." },
-          "web": { "$ref": "#/definitions/plataforma" },
-          "mobile": { "$ref": "#/definitions/plataforma" }
+          "almacen": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Prefijo de las claves de localStorage/sessionStorage de la app: «Restablecer» borra solo esas."
+          },
+          "web": {
+            "$ref": "#/definitions/plataforma"
+          },
+          "mobile": {
+            "$ref": "#/definitions/plataforma"
+          }
         },
         "additionalProperties": false
       }
@@ -89,29 +224,84 @@
     "docs": {
       "type": "object",
       "properties": {
-        "historias": { "type": "string", "description": "Ruta a docs/historias.json (relativa a proyectos/<id>/; schema en docs/historias.schema.json). La lista el panel de la demo, filtrada por rol." },
+        "historias": {
+          "type": "string",
+          "description": "Ruta a docs/historias.json (relativa a proyectos/<id>/; schema en docs/historias.schema.json). La lista el panel de la demo, filtrada por rol."
+        },
         "fases": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["id", "nombre"],
+            "required": [
+              "id",
+              "nombre"
+            ],
             "properties": {
-              "id": { "type": "string" },
-              "nombre": { "type": "string" },
-              "actual": { "type": "boolean" },
-              "titulo": { "type": "string" },
+              "id": {
+                "type": "string"
+              },
+              "nombre": {
+                "type": "string"
+              },
+              "actual": {
+                "type": "boolean"
+              },
+              "titulo": {
+                "type": "string"
+              },
               "pestanas": {
                 "type": "array",
                 "items": {
                   "type": "object",
-                  "required": ["id", "etiqueta", "url"],
-                  "properties": { "id": { "type": "string" }, "etiqueta": { "type": "string" }, "url": { "type": "string" } },
-                  "additionalProperties": false
+                  "required": [
+                    "id",
+                    "etiqueta"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "etiqueta": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "seccion": {
+                      "enum": [
+                        "historias",
+                        "superficie",
+                        "roles"
+                      ],
+                      "description": "Sección que pinta el marco desde JSON; en lugar de url."
+                    },
+                    "fuente": {
+                      "type": "string",
+                      "description": "Ruta del JSON de la sección. Por defecto: docs.historias o docs.vistas."
+                    }
+                  },
+                  "additionalProperties": false,
+                  "oneOf": [
+                    {
+                      "required": [
+                        "url"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "seccion"
+                      ]
+                    }
+                  ]
                 }
               }
             },
             "additionalProperties": false
           }
+        },
+        "vistas": {
+          "type": "string",
+          "description": "Ruta a docs/vistas.json, el catálogo de vistas (schema en docs/vistas.schema.json). Lo usan las secciones Superficie e Historias."
         }
       },
       "additionalProperties": false
@@ -120,14 +310,27 @@
       "type": "object",
       "description": "Versión y changelog del proyecto. Lo escribe npm run cambio; no editar a mano.",
       "properties": {
-        "repo": { "type": "string", "description": "URL https del repo (del remoto origin); la escribe npm run cambio para enlazar commits." },
+        "repo": {
+          "type": "string",
+          "description": "URL https del repo (del remoto origin); la escribe npm run cambio para enlazar commits."
+        },
         "pendiente": {
           "type": "array",
           "items": {
             "type": "object",
-            "allOf": [{ "$ref": "#/definitions/cambio" }],
-            "required": ["fecha"],
-            "properties": { "fecha": { "$ref": "#/definitions/fecha" } }
+            "allOf": [
+              {
+                "$ref": "#/definitions/cambio"
+              }
+            ],
+            "required": [
+              "fecha"
+            ],
+            "properties": {
+              "fecha": {
+                "$ref": "#/definitions/fecha"
+              }
+            }
           }
         },
         "versiones": {
@@ -135,12 +338,30 @@
           "description": "La más reciente primero; su version es la del proyecto.",
           "items": {
             "type": "object",
-            "required": ["version", "fecha", "cambios"],
+            "required": [
+              "version",
+              "fecha",
+              "cambios"
+            ],
             "properties": {
-              "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
-              "fecha": { "$ref": "#/definitions/fecha" },
-              "hasta": { "type": "string", "pattern": "^[0-9a-f]{7,40}$", "description": "Último commit de la versión; el rango sale de la versión anterior." },
-              "cambios": { "type": "array", "items": { "$ref": "#/definitions/cambio" } }
+              "version": {
+                "type": "string",
+                "pattern": "^\\d+\\.\\d+\\.\\d+$"
+              },
+              "fecha": {
+                "$ref": "#/definitions/fecha"
+              },
+              "hasta": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{7,40}$",
+                "description": "Último commit de la versión; el rango sale de la versión anterior."
+              },
+              "cambios": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/cambio"
+                }
+              }
             },
             "additionalProperties": false
           }
@@ -151,61 +372,171 @@
   },
   "additionalProperties": false,
   "definitions": {
-    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
-    "fecha": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "fecha": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
     "cambio": {
       "type": "object",
-      "required": ["tipo", "texto"],
+      "required": [
+        "tipo",
+        "texto"
+      ],
       "properties": {
-        "tipo": { "enum": ["rompe", "nuevo", "ajuste", "arreglo"], "description": "rompe → mayor · nuevo → menor · ajuste/arreglo → parche." },
-        "texto": { "type": "string", "minLength": 1 },
-        "app": { "type": "string" },
-        "id": { "type": "string", "pattern": "^CH-\\d+$", "description": "Lo asigna npm run cambio; único en el proyecto." },
-        "detalle": { "type": "string", "description": "Una frase que amplía el texto." },
-        "ver": { "type": "string", "description": "Dónde se ve el cambio: ruta relativa a proyectos/<id>/, como inicio, o URL." },
-        "doc": { "type": "string", "description": "Documento de contexto (.md), relativo a proyectos/<id>/. Lo crea npm run cambio -- <p> doc CH-xxx." },
-        "commits": { "type": "array", "items": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" }, "description": "Commits que lo implementan; los enlaza npm run cambio -- <p> enlazar." },
+        "tipo": {
+          "enum": [
+            "rompe",
+            "nuevo",
+            "ajuste",
+            "arreglo"
+          ],
+          "description": "rompe → mayor · nuevo → menor · ajuste/arreglo → parche."
+        },
+        "texto": {
+          "type": "string",
+          "minLength": 1
+        },
+        "app": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^CH-\\d+$",
+          "description": "Lo asigna npm run cambio; único en el proyecto."
+        },
+        "detalle": {
+          "type": "string",
+          "description": "Una frase que amplía el texto."
+        },
+        "ver": {
+          "type": "string",
+          "description": "Dónde se ve el cambio: ruta relativa a proyectos/<id>/, como inicio, o URL."
+        },
+        "doc": {
+          "type": "string",
+          "description": "Documento de contexto (.md), relativo a proyectos/<id>/. Lo crea npm run cambio -- <p> doc CH-xxx."
+        },
+        "commits": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{7,40}$"
+          },
+          "description": "Commits que lo implementan; los enlaza npm run cambio -- <p> enlazar."
+        },
         "fecha": true
       }
     },
     "plataforma": {
       "type": "object",
-      "required": ["inicio"],
+      "required": [
+        "inicio"
+      ],
       "properties": {
-        "inicio": { "type": "string", "minLength": 1, "description": "Relativo a proyectos/<id>/; admite ../ y #/ruta." },
-        "rolParam": { "type": "string", "default": "rol" },
-        "escenarioParam": { "type": "string", "default": "hoy" },
-        "rolInicial": { "type": "string" },
-        "roles": { "type": "array", "items": { "type": "string" } },
-        "proxy": { "type": "string", "description": "URL del dev server al que npm run dev enruta la carpeta del inicio." },
-        "marcoParam": { "type": "string", "default": "marco", "description": "Query que el marco suma (=1) para que la app oculte su panel propio." },
-        "diferencias": { "type": "object", "additionalProperties": { "type": "string" } }
+        "inicio": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Relativo a proyectos/<id>/; admite ../ y #/ruta."
+        },
+        "rolParam": {
+          "type": "string",
+          "default": "rol"
+        },
+        "escenarioParam": {
+          "type": "string",
+          "default": "hoy"
+        },
+        "rolInicial": {
+          "type": "string"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "proxy": {
+          "type": "string",
+          "description": "URL del dev server al que npm run dev enruta la carpeta del inicio."
+        },
+        "marcoParam": {
+          "type": "string",
+          "default": "marco",
+          "description": "Query que el marco suma (=1) para que la app oculte su panel propio."
+        },
+        "diferencias": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
       },
       "additionalProperties": false
     },
     "caso": {
       "type": "object",
-      "required": ["id", "titulo", "steps"],
+      "required": [
+        "id",
+        "titulo",
+        "steps"
+      ],
       "properties": {
-        "id": { "type": "string" },
-        "titulo": { "type": "string" },
+        "id": {
+          "type": "string"
+        },
+        "titulo": {
+          "type": "string"
+        },
         "plataforma": {
           "oneOf": [
-            { "enum": ["web", "mobile"] },
-            { "type": "array", "items": { "enum": ["web", "mobile"] } }
+            {
+              "enum": [
+                "web",
+                "mobile"
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "web",
+                  "mobile"
+                ]
+              }
+            }
           ]
         },
-        "falta": { "type": "string" },
+        "falta": {
+          "type": "string"
+        },
         "steps": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["t"],
+            "required": [
+              "t"
+            ],
             "properties": {
-              "t": { "enum": ["goto", "click", "note"] },
-              "url": { "type": "string" },
-              "sel": { "type": "string" },
-              "body": { "type": "string" }
+              "t": {
+                "enum": [
+                  "goto",
+                  "click",
+                  "note"
+                ]
+              },
+              "url": {
+                "type": "string"
+              },
+              "sel": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
             }
           }
         }

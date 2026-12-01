@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../motor/schema/docs/vistas.schema.json",
+  "grupos": [
+    {
+      "id": "base",
+      "titulo": "Base"
+    }
+  ],
+  "vistas": {
+    "inicio": {
+      "grupo": "base",
+      "titulo": "Inicio",
+      "app": "app-1",
+      "plataforma": "web",
+      "rol": "rol-1",
+      "pantalla": "inicio",
+      "para": "Punto de entrada de la app.",
+      "contiene": [
+        "Bienvenida"
+      ],
+      "acciones": [
+        "Ir a la segunda pantalla"
+      ],
+      "hu": [
+        "HU-01"
+      ]
+    },
+    "segunda": {
+      "grupo": "base",
+      "titulo": "Segunda pantalla",
+      "app": "app-1",
+      "plataforma": "web",
+      "rol": "rol-1",
+      "pantalla": "segunda",
+      "para": "Pantalla de ejemplo para el rol 1.",
+      "estados": [
+        "Con datos",
+        "Sin datos"
+      ],
+      "hu": [
+        "HU-02"
+      ]
+    }
+  }
+}
