@@ -706,7 +706,8 @@
     casosApp = cs;
     if (!R) R = M.Runner({ target, goto, say, paint, dev: S.dev, onLine: (l) => { const t = $("#lineas"); if (t) t.value += l + "\n"; } });
     repintar("tabs", "hist"); repaint();
-    if (S.caso) { abrir(true); elegirTab("hist"); elegirCaso(S.caso); }
+    /* Un enlace con caso= corre el primer paso: si no, la superficie queda en about:blank. */
+    if (S.caso) { abrir(true); elegirTab("hist"); jugar(S.caso, "paso"); }
   }
   /* Reproducir corre solo; «Paso a paso» arranca el caso y cada toque avanza un paso. */
   async function jugar(id, modo) {
@@ -778,22 +779,19 @@
 
   /* ── Vista Roles ── */
   /* t.grupos (pestaña de una fase): solo las capacidades de esos grupos, sin la tabla de apps. */
-  function pintarRoles(destino, t) {
+  function pintarRoles(destino) {
     let h = '<div class="wrap">';
-    const gs = t && t.grupos && t.grupos.length ? t.grupos : null;
     if (roles.length) {
       let ids = [];
       roles.forEach((r) => (r.puede || []).forEach((c) => { if (!ids.includes(c)) ids.push(c); }));
       const cap = (id) => caps.find((c) => c.id === id) || {};
-      if (gs) ids = ids.filter((id) => gs.includes(cap(id).grupo || ""));
-      /* Con grupos, las filas siguen el orden de capacidades[] para que cada grupo quede junto. */
+      /* Las filas siguen el orden de capacidades[] para que cada grupo quede junto. */
       if (caps.some((c) => c.grupo)) ids.sort((a, b) => caps.indexOf(cap(a)) - caps.indexOf(cap(b)));
       const et = (id) => cap(id).etiqueta || id;
       h += M.tarjeta('<div class="tw"><table><thead><tr><th scope="col">Capacidad</th>' + roles.map((r) => '<th scope="col">' + esc(r.etiqueta) + "</th>").join("") + "</tr></thead><tbody>" +
-        (ids.length ? ids.map((id, i) => (cap(id).grupo && cap(id).grupo !== (cap(ids[i - 1]) || {}).grupo && !gs ? '<tr class="sub"><th scope="rowgroup" colspan="' + (roles.length + 1) + '">' + esc(cap(id).grupo) + "</th></tr>" : "") + '<tr><th scope="row">' + esc(et(id)) + "</th>" + roles.map((r) => ((r.puede || []).includes(id) ? "<td><b>Sí</b></td>" : '<td class="mu">No</td>')).join("") + "</tr>").join("") : '<tr><td colspan="' + (roles.length + 1) + '" class="mu">Sin capacidades</td></tr>') +
+        (ids.length ? ids.map((id, i) => (cap(id).grupo && cap(id).grupo !== (cap(ids[i - 1]) || {}).grupo ? '<tr class="sub"><th scope="rowgroup" colspan="' + (roles.length + 1) + '">' + esc(cap(id).grupo) + "</th></tr>" : "") + '<tr><th scope="row">' + esc(et(id)) + "</th>" + roles.map((r) => ((r.puede || []).includes(id) ? "<td><b>Sí</b></td>" : '<td class="mu">No</td>')).join("") + "</tr>").join("") : '<tr><td colspan="' + (roles.length + 1) + '" class="mu">Sin capacidades</td></tr>') +
         "</tbody></table></div>", { tag: "section", cabeza: "<h2>Capacidades</h2>" });
     }
-    if (gs) { (destino || vista).innerHTML = h + "</div>"; return; }
     const filas = [];
     apps.forEach((a) => {
       const ps = platsApp(a);
@@ -823,13 +821,14 @@
     const codigo = (x) => { const cs = c.repo ? x.commits || [] : [], u = (h) => c.repo + "/commit/" + h;
       return !cs.length ? "" : cs.length === 1 ? enl(u(cs[0]), "Ver el código en GitHub ↗") : "Código en GitHub: " + cs.map((h, i) => enl(u(h), "parte " + (i + 1) + " ↗")).join(" · "); };
     const fila = (x) => { const t = TIPO[x.tipo] || [x.tipo, "neutral"];
-      const links = [x.ver && enl(sitio(x.ver), "Abrir en la demo ↗"), x.doc && enl(sitio(x.doc), "Abrir .md de contexto ↗"), codigo(x)].filter(Boolean);
+      const links = [x.ver && enl(sitio(x.ver), "Abrir en la demo ↗"), x.doc && enl(sitio(x.doc), "Abrir .md de contexto ↗").replace("<a ", '<a data-md="' + esc((x.id ? x.id + " · " : "") + x.texto) + '" '), codigo(x)].filter(Boolean);
       return "<li>" + M.insignia(esc(t[0]), t[1]) + '<span class="cuerpo"><span class="tt">' + (x.id ? "<code>" + esc(x.id) + "</code> " : "") + esc(x.texto) + (x.app ? ' <span class="mu">· ' + esc(app(x.app)) + "</span>" : "") + "</span>" +
         (x.detalle ? '<span class="detalle mu">' + esc(x.detalle) + "</span>" : "") +
         (x.donde ? '<span class="donde"><b>Dónde:</b> ' + esc(x.donde) + "</span>" : "") +
         ((x.hu || []).length ? '<span class="donde"><b>Documentado en:</b> ' + x.hu.map((h) => M.insignia(esc(h), "primary", { variante: "quiet", clase: "num" })).join(" ") + "</span>" : "") +
         '<span class="enlaces mu">' + [x.fecha && esc(x.fecha)].concat(links).filter(Boolean).join(" · ") + "</span></span></li>"; };
-    const grupos = (xs) => Object.keys(AMB).map((k) => { const l = xs.filter((x) => amb(x) === k);
+    // Se anotan en orden de aparición; se muestran del más reciente al más antiguo.
+    const grupos = (xs) => Object.keys(AMB).map((k) => { const l = xs.filter((x) => amb(x) === k).reverse();
       return l.length ? '<h3 class="cl-g">' + AMB[k] + ' <span class="mu">' + l.length + '</span></h3><ul class="cambios">' + l.map(fila).join("") + "</ul>" : ""; }).join("");
     const todos = pend.concat(...vs.map((v) => v.cambios || [])), nd = todos.filter((x) => amb(x) === "demo").length;
     let h = '<div class="wrap"><h1 class="titulo">Cambios' + (vs[0] ? M.insignia("v" + esc(vs[0].version), "neutral", { variante: "loud" }) : "") + "</h1>" +
@@ -844,7 +843,7 @@
   }
 
   /* ── Secciones de Documentación pintadas desde JSON (PLAN-DOCUMENTACION, fase 2) ── */
-  const SECCIONES = ["para", "historias", "roles", "superficie", "flujos", "datos", "tecnica", "anexos", "responsive", "cambios", "casos"];
+  const SECCIONES = ["para", "historias", "superficie", "flujos", "datos", "tecnica", "anexos", "responsive", "cambios", "casos"];
   const json = new Map();
   /* Las fuentes se cargan al abrir la sección, no en la portada: pueden pesar decenas de KB. */
   function cargarJSON(ruta) {
@@ -852,9 +851,9 @@
     return json.get(ruta);
   }
   const fuenteDe = (t) => t.fuente || (t.seccion === "historias" ? P.docs && P.docs.historias : t.seccion === "superficie" ? P.docs && P.docs.vistas : "");
-  /* Una sección declarada en la fase reemplaza a la pestaña fija del mismo nombre (Casos, Roles, Cambios). */
+  /* Una sección declarada reemplaza a la fija del mismo nombre (Casos, Cambios); Roles es siempre fija. */
   const absorbe = (p) => [p.seccion, p.id].concat((p.junta || []).map((j) => j.seccion));
-  const fijasDe = (ps) => DOC_FIJAS.filter((x) => !ps.some((p) => absorbe(p).includes(x[0])));
+  const fijasDe = (ps) => DOC_FIJAS.filter((x) => x[0] === "roles" || !ps.some((p) => absorbe(p).includes(x[0])));
   const nomRol = (id) => (roles.find((r) => r.id === id) || {}).etiqueta || id;
   const nomApp = (id) => { const a = apps.find((x) => x.id === id); return a ? a.nombre || a.id : id; };
 
@@ -913,11 +912,6 @@
   function pintarUna(t, dst) {
     if (t.seccion === "cambios") return pintarCambios(dst);
     if (t.seccion === "casos") return pintarCasos(dst, t);
-    if (t.seccion === "roles") {
-      const h = P.docs && P.docs.historias ? cargarJSON(P.docs.historias).catch(() => null) : Promise.resolve(null);
-      dst.innerHTML = '<div class="wrap"><p class="mu">Cargando…</p></div>';
-      return h.then((hd) => { if (dst.isConnected) secRoles(t, dst, hd); });
-    }
     const ruta = fuenteDe(t), nombre = (t.etiqueta || t.seccion).toLowerCase();
     if (!ruta) { dst.innerHTML = M.vacio("Sin " + nombre, "Falta la fuente en <code>proyecto.json</code>"); return; }
     dst.innerHTML = '<div class="wrap"><p class="mu">Cargando…</p></div>';
@@ -1118,10 +1112,11 @@
     const f = fl.find((x) => x.id === S.fxF), cs = f.carriles || [];
     if (S.fxC !== "todos" && !cs.some((c) => c.id === S.fxC)) S.fxC = cs.length > 1 ? "todos" : (cs[0] || {}).id;
     if (S.fxL !== "tecnica") S.fxL = "producto";
-    const barra = '<div class="fx-barra">' + (fl.length > 1 ? M.selector("fxFlujo", "Flujo", fl.map((x) => [x.id, x.titulo || x.id]), f.id, "fxf") : "<b>" + esc(f.titulo || "Flujo") + "</b>") +
+    const barra = '<div class="fx-barra">' + (fl.length > 1 ? M.selector("fxFlujo", "Flujo", fl.map((x) => [x.id, x.titulo || x.id]), f.id, "fxf") : "") +
       (cs.length > 1 ? M.segmento("Carril", [["todos", "Todos"]].concat(cs.map((c) => [c.id, esc(c.titulo || c.id)])), S.fxC, (x) => ({ "data-fxc": x[0] })) : "") +
-      M.segmento("Lente", [["producto", "Producto"], ["tecnica", "Técnica"]], S.fxL, (x) => ({ "data-fxl": x[0] })) +
-      '<div class="fx-zoom" role="group" aria-label="Zoom"><button type="button" data-z="-1" aria-label="Alejar">−</button><output>100%</output><button type="button" data-z="1" aria-label="Acercar">+</button><button type="button" class="fx-fit" data-z="0">Ajustar</button></div></div>';
+      /* Lente y zoom juntos a la derecha: son controles del lienzo (DC-186). */
+      '<div class="fx-der">' + M.segmento("Lente", [["producto", "Producto"], ["tecnica", "Técnica"]], S.fxL, (x) => ({ "data-fxl": x[0] })) +
+      '<div class="fx-zoom" role="group" aria-label="Zoom"><button type="button" data-z="-1" aria-label="Alejar">−</button><output>100%</output><button type="button" data-z="1" aria-label="Acercar">+</button><button type="button" class="fx-fit" data-z="0">Ajustar</button></div></div></div>';
     dst.innerHTML = '<div class="fx-sec">' + barra + '<div class="fx-vp" tabindex="-1" aria-label="Lienzo del flujo"><div class="fx-world"></div></div>' +
       '<p class="fx-st mu" role="status"></p><p class="fx-ayuda mu">Arrastra para moverte · ⌘/Ctrl + rueda para zoom · clic en una vista para abrirla en la demo</p></div>';
     M.indicadores(dst);
@@ -1338,30 +1333,6 @@
     REC.pintar = mw ? (o) => { mw.innerHTML = mapaHtml(d.mapa, t, o); M.indicadores(mw); } : null;
   }
 
-  /* Roles: quién es cada uno, qué puede (filtrado por fase), sus historias y la matriz rol × acción con su origen. */
-  function secRoles(t, dst, hd) {
-    const gs = t.grupos && t.grupos.length ? t.grupos : null, ok = (g) => !gs || gs.includes(g || "");
-    const cs = caps.filter((c) => ok(c.grupo)), hs = ((hd && hd.historias) || []).filter((h) => ok(h.grupo));
-    if (!roles.length) { dst.innerHTML = M.vacio("Sin roles"); return; }
-    const appDe = (r) => apps.find((a) => rolesApp(a).some((x) => x.id === r.id));
-    const tarjeta = (r) => { const pu = cs.filter((c) => (r.puede || []).includes(c.id)), mh = hs.filter((h) => h.rol === r.id || (!h.rol && (r.puede || []).length)), a = appDe(r);
-      return '<article class="rol-c"><header><span class="nwt-avatar" nwt-size="medium" nwt-variant="loud"><span class="nwt-avatar__content"><span>' + esc(r.ini || r.etiqueta.slice(0, 2)) + "</span></span></span>" +
-        "<div><h3>" + esc(r.etiqueta) + "</h3>" + (r.quien ? '<span class="mu">' + esc(r.quien) + "</span>" : "") + "</div></header>" + (r.desc ? "<p>" + esc(r.desc) + "</p>" : "") +
-        "<h4>Puede</h4>" + (pu.length ? '<ul class="chips">' + pu.map((c) => "<li>" + esc(c.etiqueta) + "</li>").join("") + "</ul>" : '<p class="mu">Nada en esta fase.</p>') +
-        "<h4>Sus historias · " + mh.length + "</h4>" + (mh.length ? '<ul class="rol-hu">' + mh.map((h) => "<li>" + M.insignia(esc(h.id), "primary", { variante: "quiet", clase: "num" }) + "<span>" + esc(h.titulo) + "</span></li>").join("") + "</ul>" : '<p class="mu">Sin historias en esta fase.</p>') +
-        (a ? '<div class="acts">' + M.boton("Ver la demo como " + esc(r.etiqueta) + " →", { variante: "quiet", attrs: { "data-rolv": a.id + "|" + r.id, "nwt-size": "small" } }) + "</div>" : "") + "</article>"; };
-    const matriz = cs.length ? '<div class="tw"><table><thead><tr><th scope="col">Acción</th>' + roles.map((r) => '<th scope="col">' + esc(r.etiqueta) + "</th>").join("") + '<th scope="col">Origen</th></tr></thead><tbody>' +
-      cs.map((c, i) => (!gs && c.grupo && c.grupo !== (cs[i - 1] || {}).grupo ? '<tr class="sub"><th scope="rowgroup" colspan="' + (roles.length + 2) + '">' + esc(c.grupo) + "</th></tr>" : "") +
-        '<tr><th scope="row">' + esc(c.etiqueta) + (c.desc ? '<small class="mu">' + esc(c.desc) + "</small>" : "") + "</th>" +
-        roles.map((r) => ((r.puede || []).includes(c.id) ? '<td><b aria-label="Sí">✓</b></td>' : '<td class="mu" aria-label="No">—</td>')).join("") +
-        '<td class="mu">' + esc(c.origen || "—") + "</td></tr>").join("") + "</tbody></table></div>" : "";
-    dst.innerHTML = '<div class="wrap sec-doc">' + cab(t.titulo || (t.etiqueta && t.seccion === "roles" && gs ? "Roles de la fase" : "Roles"), t.sub || "Quién interviene, qué puede hacer y qué historias le tocan.") +
-      '<h2 class="sec-h2">Los ' + roles.length + ' roles</h2><div class="rol-grid">' + roles.map(tarjeta).join("") + "</div>" +
-      (matriz ? M.tarjeta(matriz, { tag: "section", cabeza: "<h2>Matriz rol × acción</h2>" }) : "") + "</div>";
-    M.indicadores(dst);
-    dst.onclick = (e) => { const b = e.target.closest("button[data-rolv]"); if (!b) return; const [ap, r] = b.dataset.rolv.split("|"); abrirEnDemo({ app: ap, rol: r }); };
-  }
-
   /* Datos: entidades con sus campos, obligatoriedad y catálogos. */
   function secDatos(d, dst) {
     const es = d.entidades || [];
@@ -1452,8 +1423,15 @@
   }
   const iconoCopiar = (t) => '<button type="button" class="cp-sec" aria-label="Copiar la sección «' + esc(t) + '»" title="Copiar sección">' + M.ICON.copy + "</button>";
   /* Los .md de Anexos y los .html del sitio abren en un <dialog> nativo; el enlace queda como alternativa en pestaña nueva. */
+  /* Regla del marco (DC-184): todo enlace a un .md se abre en el modal, en cualquier vista. */
+  document.addEventListener("click", (e) => {
+    const a = e.defaultPrevented ? null : e.target.closest("a[href]");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    try { if (!/\.md$/i.test(new URL(a.getAttribute("href"), location.href).pathname)) return; } catch (err) { return; }
+    e.preventDefault(); modalMd(a);
+  });
   function modalMd(a) {
-    const url = new URL(a.getAttribute("href"), location.href).href, titulo = a.dataset.md, html = /\.html?$/i.test(new URL(url).pathname);
+    const url = new URL(a.getAttribute("href"), location.href).href, titulo = a.dataset.md || a.textContent.replace(/[↗→]/g, "").trim(), html = /\.html?$/i.test(new URL(url).pathname);
     const dlg = document.createElement("dialog");
     dlg.className = "md-modal";
     dlg.setAttribute("aria-labelledby", "mdTit");
@@ -1651,6 +1629,8 @@
     if (t && t.fija) { S.d = t.id; ({ casos: pintarCasos, roles: pintarRoles, cambios: pintarCambios })[t.id]($("#docFija")); }
     else if (sec) { S.d = t.id; pintarSeccion(t, $("#docFija")); }
     ts.filter((x) => x.final).forEach((x) => { const bt = $('.dt button[data-d="' + x.id + '"]', vista); if (bt) bt.classList.add("tab-final"); });
+    /* «transversal»: no depende de la fase; la primera lleva un divisor a su izquierda (DC-188). */
+    ts.filter((x) => x.transversal).forEach((x, i) => { const bt = $('.dt button[data-d="' + x.id + '"]', vista); if (bt) bt.classList.add("tab-transv", ...(i ? [] : ["tab-transv--1"])); });
     M.indicadores(vista);
     faseEventos();
     controlesTabs();

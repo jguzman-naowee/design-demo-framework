@@ -2,6 +2,15 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.13.0 · sin publicar
+
+- Documentación: las pestañas con `"transversal": true` (no dependen de la fase) se separan con un divisor a su izquierda; las «final» ya no se reparten el ancho entre ellas.
+- Un enlace con `caso=` (p. ej. al recargar con un caso elegido) abre la superficie en su primer paso, en modo paso a paso. Antes la dejaba en `about:blank` hasta pulsar «Reproducir» o «Paso a paso».
+- Cambios: dentro de cada versión y de «Sin publicar» los cambios van del más reciente al más antiguo, en la vista y en el `CHANGELOG.md` que genera `npm run cambio`.
+- Regla del marco: cualquier enlace a un `.md` (Changelog, Anexos, docs) se abre en el modal de lectura, no en pestaña nueva.
+- **Roles es siempre fija**: sale en cada fase y ya no se declara como sección ni se absorbe con `junta`. Sale del enum del schema y `registrar` avisa si un proyecto lo declara. Se va «Roles de la fase» (por `grupos`) y la vista de tarjetas con historias (`secRoles`), que no tenía otro uso.
+- Qué tiene que hacer una copia: tras `update-motor`, quitar `{ "seccion": "roles" }` de cada `junta` o pestaña (`registrar` lo lista). El contrato sigue en 1.
+
 ## 1.12.0 · sin publicar
 
 - Tipografía: el marco pasa a Google Sans con la opción oficial de foundations (`fonts/google-sans`). `motor.json → fuente` elige la fuente y `sync-foundations` copia esa en vez de la del tema; sin el campo, sigue la de foundations (Inter).

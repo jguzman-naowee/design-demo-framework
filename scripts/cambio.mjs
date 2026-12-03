@@ -93,7 +93,7 @@ function main(args) {
     (x.donde ? " · **Dónde:** " + x.donde : "") + ((x.hu || []).length ? " · **Documentado en:** " + x.hu.join(", ") : "") + (x.fecha ? " · " + x.fecha : "") +
     (x.doc ? " · [.md de contexto](" + x.doc + ")" : "") + (x.ver && !/^https?:/.test(x.ver) ? " · [abrir en la demo](" + x.ver + ")" : "") +
     (c.repo && (x.commits || []).length ? " · código en GitHub: " + x.commits.map((h) => "[" + h + "](" + c.repo + "/commit/" + h + ")").join(", ") : "");
-  const grupos = (cs) => Object.keys(AMBITOS).map((k) => { const l = cs.filter((x) => ambitoDe(x) === k); return l.length ? "### " + AMBITOS[k] + "\n\n" + l.map(lineaMd).join("\n") + "\n" : ""; }).filter(Boolean).join("\n");
+  const grupos = (cs) => Object.keys(AMBITOS).map((k) => { const l = cs.filter((x) => ambitoDe(x) === k).reverse(); return l.length ? "### " + AMBITOS[k] + "\n\n" + l.map(lineaMd).join("\n") + "\n" : ""; }).filter(Boolean).join("\n");
   const rango = (i) => { const v = c.versiones[i], d = (c.versiones[i + 1] || {}).hasta; return c.repo && v.hasta ? (d ? c.repo + "/compare/" + d + "..." + v.hasta : c.repo + "/commits/" + v.hasta) : ""; };
   const changelog = () => "# Changelog · " + (p.nombre || id) + "\n\nGenerado desde `proyecto.json → cambios` con `npm run cambio`; no se edita a mano.\n" +
     (c.pendiente.length ? "\n## Sin publicar\n\n" + grupos(c.pendiente) : "") +
