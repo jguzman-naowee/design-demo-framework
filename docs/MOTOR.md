@@ -19,6 +19,7 @@ Las dos listas están en `motor/motor.json`, que es la única fuente. Si esta ta
 | `version` | Versión del motor, en semver. |
 | `contrato` | Versión del contrato de `proyecto.json`. Es un entero. |
 | `foundations` | Versión de `sdk-frontend-foundations` copiada en `motor/vendor/foundations/`. La escribe `sync-foundations`. |
+| `fuente` | Fuente de foundations que usa el marco (`google-sans`, `inter`, `poppins`, `sora`: un `fonts/<nombre>.scss`). Opcional: sin ella, la que foundations trae por defecto. La lee `sync-foundations`. |
 
 **Estricto.** Una demo se ve solo con el motor y foundations. El único archivo con valores es `motor/tokens.css`, que traduce foundations y escribe todo como `var(--naotech-*)`. Donde el SDK ya tiene una clase `nwt-*`, se usa esa clase. Lo que no existe en el SDK se declara en `docs/SDK.md`. Ninguna demo trae estilos ni componentes propios fuera de ese traductor.
 
@@ -49,7 +50,7 @@ npm run sync-foundations      # de ../sdk-frontend-foundations (o FOUNDATIONS=<r
 npm run check-sdk             # tiene que dar 0 errores
 ```
 
-`sync-foundations` copia solo lo que el motor usa: `styles.css`, `components.css`, la fuente del tema y la de iconos. También escribe `index.json`, con los tokens y las clases que existen, y anota `foundations` en `motor.json`. No usa red ni npm. Si foundations no está construido, avisa que hay que correr su `npm run build`. Si `check-sdk` encuentra errores (un token que ya no existe, una clase `nwt-*` que cambió de nombre), se corrigen en `motor/tokens.css` o en `motor/marco.css` antes de seguir.
+`sync-foundations` copia solo lo que el motor usa: `styles.css`, `components.css`, la fuente de `motor.json → fuente` (o la del tema) y la de iconos. Escribe además `fuente.css`, solo con la tipografía, para `web/` y `mobile/`, que no cargan `styles.css`. También escribe `index.json`, con los tokens y las clases que existen, y anota `foundations` en `motor.json`. No usa red ni npm. Si foundations no está construido, avisa que hay que correr su `npm run build`. Si `check-sdk` encuentra errores (un token que ya no existe, una clase `nwt-*` que cambió de nombre), se corrigen en `motor/tokens.css` o en `motor/marco.css` antes de seguir.
 
 ### 2 · Publicar una versión del motor (en la plantilla)
 

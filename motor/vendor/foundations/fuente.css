@@ -1,0 +1,34 @@
+/* sdk-frontend-foundations 4.7.0 · copiado por scripts/sync-foundations.mjs: no editar a mano */
+@font-face {
+  font-family: -naotech-sdk-google-sans;
+  font-style: normal;
+  font-weight: 100 400;
+  src: url('fonts/google-sans/GoogleSans-Regular.ttf')
+    format('truetype');
+}
+@font-face {
+  font-family: -naotech-sdk-google-sans;
+  font-style: normal;
+  font-weight: 500;
+  src: url('fonts/google-sans/GoogleSans-Medium.ttf')
+    format('truetype');
+}
+@font-face {
+  font-family: -naotech-sdk-google-sans;
+  font-style: normal;
+  font-weight: 600;
+  src: url('fonts/google-sans/GoogleSans-SemiBold.ttf')
+    format('truetype');
+}
+@font-face {
+  font-family: -naotech-sdk-google-sans;
+  font-style: normal;
+  font-weight: 700 900;
+  src: url('fonts/google-sans/GoogleSans-Bold.ttf')
+    format('truetype');
+}
+:root {
+  --naotech-sdk-font-family-base: -naotech-sdk-google-sans;
+  --naotech-sdk-font-family: var(--naotech-sdk-font-family-base), -apple-system, BlinkMacSystemFont,
+    sans-serif;
+}

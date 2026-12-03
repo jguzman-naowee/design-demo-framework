@@ -12,7 +12,7 @@ Orden de carga en cada página:
 `shared/base.css` queda solo para el marco anterior (`web/`, `mobile/`).
 
 - **Tema:** el de foundations en `body` (primario `default`, naranja). Los badges cambian de tema con `nwt-theme`. Para modo oscuro, `body[app-theme="dark"]`.
-- **Tipografía:** Inter (`-naotech-sdk-inter`), con iconos `-naotech-icons`.
+- **Tipografía:** Google Sans (`-naotech-sdk-google-sans`), elegida en `motor.json → fuente` entre las de foundations (`fonts/<nombre>.scss`). Sin ese campo, la que foundations trae por defecto (Inter). Iconos con `-naotech-icons`.
 - **`motor/tokens.css` es el traductor:**
   - Es el único archivo con valores, y todos son `var(--naotech-…)`.
   - Se declara en `body` porque foundations declara ahí las rampas del tema.

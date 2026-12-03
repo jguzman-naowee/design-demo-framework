@@ -2,6 +2,12 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.12.0 · sin publicar
+
+- Tipografía: el marco pasa a Google Sans con la opción oficial de foundations (`fonts/google-sans`). `motor.json → fuente` elige la fuente y `sync-foundations` copia esa en vez de la del tema; sin el campo, sigue la de foundations (Inter).
+- `motor/vendor/foundations/fuente.css` (nuevo): solo la tipografía. `web/` y `mobile/` lo cargan y `shared/base.css` usa `--naotech-sdk-font-family` en vez de pedir «Google Sans» por nombre sin cargarla.
+- El snapshot crece unos 6 MB: foundations solo trae Google Sans en `.ttf` (4 pesos de ~2 MB) y deja de traer Inter.
+
 ## 1.11.0 · sin publicar
 
 - Previas (Superficie, Flujos, Responsive): si existe `proyectos/<id>/capturas/capturas.json`, cada caja muestra su captura y no carga la demo. `npm run capturas` (nuevo, con Playwright) las genera a partir de `window.MarcoCapturas.lista()` (con `--faltantes` solo captura lo que falta), así el script y el marco calculan la misma clave (URL relativa al marco + tamaño). Una vista sin captura, o cuya query cambió, vuelve a en vivo.

@@ -3997,40 +3997,33 @@ p {
   margin: 0;
 } /*# sourceMappingURL=styles.css.map */
 
-/* Fuentes (inter e iconos) con rutas relativas */
+/* Fuentes (google-sans e iconos) con rutas relativas */
 @font-face {
-  font-family: -naotech-sdk-inter;
+  font-family: -naotech-sdk-google-sans;
   font-style: normal;
-  font-weight: 100 300;
-  src: url('fonts/inter/Inter-Light.ttf')
+  font-weight: 100 400;
+  src: url('fonts/google-sans/GoogleSans-Regular.ttf')
     format('truetype');
 }
 @font-face {
-  font-family: -naotech-sdk-inter;
-  font-style: normal;
-  font-weight: 400;
-  src: url('fonts/inter/Inter-Regular.ttf')
-    format('truetype');
-}
-@font-face {
-  font-family: -naotech-sdk-inter;
+  font-family: -naotech-sdk-google-sans;
   font-style: normal;
   font-weight: 500;
-  src: url('fonts/inter/Inter-Medium.ttf')
+  src: url('fonts/google-sans/GoogleSans-Medium.ttf')
     format('truetype');
 }
 @font-face {
-  font-family: -naotech-sdk-inter;
+  font-family: -naotech-sdk-google-sans;
   font-style: normal;
   font-weight: 600;
-  src: url('fonts/inter/Inter-SemiBold.ttf')
+  src: url('fonts/google-sans/GoogleSans-SemiBold.ttf')
     format('truetype');
 }
 @font-face {
-  font-family: -naotech-sdk-inter;
+  font-family: -naotech-sdk-google-sans;
   font-style: normal;
   font-weight: 700 900;
-  src: url('fonts/inter/Inter-Bold.ttf')
+  src: url('fonts/google-sans/GoogleSans-Bold.ttf')
     format('truetype');
 }
 @font-face {
@@ -4039,4 +4032,7 @@ p {
   font-weight: normal;
   font-style: normal;
   font-display: block;
+}
+:root {
+  --naotech-sdk-font-family-base: -naotech-sdk-google-sans;
 }

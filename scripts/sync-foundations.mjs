@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Copia de sdk-frontend-foundations solo lo que el motor usa: styles.css, components.css,
-// la fuente del tema por defecto y la de iconos (separador del breadcrumb). Sin red ni npm.
+// la fuente elegida en motor.json → fuente (o la del tema por defecto) y la de iconos. Sin red ni npm.
 // Uso: npm run sync-foundations   ·   FOUNDATIONS=<ruta> npm run sync-foundations
 import fs from "node:fs";
 import path from "node:path";
@@ -22,9 +22,15 @@ const leer = (rel) => {
 const styles = leer("dist/styles.css"), components = leer("dist/components.css");
 
 // La familia por defecto sale de typographics: --naotech-sdk-font-family-base: -naotech-sdk-<nombre>.
-const base = (styles.match(/--naotech-sdk-font-family-base:\s*-naotech-sdk-([a-z-]+)/) || [])[1];
-if (!base) fallo("no encuentro --naotech-sdk-font-family-base en styles.css");
+const porDefecto = (styles.match(/--naotech-sdk-font-family-base:\s*-naotech-sdk-([a-z-]+)/) || [])[1];
+if (!porDefecto) fallo("no encuentro --naotech-sdk-font-family-base en styles.css");
+const mj = path.join(RAIZ, "motor/motor.json");
+// motor.json → fuente elige otra de las fuentes de foundations (fonts/<nombre>.scss), como su import.
+const base = JSON.parse(fs.readFileSync(mj, "utf8")).fuente || porDefecto;
 const scssFuente = leer("fonts/" + base + ".scss");
+const familia = (styles.match(/--naotech-sdk-font-family:\s*([^;]+);/) || [])[1];
+if (!familia) fallo("no encuentro --naotech-sdk-font-family en styles.css");
+const eleccion = ":root {\n  --naotech-sdk-font-family-base: -naotech-sdk-" + base + ";\n}";
 
 // Los @font-face del .scss usan rutas del paquete npm; se reescriben a relativas a esta carpeta.
 const caras = (scssFuente.match(/@font-face\s*{[^}]*}/g) || [])
@@ -44,7 +50,9 @@ for (const rel of [...archivosFuente, iconos]) {
   fs.copyFileSync(src, path.join(DEST, rel));
 }
 const cabecera = "/* sdk-frontend-foundations " + version + " · copiado por scripts/sync-foundations.mjs: no editar a mano */\n";
-fs.writeFileSync(path.join(DEST, "styles.css"), cabecera + styles + "\n/* Fuentes (" + base + " e iconos) con rutas relativas */\n" + caras.join("\n") + "\n" + caraIconos + "\n");
+fs.writeFileSync(path.join(DEST, "styles.css"), cabecera + styles + "\n/* Fuentes (" + base + " e iconos) con rutas relativas */\n" + caras.join("\n") + "\n" + caraIconos + "\n" + (base !== porDefecto ? eleccion + "\n" : ""));
+// fuente.css: solo la tipografía, para las páginas que no cargan styles.css (web/ y mobile/).
+fs.writeFileSync(path.join(DEST, "fuente.css"), cabecera + caras.join("\n") + "\n:root {\n  --naotech-sdk-font-family-base: -naotech-sdk-" + base + ";\n  --naotech-sdk-font-family: " + familia.trim() + ";\n}\n");
 fs.writeFileSync(path.join(DEST, "components.css"), cabecera + components);
 
 const unicos = (re, txt) => [...new Set([...txt.matchAll(re)].map((m) => m[1]))].sort();
@@ -55,11 +63,10 @@ const hooks = unicos(/var\(\s*(--naotech-[a-z0-9-]+)\s*,/g, components).filter((
 fs.writeFileSync(path.join(DEST, "index.json"), JSON.stringify({ version, tokens, clases, hooks }, null, 2) + "\n");
 
 // Solo se toca el valor de "foundations": el resto del JSON queda byte a byte.
-const mj = path.join(RAIZ, "motor/motor.json");
 const txt = fs.readFileSync(mj, "utf8");
 const nuevo = /"foundations"\s*:\s*(null|"[^"]*")/.test(txt)
   ? txt.replace(/("foundations"\s*:\s*)(null|"[^"]*")/, '$1"' + version + '"')
   : txt.replace(/{\s*\n/, (m) => m + '  "foundations": "' + version + '",\n');
 if (nuevo !== txt) fs.writeFileSync(mj, nuevo);
 
-console.log("foundations " + version + " → motor/vendor/foundations (" + tokens.length + " tokens, " + hooks.length + " hooks, " + clases.length + " clases, fuente " + base + ")");
+console.log("foundations " + version + " → motor/vendor/foundations (" + tokens.length + " tokens, " + hooks.length + " hooks, " + clases.length + " clases, fuente " + base + (base !== porDefecto ? ", foundations trae " + porDefecto : "") + ")");
