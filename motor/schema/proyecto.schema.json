@@ -305,6 +305,38 @@
                         "type": "string"
                       },
                       "description": "Solo esos grupos de la fuente (historias y vistas por su «grupo»): para partir la documentación por fase sin partir archivos."
+                    },
+                    "final": {
+                      "type": "boolean",
+                      "description": "Va al final, después de las pestañas fijas, alineada a la derecha."
+                    },
+                    "comunes": {
+                      "enum": [true, false, "solo"],
+                      "description": "Lo que no trae grupo en la fuente. true (por defecto) sale junto a lo de la fase; false deja solo lo de la fase (y quita el alcance de tecnica); \"solo\" deja solo lo común, para una pestaña del proyecto."
+                    },
+                    "lente": {
+                      "type": "string",
+                      "description": "Nombre de la sección principal en el selector, cuando «junta» trae lentes. Por defecto, la etiqueta."
+                    },
+                    "junta": {
+                      "type": "array",
+                      "description": "Otras secciones que esta pestaña absorbe. Se apilan debajo; con como: \"lente\" alternan con la principal. Casos junto a historias va dentro de cada historia. Una sección fija (casos, roles, cambios) absorbida ya no sale como pestaña propia.",
+                      "items": {
+                        "type": "object",
+                        "required": ["seccion"],
+                        "properties": {
+                          "id": { "type": "string", "description": "Para enlazar con ?d=<id>. Por defecto, la sección." },
+                          "seccion": { "enum": ["para", "historias", "roles", "superficie", "flujos", "datos", "tecnica", "anexos", "responsive", "cambios", "casos"] },
+                          "etiqueta": { "type": "string" },
+                          "titulo": { "type": "string", "description": "Reemplaza el título de la sección en este contexto." },
+                          "sub": { "type": "string", "description": "Reemplaza el subtítulo de la sección en este contexto." },
+                          "fuente": { "type": "string" },
+                          "grupos": { "type": "array", "items": { "type": "string" }, "description": "Por defecto, los de la pestaña." },
+                          "comunes": { "enum": [true, false, "solo"] },
+                          "como": { "enum": ["pila", "lente"], "description": "pila (por defecto) va debajo; lente se elige en un selector arriba." }
+                        },
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "additionalProperties": false,

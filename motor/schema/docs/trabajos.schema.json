@@ -71,6 +71,29 @@
         }
       }
     },
+    "recorrido": {
+      "type": "object",
+      "description": "Página embebida debajo del mapa que recorre sus etapas. Recibe ?etapa=<id de la etapa de la pestaña>&embed=1 y avisa con postMessage { marco: 'etapa', etapa, ciclo } para mover «Estás aquí», y { marco: 'alto', alto } para ajustar su alto.",
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "titulo": {
+          "type": "string"
+        },
+        "sub": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "description": "Relativa a la carpeta del proyecto, como la url de una pestaña."
+        },
+        "alto": {
+          "type": "number",
+          "description": "Alto inicial en px mientras la página no avisa el suyo (720 por defecto)."
+        }
+      }
+    },
     "porGrupo": {
       "type": "object",
       "description": "Por grupo de la pestaña: titulo, sub y fondo propios de esa fase.",

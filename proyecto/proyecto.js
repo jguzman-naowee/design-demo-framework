@@ -29,7 +29,7 @@
   const lista = (v) => [].concat(v == null ? [] : v);
 
   /* ── Estado ── */
-  const S = { v: "demo", app: "", plat: "", w: "fit", rol: "", esc: "", pant: "", f: Q.get("f") || "", d: Q.get("d") || "", caso: "", dev: Q.get("dev") === "1", modo: Q.get("modo") === "presentar" ? "presentar" : "" };
+  const S = { v: "demo", app: "", plat: "", w: "fit", rol: "", esc: "", pant: "", f: Q.get("f") || "", d: Q.get("d") || "", caso: "", dev: Q.get("dev") === "1", modo: Q.get("modo") === "presentar" ? "presentar" : "", lentes: {} };
   if (["casos", "roles", "cambios"].includes(Q.get("v"))) { S.d = Q.get("v"); Q.set("v", "docs"); }
   const hashes = { web: "", mobile: "" };
   const appActual = () => apps.find((a) => a.id === S.app) || null;
@@ -740,7 +740,7 @@
     const dst = destino || vista;
     dst.innerHTML = '<div class="wrap"><p class="mu">Cargando…</p></div>';
     Promise.all(apps.map(cargarCasos)).then((arr) => {
-      if (!dst.isConnected || S.v !== "docs" || S.d !== "casos") return;
+      if (!dst.isConnected || S.v !== "docs") return;
       const gs = t && t.grupos && t.grupos.length ? t.grupos : null;
       const todos = [].concat.apply([], arr).filter((c) => !gs || !c.grupo || gs.includes(c.grupo));
       if (!todos.length) { dst.innerHTML = M.vacio("Sin casos"); return; }
@@ -853,7 +853,8 @@
   }
   const fuenteDe = (t) => t.fuente || (t.seccion === "historias" ? P.docs && P.docs.historias : t.seccion === "superficie" ? P.docs && P.docs.vistas : "");
   /* Una sección declarada en la fase reemplaza a la pestaña fija del mismo nombre (Casos, Roles, Cambios). */
-  const fijasDe = (ps) => DOC_FIJAS.filter((x) => !ps.some((p) => p.seccion === x[0] || p.id === x[0]));
+  const absorbe = (p) => [p.seccion, p.id].concat((p.junta || []).map((j) => j.seccion));
+  const fijasDe = (ps) => DOC_FIJAS.filter((x) => !ps.some((p) => absorbe(p).includes(x[0])));
   const nomRol = (id) => (roles.find((r) => r.id === id) || {}).etiqueta || id;
   const nomApp = (id) => { const a = apps.find((x) => x.id === id); return a ? a.nombre || a.id : id; };
 
@@ -886,8 +887,30 @@
     if (h) u.hash = String(h).replace(/^#?/, "#");
     return u.href;
   }
+  /* Previa de una vista: su URL más la query de miniatura de la fuente (previewQuery). */
+  const srcVista = (v, q) => (v && v.app ? urlVista(q ? Object.assign({}, v, { query: Object.assign({}, v.query, q) }) : v) : "");
+  const vistaNodo = (vs, n) => { const v = vs[n.vista] || {}; return Object.assign({}, v, { query: Object.assign({}, v.query, n.query), ruta: n.ruta || v.ruta }); };
 
+  /* «junta»: la pestaña absorbe otras secciones, apiladas debajo o como lente que alterna con la principal.
+     Los casos junto a historias no se apilan: van dentro de cada historia. */
+  const conCasos = (t) => t.seccion === "historias" && (t.junta || []).some((j) => j.seccion === "casos");
+  const idJ = (j) => j.id || j.seccion;
   function pintarSeccion(t, dst) {
+    const js = (t.junta || []).filter((j) => SECCIONES.includes(j.seccion) && !(conCasos(t) && j.seccion === "casos"));
+    if (!js.length) return pintarUna(t, dst);
+    const lentes = js.filter((j) => j.como === "lente"), pilas = js.filter((j) => j.como !== "lente");
+    const sub = (j) => Object.assign({}, t, { fuente: "", junta: null, titulo: "", sub: "", comunes: undefined }, j, { grupos: j.grupos || t.grupos, junto: true });
+    const ops = [["", esc(t.lente || t.etiqueta || t.seccion)]].concat(lentes.map((j) => [idJ(j), esc(j.etiqueta || j.seccion)]));
+    if (!ops.some((o) => o[0] === S.lentes[t.id])) S.lentes[t.id] = "";
+    dst.innerHTML = (lentes.length ? '<div class="wrap lente-bar"><div class="ancho">' + M.segmento("Ver", ops, S.lentes[t.id], (o) => ({ "data-lente": o[0] })) + "</div></div>" : "") +
+      '<div class="junta-0"></div>' + pilas.map((j, i) => '<div class="junta-i" data-i="' + i + '"></div>').join("");
+    const main = $(".junta-0", dst), bar = $(".lente-bar", dst);
+    const lente = () => { const J = lentes.find((j) => idJ(j) === S.lentes[t.id]); pintarUna(J ? sub(J) : t, main); };
+    lente();
+    pilas.forEach((j, i) => pintarUna(sub(j), $('.junta-i[data-i="' + i + '"]', dst)));
+    if (bar) { M.indicadores(bar); bar.onclick = (e) => { const b = e.target.closest("[data-lente]"); if (!b) return; S.lentes[t.id] = b.dataset.lente; M.activarSegmento(bar, (x) => x.dataset.lente === S.lentes[t.id]); M.indicadores(bar); lente(); }; }
+  }
+  function pintarUna(t, dst) {
     if (t.seccion === "cambios") return pintarCambios(dst);
     if (t.seccion === "casos") return pintarCasos(dst, t);
     if (t.seccion === "roles") {
@@ -899,33 +922,53 @@
     if (!ruta) { dst.innerHTML = M.vacio("Sin " + nombre, "Falta la fuente en <code>proyecto.json</code>"); return; }
     dst.innerHTML = '<div class="wrap"><p class="mu">Cargando…</p></div>';
     const extra = P.docs.vistas ? cargarJSON(P.docs.vistas).catch(() => null) : Promise.resolve(null);
-    Promise.all([cargarJSON(ruta), extra]).then(([d, cat]) => {
+    const cz = conCasos(t) ? Promise.all(apps.map(cargarCasos)).then((a) => [].concat.apply([], a)) : Promise.resolve(null);
+    Promise.all([cargarJSON(ruta), extra, cz]).then(([d, cat, cs]) => {
       if (!dst.isConnected) return;
-      ({ para: secPara, historias: secHistorias, superficie: secSuperficie, flujos: secFlujos, datos: secDatos, tecnica: secTecnica, anexos: secAnexos, responsive: secResponsive })[t.seccion](filtrar(d, t), dst, cat, t);
+      const o = filtrar(d, t);
+      if (t.junto && t.titulo) o.titulo = t.titulo;
+      if (t.junto && t.sub) o.sub = t.sub;
+      ({ para: secPara, historias: secHistorias, superficie: secSuperficie, flujos: secFlujos, datos: secDatos, tecnica: secTecnica, anexos: secAnexos, responsive: secResponsive })[t.seccion](o, dst, cat, t, cs);
     }).catch(() => { if (dst.isConnected) dst.innerHTML = M.vacio("Sin " + nombre, "No se pudo leer <code>" + esc(ruta) + "</code>"); });
   }
 
   /* «grupos» en la pestaña deja ver solo esa parte de la fuente (p. ej. una fase), sin partir los archivos. */
+  /* «comunes»: false deja solo lo de la fase (sin lo que no trae grupo ni el alcance); "solo", solo lo común. */
   function filtrar(d, t) {
-    if (!t.grupos || !t.grupos.length) return d;
-    const ok = (g) => t.grupos.includes(g || ""), o = Object.assign({}, d);
+    const solo = t.comunes === "solo", sinComunes = t.comunes === false;
+    if ((!t.grupos || !t.grupos.length) && !solo) return d;
+    const gs = solo ? [""] : t.grupos, ok = (g) => gs.includes(g || ""), o = Object.assign({}, d);
     /* «porGrupo» cambia título, subtítulo y fondo según la fase de la pestaña. */
-    const pg = d.porGrupo && t.grupos.map((g) => d.porGrupo[g]).find(Boolean);
+    const pg = d.porGrupo && gs.map((g) => d.porGrupo[g]).find(Boolean);
     if (pg) ["titulo", "sub", "fondo"].forEach((k) => { if (pg[k]) o[k] = pg[k]; });
     if (d.grupos) o.grupos = d.grupos.filter((g) => ok(g.id));
     if (d.historias) o.historias = d.historias.filter((h) => ok(h.grupo));
     if (d.vistas && Object.values(d.vistas).every((v) => v && typeof v === "object")) o.vistas = Object.fromEntries(Object.entries(d.vistas).filter(([, v]) => ok(v.grupo)));
-    ["trabajos", "entidades", "hallazgos", "decisiones", "abiertos", "secciones"].forEach((k) => { if (Array.isArray(d[k])) o[k] = d[k].filter((x) => !x.grupo || ok(x.grupo)); });
+    ["trabajos", "entidades", "hallazgos", "decisiones", "abiertos", "secciones"].forEach((k) => { if (Array.isArray(d[k])) o[k] = d[k].filter((x) => (x.grupo ? ok(x.grupo) : !sinComunes)); });
+    if (sinComunes) delete o.alcance;
     if (d.grupos && d.grupos.some((g) => g.items)) o.grupos = d.grupos.filter((g) => !g.fase || ok(g.fase));
     return o;
   }
   /* Historias: una sola fuente con el panel; aquí completas, agrupadas y filtradas por rol. */
-  function secHistorias(d, dst, cat) {
+  /* Recorrido de un caso dentro de su historia: lo que antes era la pestaña Casos (app, plataforma, pasos, pendiente). */
+  function recorridoCaso(c) {
+    const a = apps.find((x) => x.id === c.app), ps = platsApp(a), ks = lista(c.plataforma).filter((k) => ps.includes(k)), pasos = (c.steps || []).filter((s) => s.body);
+    return '<div class="hu-rec"><div class="hu-rec__cab"><span class="hu-rec__t"><b>Recorrido</b> ' + esc(c.titulo) + '</span><span class="mu">' + esc(a ? a.nombre || a.id : c.app) + " · " + pasos.length + (pasos.length === 1 ? " paso" : " pasos") + "</span>" +
+      (M.badges(ks.length ? ks : ps) || "") + M.boton("▶ Correr en la demo", { variante: "quiet", attrs: { "data-correr": c.app + "|" + c.id, "nwt-size": "small" } }) + "</div>" +
+      (pasos.length ? "<details><summary>Ver los pasos</summary><ol class=\"pasos\">" + pasos.map((s) => "<li>" + esc(s.body) + "</li>").join("") + "</ol></details>" : "") +
+      (c.falta ? M.pendiente(c.falta) : "") + "</div>";
+  }
+  function secHistorias(d, dst, cat, t, cs) {
     const hs = d.historias || [], gs = d.grupos || [], vs = (cat && cat.vistas) || {};
     if (!hs.length) { dst.innerHTML = M.vacio("Sin historias"); return; }
     const rs = roles.filter((r) => hs.some((h) => h.rol === r.id));
     if (S.hRol && !rs.some((r) => r.id === S.hRol)) S.hRol = "";
     const vis = hs.filter((h) => !S.hRol || !h.rol || h.rol === S.hRol);
+    const gT = t && t.grupos && t.grupos.length ? t.grupos : null;
+    const casos = cs ? cs.filter((c) => !gT || !c.grupo || gT.includes(c.grupo)) : [];
+    const casosDe = (h) => casos.filter((c) => c.id === h.id || (c.hu || []).includes(h.id));
+    const deRol = (c) => !S.hRol || rolesApp(apps.find((a) => a.id === c.app)).some((r) => r.id === S.hRol);
+    const sueltos = casos.filter((c) => !hs.some((h) => casosDe(h).includes(c)) && deRol(c));
     const crit = (c) => "<li>" + esc(Array.isArray(c) ? "Dado " + c[0] + ", cuando " + c[1] + ", entonces " + c[2] : c) + "</li>";
     const jira = (k) => (M.DEMO.jira ? '<a class="nwt-textlink" href="' + esc(M.DEMO.jira.replace(/\/?$/, "/") + k) + '" target="_blank" rel="noopener">' + esc(k) + " ↗</a>" : "<code>" + esc(k) + "</code>");
     const ir = (h) => (h.vistas || []).filter((id) => vs[id]).map((id) => M.boton(esc(vs[id].titulo || id), { variante: "quiet", attrs: { "data-vista": id, "nwt-size": "small" } })).concat((h.pantallas || []).map((id) => {
@@ -938,28 +981,102 @@
       (h.como || h.quiero || h.para ? "<p>" + esc([h.como && "Como " + h.como, h.quiero && "quiero " + h.quiero, h.para && "para " + h.para].filter(Boolean).join(", ")) + ".</p>" : h.texto ? "<p>" + esc(h.texto) + "</p>" : "") +
       ((h.criterios || []).length ? '<h4>Criterios de aceptación</h4><ul>' + h.criterios.map(crit).join("") + "</ul>" : "") +
       ((h.adjuntos || []).length ? '<p class="mu">Adjuntos: ' + h.adjuntos.map(esc).join(" · ") + "</p>" : "") +
-      (h.jira || ir(h) ? '<div class="acts">' + (h.jira ? jira(h.jira) : "") + ir(h) + "</div>" : "") + "</article>";
+      (h.jira || ir(h) ? '<div class="acts">' + (h.jira ? jira(h.jira) : "") + ir(h) + "</div>" : "") + casosDe(h).map(recorridoCaso).join("") + "</article>";
     const orden = gs.map((g) => g.id).concat([...new Set(vis.map((h) => h.grupo || ""))].filter((g) => !gs.some((x) => x.id === g)));
     const bloques = orden.map((g) => { const xs = vis.filter((h) => (h.grupo || "") === g); if (!xs.length) return "";
       const tit = (gs.find((x) => x.id === g) || {}).titulo || (g ? g : "Sin grupo");
-      return M.tarjeta(xs.map(art).join(""), { tag: "section", cabeza: "<h2>" + esc(tit) + ' <span class="mu">· ' + xs.length + "</span></h2>" }); }).join("");
-    const o = d.origen || {};
+      return M.tarjeta(xs.map(art).join(""), { tag: "section", cabeza: "<h2>" + esc(tit) + ' <span class="mu">· ' + xs.length + "</span></h2>" }); }).join("") +
+      (sueltos.length ? M.tarjeta(sueltos.map((c) => '<article class="hu-doc"><header>' + M.insignia(esc(c.id), "neutral", { variante: "quiet", clase: "num" }) + "<h3>" + esc(c.titulo) + "</h3></header>" + recorridoCaso(c) + "</article>").join(""),
+        { tag: "section", cabeza: '<h2>Otros recorridos <span class="mu">· ' + sueltos.length + '</span></h2><p class="mu">Casos de la demo que no cuelgan de una historia.</p>' }) : "");
+    const o = d.origen || {}, nr = casos.length;
     dst.innerHTML = '<div class="wrap sec-doc"><div class="sec-cab"><h1 class="titulo">Historias de usuario</h1>' +
-      (o.detalle || o.sincronizado ? '<p class="mu">' + esc(o.detalle || "") + (o.sincronizado ? " · Al " + esc(o.sincronizado) : "") + "</p>" : "") +
+      (o.detalle || o.sincronizado || nr ? '<p class="mu">' + esc(o.detalle || "") + (o.sincronizado ? " · Al " + esc(o.sincronizado) : "") + (nr ? (o.detalle || o.sincronizado ? " · " : "") + nr + (nr === 1 ? " recorrido" : " recorridos") + " para correr en la demo" : "") + "</p>" : "") +
       (rs.length > 1 ? '<div class="ancho">' + M.segmento("Rol", [["", "Todos"]].concat(rs.map((r) => [r.id, esc(r.etiqueta)])), S.hRol || "", (x) => ({ "data-hrol": x[0] })) + "</div>" : "") +
       "</div>" + bloques + "</div>";
     M.indicadores(dst);
     dst.onclick = (e) => {
       const b = e.target.closest("button");
       if (!b) return;
-      if (b.dataset.hrol != null) { S.hRol = b.dataset.hrol; secHistorias(d, dst, cat); }
+      if (b.dataset.hrol != null) { S.hRol = b.dataset.hrol; secHistorias(d, dst, cat, t, cs); }
+      else if (b.dataset.correr) { const [ap, id] = b.dataset.correr.split("|"); if (ap !== S.app) { S.app = ap; ajustarApp(false); } S.caso = id; mostrar("demo"); }
       else if (b.dataset.vista) abrirEnDemo(vs[b.dataset.vista]);
       else if (b.dataset.ir) { const [ap, ps, r] = b.dataset.ir.split(":"); abrirEnDemo({ app: ap, pantalla: ps, rol: r }); }
     };
   }
 
-  /* Superficie: el catálogo de vistas, agrupado, con miniatura en vivo de cada una. */
-  const MINI = { ancho: 1280, alto: 800, max: 3 };
+  /* ── Previas de Superficie, Flujos y Responsive: la captura si existe; si no, la vista en vivo ── */
+  /* Un iframe del mismo origen comparte hilo con el marco: se carga de a uno, nunca durante un gesto, y el lejano se descarga. */
+  const VIVO = { activas: 1, quieto: 250, espera: 8000 };
+  let gestoHasta = 0;
+  const gesto = () => { gestoHasta = performance.now() + VIVO.quieto; };
+  ["wheel", "scroll", "touchmove"].forEach((ev) => addEventListener(ev, gesto, { capture: true, passive: true }));
+  addEventListener("pointermove", (e) => { if (e.buttons) gesto(); }, { capture: true, passive: true });
+  const ocioso = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 500 }) : (f) => setTimeout(f, 60);
+  /* montar(caja) arma el iframe a su medida; prioridad(caja) ordena la cola (menor, antes). */
+  function enVivo(montar, prioridad, alCargar) {
+    let cola = [], t = 0;
+    const cargando = new Map();
+    const tick = () => {
+      clearTimeout(t); t = 0;
+      const falta = gestoHasta - performance.now();
+      if (falta > 0) { t = setTimeout(tick, falta + 30); return; }
+      cola = cola.filter((m) => m.isConnected && !$("iframe", m));
+      if (prioridad) cola.sort((a, b) => prioridad(a) - prioridad(b));
+      while (cargando.size < VIVO.activas && cola.length) {
+        const m = cola.shift(), fr = montar(m);
+        const fin = () => { if (cargando.get(m) !== fin) return; cargando.delete(m); m.classList.add("prev-ok"); if (alCargar) alCargar(m); ocioso(() => { if (!t) tick(); }); };
+        cargando.set(m, fin);
+        fr.tabIndex = -1; fr.setAttribute("aria-hidden", "true");
+        fr.addEventListener("load", fin, { once: true }); setTimeout(fin, VIVO.espera);
+        fr.src = m.dataset.src; m.appendChild(fr);
+      }
+    };
+    return {
+      pedir(m) { if (!$("iframe", m) && !cola.includes(m)) cola.push(m); if (!t) tick(); },
+      dejar(m) { cola = cola.filter((x) => x !== m); },
+      soltar(m) { cola = cola.filter((x) => x !== m); const fr = $("iframe", m); if (!fr) return; const fin = cargando.get(m); if (fin) fin(); fr.remove(); m.classList.remove("prev-ok"); }
+    };
+  }
+  /* Capturas: las escribe `npm run capturas` en proyectos/<id>/capturas/. Clave: URL relativa al marco + tamaño. */
+  const marcoUrl = new URL("../", location.href);
+  function relMarco(href) {
+    const a = new URL(href);
+    if (a.origin !== marcoUrl.origin) return a.href;
+    const x = a.pathname.split("/"), y = marcoUrl.pathname.split("/").slice(0, -1);
+    let i = 0;
+    while (i < x.length - 1 && i < y.length && x[i] === y[i]) i++;
+    return "../".repeat(y.length - i) + x.slice(i).join("/") + a.search + a.hash;
+  }
+  const claveCap = (src, w, h) => relMarco(src) + " @" + w + "x" + h;
+  const capturas = () => cargarJSON("capturas/capturas.json").catch(() => null);
+  /* Pone la captura en la caja; si no hay, devuelve false, y si la imagen falla pasa a «faltar». */
+  function conCaptura(cap, m, faltar) {
+    const it = cap && cap.items && m.dataset.src && cap.items[claveCap(m.dataset.src, m.dataset.w, m.dataset.h)];
+    if (!it) return false;
+    const im = new Image();
+    im.className = "prev-img"; im.alt = ""; im.decoding = "async"; im.loading = "lazy";
+    im.onerror = () => { im.remove(); m.classList.remove("prev-cap"); faltar(m); };
+    im.src = new URL("capturas/" + it.img, base).href;
+    m.prepend(im); m.classList.add("prev-cap");
+    return true;
+  }
+  /* Cajas en una lista con scroll: se piden a media pantalla y se sueltan a pantalla y media. */
+  function previasLista(dst, cajas, montar) {
+    const raiz = dst.closest(".docfija");
+    const medio = () => { const r = raiz ? raiz.getBoundingClientRect() : { top: 0, height: innerHeight }; return r.top + r.height / 2; };
+    const L = enVivo(montar, (m) => { const r = m.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - medio()); });
+    const cerca = new IntersectionObserver((es) => es.forEach((x) => (x.isIntersecting ? L.pedir(x.target) : L.dejar(x.target))), { root: raiz, rootMargin: "50% 0px" });
+    const lejos = new IntersectionObserver((es) => es.forEach((x) => { if (!x.isIntersecting) L.soltar(x.target); }), { root: raiz, rootMargin: "150% 0px" });
+    const vivo = (m) => { $$(".prev-img", m).forEach((x) => x.remove()); m.classList.remove("prev-cap"); cerca.observe(m); lejos.observe(m); };
+    const listo = capturas().then((cap) => {
+      if (dst.isConnected) cajas.forEach((m) => { if (!m.dataset.src) m.classList.add("sin"); else if (!conCaptura(cap, m, vivo)) vivo(m); });
+      return cap;
+    });
+    return { vivo, listo };
+  }
+
+  /* Superficie: el catálogo de vistas, agrupado, con miniatura de cada una. */
+  const MINI = { ancho: 1280, alto: 800 };
   /* Un color de insignia por rol para que se distinga de quién es cada vista (DC-155). */
   const TEMAS_ROL = ["informative", "positive", "secondary", "caution", "primary", "warning"];
   function secSuperficie(d, dst) {
@@ -969,43 +1086,30 @@
     const card = (id) => { const v = vs[id], a = apps.find((x) => x.id === v.app), p = v.pantalla && a && (a.pantallas || []).find((x) => x.id === v.pantalla);
       const ri = roles.findIndex((r) => r.id === v.rol), rb = v.rol ? '<span class="sup-rol">' + M.insignia(esc(nomRol(v.rol)), TEMAS_ROL[ri % TEMAS_ROL.length] || "neutral", { variante: "loud" }) + "</span>" : "";
       const meta = [nomApp(v.app) !== (v.rol && nomRol(v.rol)) ? nomApp(v.app) : "", v.plataforma].filter(Boolean);
-      return '<article class="sup-v" id="v-' + esc(id) + '"><div class="sup-mini" data-src="' + esc(urlVista(v)) + '">' + rb + '</div><div class="sup-tx"><header>' +
+      return '<article class="sup-v" id="v-' + esc(id) + '"><div class="sup-mini" data-src="' + esc(srcVista(v, d.previewQuery)) + '" data-w="' + MINI.ancho + '" data-h="' + MINI.alto + '">' + rb + '</div><div class="sup-tx"><header>' +
         (p && p.codigo ? M.insignia(esc(p.codigo), "neutral", { variante: "loud", clase: "num" }) : "") + "<h3>" + esc(v.titulo || id) + "</h3></header>" +
         (meta.length ? '<p class="mu">' + meta.map(esc).join(" · ") + "</p>" : "") +
         (v.para ? "<p>" + esc(v.para) + "</p>" : "") + lista("Contiene", v.contiene) + lista("Acciones", v.acciones) + lista("Estados", v.estados) +
         ((v.hu || []).length ? '<p class="hus">' + v.hu.map((h) => M.insignia(esc(h), "primary", { variante: "quiet", clase: "num" })).join("") + "</p>" : "") +
         '<div class="acts">' + M.boton("Abrir en la demo →", { variante: "quiet", attrs: { "data-vista": id, "nwt-size": "small" } }) + "</div></div></article>"; };
     const orden = gs.map((g) => g.id).concat([...new Set(ids.map((i) => vs[i].grupo || ""))].filter((g) => !gs.some((x) => x.id === g)));
-    dst.innerHTML = '<div class="wrap sec-doc"><div class="sec-cab"><h1 class="titulo">Superficie</h1><p class="mu">' + ids.length + " vistas. Cada miniatura es la app en vivo.</p></div>" +
+    dst.innerHTML = '<div class="wrap sec-doc"><div class="sec-cab"><h1 class="titulo">Superficie</h1><p class="mu">' + ids.length + " vistas. Cada miniatura muestra la app tal como se ve en la demo.</p></div>" +
       orden.map((g) => { const xs = ids.filter((i) => (vs[i].grupo || "") === g); if (!xs.length) return "";
         return '<section class="sup-g"><h2>' + esc((gs.find((x) => x.id === g) || {}).titulo || g || "Sin grupo") + ' <span class="mu">· ' + xs.length + '</span></h2><div class="sup-grid">' + xs.map(card).join("") + "</div></section>"; }).join("") + "</div>";
     M.indicadores(dst);
     dst.onclick = (e) => { const b = e.target.closest("button[data-vista]"); if (b) abrirEnDemo(vs[b.dataset.vista]); };
     miniaturas(dst);
   }
-  /* Miniaturas: solo las que se ven y como mucho MINI.max cargando a la vez. */
   function miniaturas(dst) {
-    const cola = [], cargando = new Set();
+    const cajas = $$(".sup-mini", dst);
     const escala = (m) => m.style.setProperty("--k", String(m.clientWidth / MINI.ancho));
-    const siguiente = () => { while (cargando.size < MINI.max && cola.length) {
-      const m = cola.shift(), src = m.dataset.src;
-      if (!src || m.dataset.ok) continue;
-      m.dataset.ok = "1"; escala(m);
-      const fr = document.createElement("iframe");
-      fr.title = "Miniatura"; fr.tabIndex = -1; fr.setAttribute("aria-hidden", "true"); fr.loading = "lazy";
-      fr.width = MINI.ancho; fr.height = MINI.alto; cargando.add(fr);
-      const fin = () => { cargando.delete(fr); siguiente(); };
-      fr.addEventListener("load", fin, { once: true }); setTimeout(fin, 8000);
-      fr.src = src; m.appendChild(fr);
-    } };
-    const io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { io.unobserve(x.target); cola.push(x.target); siguiente(); } }), { rootMargin: "200px" });
-    $$(".sup-mini", dst).forEach((m) => (m.dataset.src ? io.observe(m) : m.classList.add("sin")));
-    const rs = new ResizeObserver(() => $$(".sup-mini", dst).forEach(escala));
-    $$(".sup-mini", dst).forEach((m) => rs.observe(m));
+    previasLista(dst, cajas, (m) => { escala(m); const fr = document.createElement("iframe"); fr.title = "Miniatura"; fr.width = MINI.ancho; fr.height = MINI.alto; return fr; });
+    const rs = new ResizeObserver(() => cajas.forEach(escala));
+    cajas.forEach((m) => rs.observe(m));
   }
 
-  /* Flujos: lienzo con las vistas en vivo (miniaturas), ramas y cruces entre carriles (PLAN-DOCUMENTACION, fase 1). */
-  const FX = { W: 340, SHOT: 212.5, ANCHO: 1440, ALTO: 900, MAX: 3 };
+  /* Flujos: lienzo con las vistas (miniaturas), ramas y cruces entre carriles (PLAN-DOCUMENTACION, fase 1). */
+  const FX = { W: 340, SHOT: 212.5, ANCHO: 1440, ALTO: 900 };
   FX.H = 38 + 22 + FX.SHOT + 96; FX.SX = FX.W + 130; FX.SY = FX.H + 80; FX.MIDY = 38 + 22 + FX.SHOT / 2;
   function secFlujos(d, dst, cat) {
     const fl = d.flujos || [], vs = (cat && cat.vistas) || {};
@@ -1015,7 +1119,7 @@
     if (S.fxC !== "todos" && !cs.some((c) => c.id === S.fxC)) S.fxC = cs.length > 1 ? "todos" : (cs[0] || {}).id;
     if (S.fxL !== "tecnica") S.fxL = "producto";
     const barra = '<div class="fx-barra">' + (fl.length > 1 ? M.selector("fxFlujo", "Flujo", fl.map((x) => [x.id, x.titulo || x.id]), f.id, "fxf") : "<b>" + esc(f.titulo || "Flujo") + "</b>") +
-      (cs.length > 1 ? M.segmento("Carril", cs.map((c) => [c.id, esc(c.titulo || c.id)]).concat([["todos", "Todos"]]), S.fxC, (x) => ({ "data-fxc": x[0] })) : "") +
+      (cs.length > 1 ? M.segmento("Carril", [["todos", "Todos"]].concat(cs.map((c) => [c.id, esc(c.titulo || c.id)])), S.fxC, (x) => ({ "data-fxc": x[0] })) : "") +
       M.segmento("Lente", [["producto", "Producto"], ["tecnica", "Técnica"]], S.fxL, (x) => ({ "data-fxl": x[0] })) +
       '<div class="fx-zoom" role="group" aria-label="Zoom"><button type="button" data-z="-1" aria-label="Alejar">−</button><output>100%</output><button type="button" data-z="1" aria-label="Acercar">+</button><button type="button" class="fx-fit" data-z="0">Ajustar</button></div></div>';
     dst.innerHTML = '<div class="fx-sec">' + barra + '<div class="fx-vp" tabindex="-1" aria-label="Lienzo del flujo"><div class="fx-world"></div></div>' +
@@ -1023,10 +1127,13 @@
     M.indicadores(dst);
     const vp = $(".fx-vp", dst), world = $(".fx-world", dst), st = $(".fx-st", dst), zv = $(".fx-zoom output", dst);
     const T = { s: 1, x: 40, y: 40 };
-    let nodos = [], cola = [], activos = 0, cargados = 0;
+    let nodos = [], cap = null, capListo = false;
+    const dnDe = new Map();
+    const L = enVivo((m) => { const fr = document.createElement("iframe"); fr.title = m.dataset.t || "Vista"; fr.width = FX.ANCHO; fr.height = FX.ALTO; return fr; },
+      (m) => { const dn = dnDe.get(m), cx = (dn.x + FX.W / 2) * T.s + T.x - vp.clientWidth / 2, cy = (dn.y + FX.H / 2) * T.s + T.y - vp.clientHeight / 2; return cx * cx + cy * cy; },
+      () => estado());
 
-    const vistaDe = (n) => { const v = vs[n.vista] || {}; return Object.assign({}, v, { query: Object.assign({}, v.query, n.query), ruta: n.ruta || v.ruta }); };
-    const urlNodo = (n, prev) => { const v = vistaDe(n); if (prev) v.query = Object.assign({}, v.query, d.previewQuery); return v.app ? urlVista(v) : ""; };
+    const vistaDe = (n) => vistaNodo(vs, n);
     const cod = (n) => { const v = vs[n.vista] || {}, a = apps.find((x) => x.id === v.app), p = v.pantalla && a && (a.pantallas || []).find((x) => x.id === v.pantalla); return (p && p.codigo) || (v.titulo || n.vista || "").slice(0, 3).toUpperCase(); };
 
     /* Columnas fijas: «principal» abre columna; «aparte» abre otra junto a su padre; el resto se apila. En «Todos», solo camino y casos. */
@@ -1090,28 +1197,35 @@
         lanes.map((l) => '<div class="fx-lane" style="top:' + l.y + 'px">' + esc(l.c.titulo || l.c.id) + " <span>" + (f.nodos || []).filter((n) => n.carril === l.c.id).length + " vistas · las variantes están en su carril</span></div>").join("") +
         nodos.map(nodoHtml).join("") + lbls.join("");
       world.style.width = maxX + "px"; world.style.height = maxY + "px";
-      nodos.forEach((dn) => { dn.el = world.querySelector('[data-gid="' + CSS.escape(dn.gid) + '"]'); dn.shot = $(".nd-shot", dn.el); });
-      cola = []; activos = 0; cargados = 0; ajustar(true);
+      nodos.forEach((dn) => {
+        dn.el = world.querySelector('[data-gid="' + CSS.escape(dn.gid) + '"]'); dn.shot = $(".nd-shot", dn.el);
+        Object.assign(dn.shot.dataset, { src: srcVista(vistaDe(dn.n), d.previewQuery), w: FX.ANCHO, h: FX.ALTO, t: dn.n.t || "" }); dnDe.set(dn.shot, dn);
+      });
+      ajustar(true);
+      capturas().then((c) => {
+        cap = c; capListo = true;
+        if (!dst.isConnected) return;
+        nodos.forEach((dn) => { dn.cap = conCaptura(cap, dn.shot, () => { dn.cap = false; visibles(); }); });
+        visibles();
+      });
     }
-    const estado = () => { st.textContent = cargados + " de " + nodos.length + " vistas cargadas" + (T.s < .28 ? " · acerca para ver más" : ""); };
-    function siguiente() {
-      while (activos < FX.MAX && cola.length) {
-        const dn = cola.shift(); if (dn.fr || !dn.el.isConnected) continue;
-        const src = urlNodo(dn.n, true); if (!src) { dn.fr = true; continue; }
-        activos++;
-        const fr = document.createElement("iframe");
-        fr.title = dn.n.t; fr.tabIndex = -1; fr.setAttribute("aria-hidden", "true"); fr.width = FX.ANCHO; fr.height = FX.ALTO;
-        fr.addEventListener("load", () => { activos--; cargados++; estado(); setTimeout(siguiente, 150); }, { once: true });
-        fr.src = src; dn.fr = fr; dn.shot.appendChild(fr);
-      }
-    }
+    const estado = () => {
+      const n = nodos.length, c = nodos.filter((dn) => dn.cap).length, v = nodos.filter((dn) => dn.shot.classList.contains("prev-ok")).length;
+      st.textContent = (c ? c + " de " + n + " vistas en captura" + (cap && cap.fecha ? " del " + cap.fecha : "") + (c < n ? " · " + v + " en vivo" : "") : v + " de " + n + " vistas cargadas") +
+        (T.s < .28 && c < n ? " · acerca para ver más" : "");
+    };
+    /* Cerca (200 px) se pide; a más de una pantalla se descarga; alejado el zoom, no se pide nada nuevo. */
     function visibles() {
-      if (!dst.isConnected) return;
-      if (T.s < .28) { cola = []; estado(); return; }
-      const w = vp.clientWidth, h = vp.clientHeight, m = 200;
-      cola = nodos.filter((dn) => { if (dn.fr) return false; const x = dn.x * T.s + T.x, y = dn.y * T.s + T.y; return x + FX.W * T.s > -m && x < w + m && y + FX.H * T.s > -m && y < h + m; })
-        .sort((a, b) => a.y - b.y || a.x - b.x);
-      siguiente(); estado();
+      if (!dst.isConnected || !capListo) return;
+      const w = vp.clientWidth, h = vp.clientHeight, m = 200, lejos = T.s < .28;
+      nodos.forEach((dn) => {
+        if (dn.cap || !dn.shot.dataset.src) return;
+        const x = dn.x * T.s + T.x, y = dn.y * T.s + T.y, x2 = x + FX.W * T.s, y2 = y + FX.H * T.s;
+        if (x2 < -w || x > 2 * w || y2 < -h || y > 2 * h) L.soltar(dn.shot);
+        else if (!lejos && x2 > -m && x < w + m && y2 > -m && y < h + m) L.pedir(dn.shot);
+        else L.dejar(dn.shot);
+      });
+      estado();
     }
     let vt = null;
     function aplicar() {
@@ -1163,37 +1277,65 @@
 
   /* Para qué existe: el trabajo de fondo y los trabajos (JTBD), cada uno con cuándo, quiero, para y cómo sabremos que está bien. */
   /* Mapa: roles × etapas con su ciclo de vida; la etapa cuyo «grupo» filtra la pestaña sale como «Estás aquí». */
-  function mapaHtml(m, t) {
+  /* «o» viene del recorrido embebido: { etapa, ciclo } mueve «Estás aquí» y marca el estado del ciclo. */
+  function mapaHtml(m, t, o) {
     const rs = m.roles || [], es = m.etapas || [], gs = (t && t.grupos) || [];
     if (!rs.length || !es.length) return "";
-    const aqui = es.findIndex((e) => e.grupo && gs.includes(e.grupo)), cur = es[aqui];
+    const oi = o && o.etapa ? es.findIndex((e) => e.id === o.etapa) : -1;
+    const aqui = oi > -1 ? oi : es.findIndex((e) => e.grupo && gs.includes(e.grupo)), cur = es[aqui], cic = oi > -1 ? o.ciclo : "";
+    const on = (e, c) => (e === cur && c.id === cic ? ' class="is-on"' : "");
     const pos = (i) => (es[i].fuera ? " is-fuera" : aqui < 0 ? "" : i === aqui ? " is-aqui" : i < aqui ? " is-antes" : " is-despues");
-    const chips = (e) => ((e.ciclo || []).length ? '<span class="mapa-ciclo">' + e.ciclo.map((c) => "<span>" + esc(c.etiqueta) + "</span>").join('<i aria-hidden="true">→</i>') + "</span>" : "");
+    const chips = (e) => ((e.ciclo || []).length ? '<span class="mapa-ciclo">' + e.ciclo.map((c) => "<span" + on(e, c) + ">" + esc(c.etiqueta) + "</span>").join('<i aria-hidden="true">→</i>') + "</span>" : "");
     const cab = es.map((e, i) => '<th scope="col" class="mapa-e' + pos(i) + '"' + (i === aqui ? ' aria-current="step"' : "") + ">" +
-      (i === aqui ? '<span class="mapa-pin">Estás aquí</span>' : e.fuera ? '<span class="mapa-pin mapa-pin--off">Fuera de la demo</span>' : "") +
+      (i === aqui ? '<span class="mapa-pin' + (oi > -1 ? " is-nuevo" : "") + '">Estás aquí</span>' : e.fuera ? '<span class="mapa-pin mapa-pin--off">Fuera de la demo</span>' : "") +
       '<b><span class="mapa-n">' + (i + 1) + "</span>" + esc(e.etiqueta) + "</b>" + (e.cuando ? '<small>' + esc(e.cuando) + "</small>" : "") + chips(e) + "</th>").join("");
     const filas = rs.map((r) => '<tr><th scope="row">' + esc(r.etiqueta) + "</th>" + es.map((e, i) => '<td class="mapa-e' + pos(i) + '">' + md(((e.hace || {})[r.id]) || "—") + "</td>").join("") + "</tr>").join("");
     let det = "";
     if (cur && (cur.ciclo || []).length && cur.detalle) {
       det = '<h3 class="mapa-h3">Ciclo de vida de ' + esc(cur.etiqueta) + ": qué ve y qué puede cada rol</h3>" +
-        '<div class="tw"><table class="mapa-det"><thead><tr><th scope="col">Rol</th>' + cur.ciclo.map((c) => '<th scope="col">' + esc(c.etiqueta) + (c.nota ? "<small>" + esc(c.nota) + "</small>" : "") + "</th>").join("") + "</tr></thead><tbody>" +
-        rs.map((r) => '<tr><th scope="row">' + esc(r.etiqueta) + "</th>" + cur.ciclo.map((c) => "<td>" + md(((cur.detalle[r.id] || {})[c.id]) || "—") + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
+        '<div class="tw"><table class="mapa-det"><thead><tr><th scope="col">Rol</th>' + cur.ciclo.map((c) => '<th scope="col"' + on(cur, c) + ">" + esc(c.etiqueta) + (c.nota ? "<small>" + esc(c.nota) + "</small>" : "") + "</th>").join("") + "</tr></thead><tbody>" +
+        rs.map((r) => '<tr><th scope="row">' + esc(r.etiqueta) + "</th>" + cur.ciclo.map((c) => "<td" + on(cur, c) + ">" + md(((cur.detalle[r.id] || {})[c.id]) || "—") + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
     }
     const donde = cur ? '<p class="mapa-donde">Estás viendo <b>' + esc(cur.etiqueta) + "</b>" + (cur.cuando ? " · " + esc(cur.cuando) : "") + " · etapa " + (aqui + 1) + " de " + es.length + "." + "</p>" : "";
     return M.tarjeta(donde + '<div class="tw"><table class="mapa"><thead><tr><th scope="col"><span class="sr">Rol</span></th>' + cab + "</tr></thead><tbody>" + filas + "</tbody></table></div>" + det,
       { tag: "section", cabeza: "<h2>" + esc(m.titulo || "Mapa del proyecto") + "</h2>" + (m.sub ? '<p class="mu">' + esc(m.sub) + "</p>" : "") });
+  }
+  /* Recorrido: página embebida que avisa por postMessage { marco: "etapa", etapa, ciclo } y { marco: "alto", alto }. */
+  const REC = { frame: null, pintar: null };
+  window.addEventListener("message", (e) => {
+    const x = e.data;
+    if (!REC.frame || !x || typeof x !== "object" || e.source !== REC.frame.contentWindow) return;
+    if (x.marco === "alto" && +x.alto > 0) REC.frame.style.height = Math.ceil(+x.alto) + "px";
+    else if (x.marco === "etapa" && REC.pintar) REC.pintar({ etapa: String(x.etapa || ""), ciclo: String(x.ciclo || "") });
+  });
+  function recorridoHtml(r, m, t) {
+    const gs = (t && t.grupos) || [], et = ((m && m.etapas) || []).find((e) => e.grupo && gs.includes(e.grupo));
+    let src = "", full = "";
+    try {
+      const u = new URL(r.url, base);
+      if (!/^https?:$/.test(u.protocol)) return "";
+      if (et) u.searchParams.set("etapa", et.id);
+      full = u.href; u.searchParams.set("embed", "1"); src = u.href;
+    } catch (e) { return ""; }
+    return M.tarjeta('<iframe class="rec-frame" title="' + esc(r.titulo || "Recorrido") + '" src="' + esc(src) + '" style="height:' + (+r.alto || 720) + 'px"></iframe>' +
+      '<p class="rec-link"><a class="nwt-textlink" href="' + esc(full) + '" target="_blank" rel="noopener">Abrir la explicación completa ↗</a></p>',
+    { tag: "section", cabeza: "<h2>" + esc(r.titulo || "Recorrido") + "</h2>" + (r.sub ? '<p class="mu">' + md(r.sub) + "</p>" : "") });
   }
   function secPara(d, dst, cat, t) {
     const vs = (cat && cat.vistas) || {}, f = d.fondo, ts = d.trabajos || [];
     if (!f && !ts.length && !d.mapa) { dst.innerHTML = M.vacio("Sin trabajos"); return; }
     dst.innerHTML = '<div class="wrap sec-doc">' + cab(d.titulo || "Para qué existe", d.sub) +
       (f ? M.tarjeta("<p>" + md(f.texto || "") + "</p>" + (f.fuente ? '<p class="mu">De: ' + esc(f.fuente) + "</p>" : ""), { tag: "section", cabeza: "<h2>" + esc(f.titulo || "El trabajo de fondo") + "</h2>" }) : "") +
-      (d.mapa ? mapaHtml(d.mapa, t) : "") +
+      (d.mapa ? '<div class="mapa-w">' + mapaHtml(d.mapa, t) + "</div>" : "") +
+      (d.recorrido && d.recorrido.url ? recorridoHtml(d.recorrido, d.mapa, t) : "") +
       (ts.length ? '<h2 class="sec-h2">' + ts.length + (ts.length === 1 ? " trabajo" : " trabajos") + ' que debe hacer bien</h2><ol class="jtbd">' + ts.map((x) => '<li class="jtbd-t"><h3>' + esc(x.titulo) + "</h3><dl>" +
         (x.cuando ? "<dt>Cuando</dt><dd>" + md(x.cuando) + "</dd>" : "") + (x.quiero ? "<dt>Quiero</dt><dd>" + md(x.quiero) + "</dd>" : "") + (x.para ? "<dt>Para</dt><dd>" + md(x.para) + "</dd>" : "") +
         (x.bien ? "<dt>Lo hacemos bien si</dt><dd>" + md(x.bien) + "</dd>" : "") + "</dl>" + chipsHU(x.hu) +
         (x.vistas && x.vistas.length ? '<div class="acts">' + botonesVistas(x.vistas, vs) + "</div>" : "") + (x.fuente ? '<p class="mu">De: ' + esc(x.fuente) + "</p>" : "") + "</li>").join("") + "</ol>" : "") + "</div>";
     M.indicadores(dst); irVistas(dst, vs);
+    const mw = $(".mapa-w", dst);
+    REC.frame = $(".rec-frame", dst);
+    REC.pintar = mw ? (o) => { mw.innerHTML = mapaHtml(d.mapa, t, o); M.indicadores(mw); } : null;
   }
 
   /* Roles: quién es cada uno, qué puede (filtrado por fase), sus historias y la matriz rol × acción con su origen. */
@@ -1213,7 +1355,7 @@
         '<tr><th scope="row">' + esc(c.etiqueta) + (c.desc ? '<small class="mu">' + esc(c.desc) + "</small>" : "") + "</th>" +
         roles.map((r) => ((r.puede || []).includes(c.id) ? '<td><b aria-label="Sí">✓</b></td>' : '<td class="mu" aria-label="No">—</td>')).join("") +
         '<td class="mu">' + esc(c.origen || "—") + "</td></tr>").join("") + "</tbody></table></div>" : "";
-    dst.innerHTML = '<div class="wrap sec-doc">' + cab(t.etiqueta && t.seccion === "roles" && gs ? "Roles de la fase" : "Roles", "Quién interviene, qué puede hacer y qué historias le tocan.") +
+    dst.innerHTML = '<div class="wrap sec-doc">' + cab(t.titulo || (t.etiqueta && t.seccion === "roles" && gs ? "Roles de la fase" : "Roles"), t.sub || "Quién interviene, qué puede hacer y qué historias le tocan.") +
       '<h2 class="sec-h2">Los ' + roles.length + ' roles</h2><div class="rol-grid">' + roles.map(tarjeta).join("") + "</div>" +
       (matriz ? M.tarjeta(matriz, { tag: "section", cabeza: "<h2>Matriz rol × acción</h2>" }) : "") + "</div>";
     M.indicadores(dst);
@@ -1252,39 +1394,175 @@
   }
 
   /* Anexos: insumos y enlaces, agrupados. */
+  /* Abren en modal los .md y los .html del propio sitio; externos y descargas siguen como estaban. */
+  const enModal = (h) => { try { const u = new URL(h, location.href); return /\.md$/i.test(u.pathname) || (u.origin === location.origin && /\.html?$/i.test(u.pathname)); } catch (e) { return false; } };
   function secAnexos(d, dst) {
     const gs = d.grupos || [];
     if (!gs.length) { dst.innerHTML = M.vacio("Sin anexos"); return; }
     const sitio = (r) => (/^https?:/.test(r) ? r : new URL(r, base).href);
     dst.innerHTML = '<div class="wrap sec-doc">' + cab(d.titulo || "Anexos", d.sub) + gs.map((g) => M.tarjeta((g.sub ? '<p class="mu">' + md(g.sub) + "</p>" : "") +
-      '<ul class="anx">' + (g.items || []).map((x) => "<li>" + (x.url ? '<a class="nwt-textlink" href="' + esc(sitio(x.url)) + '" target="_blank" rel="noopener">' + esc(x.titulo) + " ↗</a>" : "<b>" + esc(x.titulo) + "</b>") +
+      '<ul class="anx">' + (g.items || []).map((x) => "<li>" + (x.url ? '<a class="nwt-textlink" href="' + esc(sitio(x.url)) + '" target="_blank" rel="noopener"' + (enModal(sitio(x.url)) ? ' data-md="' + esc(x.titulo) + '"' : "") + ">" + esc(x.titulo) + " ↗</a>" : "<b>" + esc(x.titulo) + "</b>") +
         (x.desc ? '<span class="mu">' + md(x.desc) + "</span>" : "") + "</li>").join("") + "</ul>", { tag: "section", cabeza: "<h2>" + esc(g.titulo) + "</h2>" })).join("") + "</div>";
     M.indicadores(dst);
+    dst.addEventListener("click", (e) => {
+      const a = e.target.closest("a[data-md]");
+      if (a && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); modalMd(a); }
+    });
   }
 
-  /* Responsive: cada vista en vivo a los anchos declarados, con su nota y los hallazgos. */
+  /* Inline del anexo: escapa primero, así el .md nunca inyecta HTML; solo enlaces http(s) o relativos. */
+  function mdEnLinea(x, url) {
+    return x.split(/(`[^`]+`)/).map((t, i) => {
+      if (i % 2) return "<code>" + esc(t.slice(1, -1)) + "</code>";
+      return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*\w])\*([^*\s](?:[^*]*[^*\s])?)\*(?![*\w])/g, "$1<i>$2</i>")
+        .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, tx, h) => {
+          try { const u = new URL(h.replace(/&amp;/g, "&"), url); return /^https?:$/.test(u.protocol) ? '<a class="nwt-textlink" href="' + esc(u.href) + '" target="_blank" rel="noopener">' + tx + "</a>" : m; } catch (er) { return m; }
+        });
+    }).join("");
+  }
+  function mdBloques(txt, url, hs) {
+    const L = txt.replace(/\r/g, "").split("\n"), o = [], en = (x) => mdEnLinea(x, url), fila = (l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+    const li = /^\s*([-*]|\d+\.)\s+/;
+    for (let i = 0; i < L.length;) {
+      const l = L[i];
+      if (/^\s*$/.test(l)) { i++; continue; }
+      let m;
+      if (/^```/.test(l)) { const b = []; for (i++; i < L.length && !/^```/.test(L[i]); i++) b.push(L[i]); i++; o.push("<pre><code>" + esc(b.join("\n")) + "</code></pre>"); }
+      else if ((m = /^(#{1,4})\s+(.*)$/.exec(l))) { hs && hs.push({ n: m[1].length, l: i }); o.push("<h" + m[1].length + ">" + en(m[2]) + "</h" + m[1].length + ">"); i++; }
+      else if (/^\s*([-*_])\1{2,}\s*$/.test(l)) { o.push("<hr>"); i++; }
+      else if (/^>/.test(l)) { const b = []; for (; i < L.length && /^>/.test(L[i]); i++) b.push(L[i].replace(/^>\s?/, "")); o.push("<blockquote>" + en(b.join(" ")) + "</blockquote>"); }
+      else if (/^\s*\|/.test(l) && /^\s*\|?\s*:?-+/.test(L[i + 1] || "")) {
+        const h = fila(l), b = []; for (i += 2; i < L.length && /^\s*\|/.test(L[i]); i++) b.push(fila(L[i]));
+        o.push('<div class="md-tabla"><table><thead><tr>' + h.map((c) => "<th>" + en(c) + "</th>").join("") + "</tr></thead><tbody>" + b.map((r) => "<tr>" + r.map((c) => "<td>" + en(c) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>");
+      }
+      else if (li.test(l)) {
+        const ol = /^\s*\d+\./.test(l), b = []; for (; i < L.length && li.test(L[i]); i++) b.push(L[i].replace(li, ""));
+        o.push((ol ? "<ol>" : "<ul>") + b.map((x) => "<li>" + en(x) + "</li>").join("") + (ol ? "</ol>" : "</ul>"));
+      }
+      else { const b = []; for (; i < L.length && !/^\s*$/.test(L[i]) && !/^(```|#{1,4}\s|>|\s*\|)/.test(L[i]) && !li.test(L[i]); i++) b.push(L[i].trim()); o.push("<p>" + en(b.join(" ")) + "</p>"); }
+    }
+    return o.join("");
+  }
+  /* Copia al portapapeles con el aviso en el pie; sin permiso del navegador cae a execCommand. */
+  function copiarTexto(txt, dlg, ok) {
+    const av = $(".md-modal__aviso", dlg), dir = (m) => { av.textContent = m; clearTimeout(av._t); av._t = setTimeout(() => { av.textContent = ""; }, 2200); };
+    const viejo = () => { const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0"; dlg.appendChild(ta); ta.select(); let r = false; try { r = document.execCommand("copy"); } catch (e) { /* sin permiso */ } ta.remove(); return r; };
+    const fin = (r) => dir(r ? ok || "Copiado" : "No se pudo copiar");
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => fin(true), () => fin(viejo())); else fin(viejo());
+  }
+  const iconoCopiar = (t) => '<button type="button" class="cp-sec" aria-label="Copiar la sección «' + esc(t) + '»" title="Copiar sección">' + M.ICON.copy + "</button>";
+  /* Los .md de Anexos y los .html del sitio abren en un <dialog> nativo; el enlace queda como alternativa en pestaña nueva. */
+  function modalMd(a) {
+    const url = new URL(a.getAttribute("href"), location.href).href, titulo = a.dataset.md, html = /\.html?$/i.test(new URL(url).pathname);
+    const dlg = document.createElement("dialog");
+    dlg.className = "md-modal";
+    dlg.setAttribute("aria-labelledby", "mdTit");
+    dlg.innerHTML = '<header class="md-modal__cab"><h2 id="mdTit">' + esc(titulo) + "</h2>" + M.botonIcono(M.ICON.x, "Cerrar", { attrs: { "data-cerrar": "" } }) + "</header>" +
+      '<div class="md-modal__cuerpo md-doc" tabindex="0"><p class="mu">Cargando…</p></div>' +
+      '<footer class="md-modal__pie"><div class="md-modal__acc">' +
+      M.boton(M.ICON.down + " Descargar", { variante: "quiet", href: url, attrs: { download: true, "nwt-size": "small" } }) +
+      M.boton(M.ICON.copy + " Copiar todo", { variante: "quiet", attrs: { "data-copiar": "", "nwt-size": "small" } }) +
+      '<span class="md-modal__aviso mu" role="status" aria-live="polite"></span></div>' +
+      '<a class="nwt-textlink" href="' + esc(url) + '" target="_blank" rel="noopener">Abrir en pestaña nueva ↗</a></footer>';
+    document.body.appendChild(dlg);
+    const cu = $(".md-modal__cuerpo", dlg);
+    let todo = () => "", sec = () => "";
+    dlg.addEventListener("click", (e) => {
+      if (e.target === dlg || e.target.closest("[data-cerrar]")) dlg.close();
+      else if (e.target.closest("[data-copiar]")) copiarTexto(todo(), dlg);
+      else { const b = e.target.closest(".cp-sec"); if (b) copiarTexto(sec(b), dlg, "Sección copiada"); }
+    });
+    dlg.addEventListener("close", () => { dlg.remove(); a.isConnected && a.focus(); });
+    dlg.showModal();
+    if (html) {
+      cu.classList.add("md-modal__cuerpo--marco");
+      cu.innerHTML = '<iframe title="' + esc(titulo) + '" src="' + esc(url) + '"></iframe>';
+      const fr = $("iframe", cu);
+      todo = () => { try { return fr.contentDocument.body.innerText; } catch (e) { return ""; } };
+      /* Botones de sección dentro del iframe (mismo origen), con estilos inline: no se toca el archivo del anexo. */
+      fr.addEventListener("load", () => {
+        try {
+          const d = fr.contentDocument, rs = getComputedStyle(document.documentElement), st = d.createElement("style");
+          ["--line", "--ink", "--card", "--mut", "--r-sm"].forEach((v) => d.documentElement.style.setProperty(v, rs.getPropertyValue(v)));
+          st.textContent = ".cp-sec{margin-left:8px;padding:2px 4px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);color:var(--mut);cursor:pointer;vertical-align:middle;line-height:0;opacity:0}" +
+            "h2:hover>.cp-sec,h3:hover>.cp-sec,.cp-sec:focus-visible{opacity:1}.cp-sec:focus-visible{outline:2px solid var(--ink);outline-offset:2px}@media print{.cp-sec{display:none}}";
+          d.head.appendChild(st);
+          $$("h2, h3", d.body).forEach((h) => h.insertAdjacentHTML("beforeend", iconoCopiar(h.textContent.trim())));
+          d.addEventListener("click", (e) => { const b = e.target.closest(".cp-sec"); if (b) copiarTexto(sec(b), dlg, "Sección copiada"); });
+          sec = (b) => {
+            const h = b.parentElement, n = +h.tagName[1], hs = [].slice.call(d.body.querySelectorAll("h1,h2,h3,h4,h5,h6")), sig = hs.slice(hs.indexOf(h) + 1).find((x) => +x.tagName[1] <= n);
+            const r = d.createRange(), tmp = d.createElement("div");
+            r.setStartBefore(h); sig ? r.setEndBefore(sig) : r.setEndAfter(d.body.lastChild);
+            /* innerText de una copia fuera de pantalla: conserva los saltos de línea sin depender de la selección. */
+            tmp.style.cssText = "position:fixed;left:-9999px;top:0;width:" + d.body.clientWidth + "px";
+            tmp.appendChild(r.cloneContents()); d.body.appendChild(tmp); const t = tmp.innerText.trim(); tmp.remove(); return t;
+          };
+        } catch (e) { /* otro origen: sin botones de sección */ }
+      });
+      return;
+    }
+    let fuente = [];
+    todo = () => fuente.join("\n");
+    fetch(url).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then((t) => {
+        const hs = []; fuente = t.replace(/\r/g, "").split("\n");
+        cu.innerHTML = mdBloques(t, url, hs);
+        $$("h1, h2, h3, h4", cu).forEach((h, k) => { h.dataset.k = k; if (h.tagName === "H2" || h.tagName === "H3") h.insertAdjacentHTML("beforeend", iconoCopiar(h.textContent)); });
+        sec = (b) => { const k = +b.parentElement.dataset.k, sig = hs.slice(k + 1).find((x) => x.n <= hs[k].n); return fuente.slice(hs[k].l, sig ? sig.l : fuente.length).join("\n").trim(); };
+      })
+      .catch(() => { cu.innerHTML = '<p class="mu">No se pudo cargar el documento. Use «Abrir en pestaña nueva».</p>'; });
+  }
+
+  /* Responsive: cada vista a los anchos declarados, con su nota y los hallazgos. k y alto = .rsp-mini en marco.css. */
+  const RSP = { k: .22, alto: 260, anchos: [375, 768, 1280] };
+  RSP.h = Math.round(RSP.alto / RSP.k);
   function secResponsive(d, dst, cat, t) {
-    const gs = t && t.grupos, vs = (cat && cat.vistas) || {}, ids = Object.keys(d.vistas || {}).filter((id) => vs[id] && (!gs || gs.includes(vs[id].grupo))), an = d.anchos || [375, 768, 1280], hz = d.hallazgos || [];
+    const gs = t && t.grupos, vs = (cat && cat.vistas) || {}, ids = Object.keys(d.vistas || {}).filter((id) => vs[id] && (!gs || gs.includes(vs[id].grupo))), an = d.anchos || RSP.anchos, hz = d.hallazgos || [];
     const TIPO = { rompe: ["Rompe", "negative"], variante: ["Variante", "informative"], ajuste: ["Ajuste", "caution"] };
+    /* previas: false deja cada vista con su nota y «Abrir en la demo», sin miniaturas. */
+    const conPrevias = d.previas !== false;
     const fila = (id) => '<section class="rsp-v"><header><h3>' + esc(vs[id].titulo || id) + '</h3><span class="mu">' + md(d.vistas[id] || "") + "</span>" +
-      M.boton("Abrir en la demo →", { variante: "quiet", attrs: { "data-vista": id, "nwt-size": "small" } }) + '</header><div class="rsp-anchos">' +
-      an.map((w) => '<figure style="--w:' + w + '"><div class="rsp-mini" data-src="' + esc(urlVista(vs[id])) + '" data-w="' + w + '"></div><figcaption class="mu">' + w + " px</figcaption></figure>").join("") + "</div></section>";
+      '<span class="rsp-acc">' + (conPrevias ? M.boton("Ver en vivo", { variante: "quiet", attrs: { "data-vivo": "", "nwt-size": "small", hidden: true } }) : "") +
+      M.boton("Abrir en la demo →", { variante: "quiet", attrs: { "data-vista": id, "nwt-size": "small" } }) + "</span></header>" +
+      (conPrevias ? '<div class="rsp-anchos">' + an.map((w) => '<figure style="--w:' + w + '"><div class="rsp-mini" data-src="' + esc(srcVista(vs[id], d.previewQuery)) + '" data-w="' + w + '" data-h="' + RSP.h + '"></div><figcaption class="mu">' + w + " px</figcaption></figure>").join("") + "</div>" : "") + "</section>";
     dst.innerHTML = '<div class="wrap sec-doc">' + cab(d.titulo || "Responsive", (d.sub || "") + (d.fecha ? " Medido el " + d.fecha + "." : "")) +
       (hz.length ? M.tarjeta('<ul class="cambios">' + hz.map((h) => { const t2 = TIPO[h.tipo] || [h.tipo, "neutral"];
         return "<li>" + M.insignia(esc(t2[0]), t2[1]) + '<span class="cuerpo"><span>' + (h.id ? "<code>" + esc(h.id) + "</code> " : "") + esc(h.titulo) + (h.estado ? ' <span class="mu">· ' + esc(h.estado) + "</span>" : "") + "</span>" + (h.que ? '<span class="detalle mu">' + md(h.que) + "</span>" : "") + "</span></li>"; }).join("") + "</ul>", { tag: "section", cabeza: "<h2>Hallazgos</h2>" }) : "") +
       (ids.length ? ids.map(fila).join("") : M.vacio("Sin vistas medidas")) + "</div>";
     M.indicadores(dst); irVistas(dst, vs);
-    /* Miniaturas al ancho real de cada dispositivo, reducidas a su caja; solo las visibles, de a 3. */
-    const cola = [], act = new Set();
-    const sig = () => { while (act.size < 3 && cola.length) { const m = cola.shift(); if (m.dataset.ok) continue; m.dataset.ok = "1";
+    if (!conPrevias) return;
+    /* En vivo, al ancho real de cada dispositivo reducido a su caja. */
+    const pv = previasLista(dst, $$(".rsp-mini", dst), (m) => {
       const w = +m.dataset.w, k = m.clientWidth / w, fr = document.createElement("iframe");
-      fr.title = "Vista a " + w + " px"; fr.tabIndex = -1; fr.setAttribute("aria-hidden", "true"); fr.width = w; fr.height = Math.round(m.clientHeight / k);
-      fr.style.transform = "scale(" + k + ")"; act.add(fr);
-      const fin = () => { act.delete(fr); sig(); }; fr.addEventListener("load", fin, { once: true }); setTimeout(fin, 8000);
-      fr.src = m.dataset.src; m.appendChild(fr); } };
-    const io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { io.unobserve(x.target); cola.push(x.target); sig(); } }), { rootMargin: "200px" });
-    $$(".rsp-mini", dst).forEach((m) => io.observe(m));
+      fr.title = "Vista a " + w + " px"; fr.width = w; fr.height = Math.round(m.clientHeight / k); fr.style.transform = "scale(" + k + ")";
+      return fr;
+    });
+    pv.listo.then(() => $$(".rsp-v", dst).forEach((s) => { const b = $("[data-vivo]", s); if (b) b.hidden = !$(".prev-cap", s); }));
+    const ir = dst.onclick;
+    dst.onclick = (e) => {
+      const b = e.target.closest("[data-vivo]");
+      if (!b) return ir(e);
+      $$(".rsp-mini.prev-cap", b.closest(".rsp-v")).forEach(pv.vivo); b.hidden = true;
+    };
   }
+
+  /* Para `npm run capturas`: todas las previas del proyecto con su clave, sin pintar nada. */
+  window.MarcoCapturas = {
+    async lista() {
+      const cat = P.docs && P.docs.vistas ? await cargarJSON(P.docs.vistas).catch(() => null) : null, vs = (cat && cat.vistas) || {};
+      const out = new Map(), add = (src, w, h) => { if (src) out.set(claveCap(src, w, h), { clave: claveCap(src, w, h), src, w, h }); };
+      const ts = [];
+      ((P.docs && P.docs.fases) || []).forEach((f) => (f.pestanas || []).forEach((t) => ts.push(t, ...(t.junta || []))));
+      for (const t of ts) {
+        const ruta = ["flujos", "responsive", "superficie"].includes(t.seccion) && fuenteDe(t), d = ruta && (await cargarJSON(ruta).catch(() => null));
+        if (!d) continue;
+        if (t.seccion === "flujos") (d.flujos || []).forEach((f) => (f.nodos || []).forEach((n) => add(srcVista(vistaNodo(vs, n), d.previewQuery), FX.ANCHO, FX.ALTO)));
+        else if (t.seccion === "responsive") { if (d.previas !== false) Object.keys(d.vistas || {}).forEach((id) => (d.anchos || RSP.anchos).forEach((w) => add(srcVista(vs[id], d.previewQuery), w, RSP.h))); }
+        else Object.values(d.vistas || {}).forEach((v) => add(srcVista(v, d.previewQuery), MINI.ancho, MINI.alto));
+      }
+      return [...out.values()];
+    }
+  };
 
   /* Fase como popover NwtDropdown y no select nativo (DC-152): título compacto con su lista. */
   function faseDD(fs, f) {
@@ -1312,11 +1590,46 @@
   }
 
   /* ── Vista Documentación ── */
+  /* Pestañas con desborde (DC-172): sin barra de scroll, con saltos al extremo y por pasos. */
+  const dtNav = (lado) => '<div class="dt-nav" data-lado="' + lado + '" hidden>' + (lado === "i"
+    ? M.botonIcono(M.ICON.chevI, "Ir al inicio de las pestañas", { attrs: { "data-nav": "inicio", "nwt-size": "small" } })
+    : M.botonIcono(M.ICON.chevD, "Ir al final de las pestañas", { attrs: { "data-nav": "final", "nwt-size": "small" } })) + "</div>";
+  function controlesTabs() {
+    const w = $(".dt-w", vista), dt = $(".dt", vista);
+    if (!w || !dt) return;
+    const act = $("[aria-selected='true'], .nwt-tabs__tab--active", dt);
+    if (act) act.scrollIntoView({ inline: "nearest", block: "nearest" });
+    const max = () => dt.scrollWidth - dt.clientWidth;
+    const pinta = () => {
+      const des = max() > 1;
+      $$(".dt-nav", w).forEach((n) => { n.hidden = !des; n.classList.toggle("dt-nav--off", n.dataset.lado === "i" ? dt.scrollLeft <= 1 : dt.scrollLeft >= max() - 1); });
+    };
+    const ir = (x) => dt.scrollTo({ left: x, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    w.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-nav]"); if (!b) return;
+      const k = b.dataset.nav;
+      ir(k === "inicio" ? 0 : max());
+    });
+    /* Rueda vertical → horizontal, proporcional a deltaY y sin suavizado: el gesto manda (DC-176). */
+    dt.addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || max() <= 1) return;
+      const f = e.deltaMode === 1 ? 16 : 1, x = dt.scrollLeft, n = Math.max(0, Math.min(max(), x + e.deltaY * f));
+      if (n !== x) { e.preventDefault(); dt.scrollLeft = n; }
+    }, { passive: false });
+    dt.addEventListener("scroll", pinta, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(pinta).observe(dt);
+    pinta();
+  }
+
   function pintarDocs() {
     const fs = (P.docs && P.docs.fases) || [];
     vista.className = "vista docs";
     const f = fs.find((x) => x.id === S.f) || fs.find((x) => x.actual) || fs[0] || { id: "", nombre: "Documentación" };
-    const ts = (f.pestanas || []).concat(fijasDe(f.pestanas || []).map((x) => ({ id: x[0], etiqueta: x[1], fija: true })));
+    /* Una pestaña con «final» va después de las fijas y alineada a la derecha (DC-163). */
+    const ps = f.pestanas || [], ts = ps.filter((x) => !x.final).concat(fijasDe(ps).map((x) => ({ id: x[0], etiqueta: x[1], fija: true })), ps.filter((x) => x.final));
+    /* Un enlace a una sección absorbida (p. ej. ?d=casos) abre la pestaña que la junta, con su lente si la tiene. */
+    const host = !ts.some((x) => x.id === S.d) && ts.find((x) => (x.junta || []).some((j) => idJ(j) === S.d));
+    if (host) { const j = host.junta.find((x) => idJ(x) === S.d); if (j.como === "lente") S.lentes[host.id] = idJ(j); S.d = host.id; }
     const t = ts.find((x) => x.id === S.d) || ts[0];
     let dest = "";
     const sec = t && SECCIONES.includes(t.seccion);
@@ -1331,13 +1644,16 @@
     const num = (x, i) => M.insignia(String(i + 1).padStart(2, "0"), x === t ? "primary" : "neutral", { size: "small", variante: x === t ? "loud" : "quiet", clase: "num" });
     vista.innerHTML = '<div class="doc nwt-subheader"><div class="fase">' +
       (fs.length > 1 ? faseDD(fs, f) : "<b>" + esc(f.nombre || f.id) + "</b>") +
-      (f.titulo ? '<span class="fase__s">' + esc(f.titulo) + "</span>" : "") + "</div>" + M.divisor(true) + '<div class="dt">' +
-      M.pestanas("Documentación", ts.map((x, i) => [x.id, x.etiqueta || x.id, num(x, i)]), t ? t.id : "", "d") + "</div></div>" +
+      (f.titulo ? '<span class="fase__s">' + esc(f.titulo) + "</span>" : "") + "</div>" + M.divisor(true) + '<div class="dt-w">' + dtNav("i") + '<div class="dt">' +
+      /* Las «final» son del proyecto, no de la secuencia de la fase: van sin número. */
+      M.pestanas("Documentación", ts.map((x, i) => [x.id, x.etiqueta || x.id, x.final ? "" : num(x, i)]), t ? t.id : "", "d") + "</div>" + dtNav("d") + "</div></div>" +
       (t && (t.fija || sec) ? '<div class="docfija" id="docFija"></div>' : dest ? '<iframe class="docframe" title="' + esc((t && t.etiqueta) || "Documentación") + '" src="' + esc(dest) + '"></iframe>' : M.vacio("Sin pestañas"));
     if (t && t.fija) { S.d = t.id; ({ casos: pintarCasos, roles: pintarRoles, cambios: pintarCambios })[t.id]($("#docFija")); }
     else if (sec) { S.d = t.id; pintarSeccion(t, $("#docFija")); }
+    ts.filter((x) => x.final).forEach((x) => { const bt = $('.dt button[data-d="' + x.id + '"]', vista); if (bt) bt.classList.add("tab-final"); });
     M.indicadores(vista);
     faseEventos();
+    controlesTabs();
     $(".dt", vista).addEventListener("click", (e) => { const b = e.target.closest("button[data-d]"); if (b) { S.d = b.dataset.d; conFoco(pintarDocs); sync(); } });
     sim.grupos = []; sim.visto = false;
     if (t && !t.fija && !sec) pintarPanelDoc(); else abrir(false);

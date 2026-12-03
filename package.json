@@ -7,6 +7,7 @@
     "estado": "node scripts/estado.mjs",
     "registrar": "node scripts/registrar.mjs",
     "cambio": "node scripts/cambio.mjs",
+    "capturas": "node scripts/capturas.mjs",
     "check-sdk": "node scripts/check-sdk.mjs",
     "sync-foundations": "node scripts/sync-foundations.mjs",
     "new-demo": "node scripts/new-demo.mjs",

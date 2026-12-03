@@ -11,6 +11,13 @@
     "$schema": {
       "type": "string"
     },
+    "previewQuery": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Parámetros que se suman solo a las previas (p. ej. preview=1 para que no escriban en el almacenamiento real). Cambian la clave de la captura."
+    },
     "grupos": {
       "type": "array",
       "items": {

@@ -2,6 +2,28 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.11.0 · sin publicar
+
+- Previas (Superficie, Flujos, Responsive): si existe `proyectos/<id>/capturas/capturas.json`, cada caja muestra su captura y no carga la demo. `npm run capturas` (nuevo, con Playwright) las genera a partir de `window.MarcoCapturas.lista()` (con `--faltantes` solo captura lo que falta), así el script y el marco calculan la misma clave (URL relativa al marco + tamaño). Una vista sin captura, o cuya query cambió, vuelve a en vivo.
+- En vivo: los iframes del mismo origen comparten hilo con el marco, así que ahora cargan de a uno, solo cuando no hay scroll, rueda ni arrastre en los últimos 250 ms, empiezan por los más cercanos al centro y se descargan al alejarse (pantalla y media en las listas, una pantalla en el lienzo). Corrige que el tiempo límite de 8 s liberara el turno dos veces.
+- Responsive: «Ver en vivo» por fila cuando hay capturas, y `previas: false` en la fuente deja cada vista con su nota y «Abrir en la demo», sin miniaturas. Responsive y Superficie aceptan `previewQuery` como Flujos (schemas `responsive` y `vistas`).
+- CSS: `contain` en las cajas de previa y `will-change` en el lienzo solo mientras se arrastra.
+
+## 1.10.0 · sin publicar
+
+- Documentación: una pestaña puede **juntar** otras secciones con `junta: [{ seccion, fuente?, grupos?, etiqueta?, titulo?, sub?, comunes?, como? }]`. Por defecto se apilan debajo de la principal; con `como: "lente"` alternan con ella en un selector arriba (`lente` nombra la principal). Así se compacta la barra sin dejar de mostrar nada.
+- Historias que juntan `casos`: cada historia trae su recorrido dentro (app, plataformas, pasos, pendiente y «▶ Correr en la demo»); los casos sin historia salen en «Otros recorridos». Misma unión por `id`/`hu` que el panel.
+- Una sección fija (Casos, Roles, Cambios) absorbida en `junta` ya no sale como pestaña propia, y un enlace a ella (`?d=casos`, `?v=roles`) abre la pestaña que la junta, con su lente.
+- `comunes` en la pestaña o en `junta`: `false` deja solo lo de la fase (sin lo que no trae grupo ni el alcance de Base técnica); `"solo"` deja solo lo común, para una pestaña del proyecto con `final`.
+- Roles acepta `titulo` y `sub` desde `junta`, como las demás secciones. Contrato aditivo: sin `junta` todo se ve igual.
+- Las pestañas `final` van sin número: son del proyecto, no de la secuencia de la fase.
+- Documentación: la barra de pestañas ya no muestra scrollbar; si desborda, aparece a cada lado un solo botón que salta al inicio o al final, y se oculta (conservando el hueco) cuando ya se está en ese extremo. La pestaña activa queda visible. El scroll manual es continuo (sin snap) y la rueda vertical mueve la barra en proporción a su delta (DC-172, DC-175, DC-176).
+- Anexos: los enlaces a `.md` abren un `<dialog>` con el markdown renderizado (títulos, listas, tablas, código, citas, enlaces; HTML escapado) y un enlace «Abrir en pestaña nueva» en el pie. Los `.html` del mismo sitio abren en el mismo modal dentro de un `<iframe>`; externos y descargas (.csv, .xlsx, .pdf, .zip) no cambian (DC-173). Íconos nuevos en `Marco.ICON`: `chevI`, `chevD`. El modal ocupa casi todo el alto y trae «Descargar», «Copiar todo» (markdown fuente o texto visible del iframe, con aviso «Copiado») y, en cada título h2/h3, un botón que copia esa sección; en los `.html` se inyecta en el iframe sin tocar el archivo (DC-178).
+
+## 1.9.0 · sin publicar
+
+- Para qué existe: bloque opcional `recorrido` en `trabajos.json` (`titulo`, `sub`, `url`, `alto`) que embebe una página debajo del mapa. La página recibe `?etapa=<id>&embed=1` y avisa con `postMessage` `{ marco: "etapa", etapa, ciclo }`: el mapa mueve «Estás aquí» a esa etapa y resalta el estado del ciclo, y `{ marco: "alto", alto }` ajusta el iframe sin barra de scroll. Opcional: los proyectos sin `recorrido` se ven igual.
+
 ## 1.8.0 · sin publicar
 
 - Base técnica: bloque opcional `secciones` (texto, tabla y lista) entre el alcance y las decisiones, filtrado por fase como lo demás. Datos: cada entidad muestra su `id` y una línea «Se relaciona con» desde `relaciones`.
@@ -21,6 +43,8 @@ Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major
 ## 1.4.5 · sin publicar
 
 - Documentación: la barra ya no trae «Abrir la demo →» (sobraba junto a la pestaña Demo); la fase se lee como título (popover NwtDropdown, no select nativo) y su descripción como subtítulo pegado; los números de «Para qué existe» quedan centrados con el título aunque este ocupe dos líneas.
+- Flujos: «Todos» es la primera opción del filtro de carril.
+- Documentación: una pestaña con `"final": true` va al final, después de las fijas, y alineada a la derecha.
 - Barra superior: Documentación, Demo y Configuraciones son botones compactos (ghost y secondary el activo) en vez de pestañas.
 - Panel: sin la línea «Pantalla …» bajo el rol (sobraba con la pestaña Pantallas).
 - Superficie: cada vista lleva una insignia de color con su rol sobre la miniatura, y el título ya no queda con interlineado de 36px.

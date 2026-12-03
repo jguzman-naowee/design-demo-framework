@@ -222,8 +222,19 @@ ol.pasos { margin: 0; padding-left: 20px; display: flex; flex-direction: column;
 .fase-dd .nwt-dropdown__option[aria-selected="true"] { background: var(--tint); }
 .doc .fase__s { font-size: 12px; line-height: 1.3; color: var(--mut); white-space: nowrap; }
 .doc > .nwt-divider { height: 32px; }
-.dt { flex: 1; min-width: 0; overflow-x: auto; align-self: flex-end; }
-.dt .nwt-tabs { width: max-content; }
+/* Sin barra visible (DC-172): el desplazamiento va por rueda, trackpad o los botones de .dt-nav (inicio / final). */
+.dt-w { flex: 1; min-width: 0; display: flex; align-items: center; align-self: flex-end; gap: 4px; }
+.dt-nav { display: flex; flex: 0 0 auto; }
+.dt-nav[hidden] { display: none; }
+/* Compacto (32 px) para no competir con las pestañas. */
+.dt-nav .nwt-icon-button__content { width: 32px; height: 32px; min-width: 0; }
+/* Oculto en su extremo pero con el hueco reservado, para que las pestañas no salten. */
+.dt-nav--off { visibility: hidden; }
+.dt { flex: 1; min-width: 0; overflow-x: auto; align-self: flex-end; scrollbar-width: none; }
+.dt::-webkit-scrollbar { display: none; }
+.dt .nwt-tabs { width: max-content; min-width: 100%; }
+.dt .nwt-tabs__list { display: flex; }
+.dt .tab-final { margin-left: auto; }
 .docframe { flex: 1; min-height: 0; width: 100%; border: 0; background: var(--card); }
 /* Casos, Roles y Cambios dentro de Documentación desplazan solos: la vista no tiene scroll propio (DC-102). */
 .docfija { flex: 1; min-height: 0; overflow-y: auto; }
@@ -386,13 +397,29 @@ body.con-pnl .pnl-velo { opacity: .32; visibility: visible; pointer-events: auto
 .hu-doc p, .hu-doc ul { margin: 0; font-size: 14px; line-height: 1.5; }
 .hu-doc ul { padding-left: 20px; }
 .hu-doc .acts, .sup-v .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* Pestaña que junta secciones: lente arriba, las apiladas siguen sin repetir el aire de cada .wrap. */
+.lente-bar { padding-bottom: 0; }
+.lente-bar .ancho { width: 100%; max-width: 360px; }
+.lente-bar + .junta-0 > .wrap { padding-top: 24px; }
+.junta-0:not(:last-child) > .wrap, .junta-i:not(:last-child) > .wrap { padding-bottom: 24px; }
+.junta-i > .wrap { padding-top: 32px; border-top: 1px solid var(--line); }
+.junta-i .sec-cab h1.titulo { font-size: clamp(22px, 3vw, 28px); }
+.hu-rec { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; padding: 12px; border-radius: var(--r); background: var(--bg); }
+.hu-rec__cab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 14px; }
+.hu-rec__t b { margin-right: 4px; }
+.hu-rec__cab .nwt-button { margin-left: auto; }
+.hu-rec details { font-size: 13px; }
+.hu-rec summary { cursor: pointer; color: var(--mut); min-height: 24px; }
+.hu-rec ol.pasos { margin-top: 8px; font-size: 13px; }
 .sup-g { display: flex; flex-direction: column; gap: 12px; }
 .sup-g h2 { margin: 0; font-size: 18px; color: var(--ink); }
 .sup-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
 .sup-v { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); overflow: hidden; }
-.sup-mini { --k: .25; position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--bg); border-bottom: 1px solid var(--line); }
+.sup-mini { --k: .25; position: relative; aspect-ratio: 16 / 10; overflow: hidden; contain: layout paint; background: var(--bg); border-bottom: 1px solid var(--line); }
 .sup-mini iframe { position: absolute; top: 0; left: 0; border: 0; transform: scale(var(--k)); transform-origin: 0 0; pointer-events: none; }
-.sup-mini.sin::after { content: "Sin vista previa"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--mut); }
+/* Captura de la previa (npm run capturas): tapa el marcador; sin ella, la caja carga la vista en vivo. */
+.prev-img { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; pointer-events: none; }
+.sup-mini.sin::after, .rsp-mini.sin::after { content: "Sin vista previa"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--mut); }
 .sup-tx { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px 16px; }
 .sup-tx header { display: flex; align-items: flex-start; gap: 8px; }
 .sup-tx h3 { margin: 0; font-size: 15px; line-height: 1.35; font-weight: var(--w-semi); color: var(--ink); }
@@ -416,6 +443,8 @@ body.con-pnl .pnl-velo { opacity: .32; visibility: visible; pointer-events: auto
   background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); }
 .fx-vp.is-pan { cursor: grabbing; }
 .fx-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+/* Solo mientras se arrastra: con zoom fijo la capa no se re-rasteriza ni se ve borrosa. */
+.fx-vp.is-pan .fx-world { will-change: transform; }
 .fx-edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .fx-edges path { fill: none; stroke-width: 2.2; }
 .fx-edges marker path { stroke: none; }
@@ -436,7 +465,7 @@ body.con-pnl .pnl-velo { opacity: .32; visibility: visible; pointer-events: auto
 .nd-bar { height: 22px; display: flex; align-items: center; gap: 5px; padding: 0 9px; background: var(--bg); border-bottom: 1px solid var(--line); }
 .nd-bar i { width: 7px; height: 7px; border-radius: var(--r-circulo); background: var(--line-2); }
 .nd-bar span { margin-left: 6px; flex: 1; height: 14px; border-radius: var(--r-pill); background: var(--card); font-size: 10px; line-height: 14px; color: var(--mut); padding: 0 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nd-shot { position: relative; display: block; width: 340px; height: 212.5px; overflow: hidden; background: var(--hundido); }
+.nd-shot { position: relative; display: block; width: 340px; height: 212.5px; overflow: hidden; contain: strict; background: var(--hundido); }
 .nd-shot iframe { position: absolute; left: 0; top: 0; border: 0; transform: scale(.23611); transform-origin: 0 0; pointer-events: none; background: var(--card); }
 .nd-ph { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 4px; padding: 16px; color: var(--mut); font-size: 13px; text-align: center; }
 .nd-ph b { font-size: 34px; color: var(--v); }
@@ -478,6 +507,13 @@ table.mapa .is-fuera, table.mapa .is-antes, table.mapa .is-despues { color: var(
 .mapa-h3 { margin: 20px 0 8px; font-size: 15px; color: var(--ink); }
 table.mapa-det th small { display: block; font-weight: var(--w-reg); color: var(--mut); }
 table.mapa-det td { padding: 10px 12px; vertical-align: top; font-size: 13px; line-height: 1.4; border-bottom: 1px solid var(--line); }
+/* El recorrido embebido mueve «Estás aquí» y marca el estado del ciclo (1.9.0). */
+.mapa-ciclo span.is-on { padding: 1px 7px; border-radius: var(--r-pill); background: var(--v); color: var(--sobre-v); font-weight: var(--w-bold); }
+table.mapa-det .is-on { box-shadow: inset 0 0 0 2px var(--v); color: var(--ink); }
+.mapa-pin.is-nuevo { animation: pin-in .45s ease; }
+@keyframes pin-in { 0% { scale: .5; opacity: 0; } 70% { scale: 1.12; } }
+.rec-frame { display: block; width: 100%; min-height: 360px; border: 0; border-radius: var(--r-lg); background: var(--bg); }
+.rec-link { margin: 10px 0 0; font-size: 13px; }
 .jtbd { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; counter-reset: jt; }
 .jtbd-t { counter-increment: jt; display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); }
 .jtbd-t h3 { margin: 0; font-size: 16px; line-height: 1.35; color: var(--ink); display: flex; align-items: center; gap: 8px; }
@@ -508,11 +544,43 @@ table.mapa-det td { padding: 10px 12px; vertical-align: top; font-size: 13px; li
 .rsp-v { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); }
 .rsp-v header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; }
 .rsp-v h3 { margin: 0; font-size: 16px; color: var(--ink); }
-.rsp-v header .nwt-button { margin-left: auto; --naotech-button-width: auto; }
+.rsp-v header .rsp-acc { display: flex; gap: 8px; margin-left: auto; }
+.rsp-v header .nwt-button { --naotech-button-width: auto; }
+.rsp-v header .nwt-button[hidden] { display: none; }
 .rsp-anchos { display: flex; align-items: flex-end; gap: 16px; overflow-x: auto; }
 .rsp-anchos figure { margin: 0; display: flex; flex-direction: column; gap: 4px; flex: none; }
-.rsp-mini { position: relative; width: calc(var(--w) * 0.22px); height: 260px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r); background: var(--hundido); }
+.rsp-mini { position: relative; width: calc(var(--w) * 0.22px); height: 260px; overflow: hidden; contain: strict; border: 1px solid var(--line); border-radius: var(--r); background: var(--hundido); }
 .rsp-mini iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; pointer-events: none; background: var(--card); }
 .rsp-anchos figcaption { font-size: 12px; text-align: center; }
 .rol-c .rol-hu .nwt-badge, .sec-doc .hus .nwt-badge { white-space: nowrap; flex: none; }
 body.con-caso .pnl-velo { display: none; }
+
+/* Modal de anexos .md (DC-173): <dialog> nativo con el aspecto del modal del DS. */
+.md-modal { width: min(960px, calc(100vw - 32px)); height: calc(100vh - 48px); max-height: none; padding: 0; border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--card); color: var(--ink); box-shadow: var(--sombra-3); overflow: hidden; flex-direction: column; }
+.md-modal[open] { display: flex; }
+.md-modal::backdrop { background: color-mix(in srgb, var(--ink) 45%, transparent); }
+.md-modal__cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.md-modal__cab h2 { margin: 0; font-size: 18px; line-height: 1.3; }
+.md-modal__cuerpo { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 24px; font-size: 14px; line-height: 1.6; }
+.md-modal__cuerpo--marco { padding: 0; overflow: hidden; display: flex; }
+.md-modal__cuerpo--marco iframe { flex: 1; width: 100%; border: 0; background: var(--card); }
+.md-modal__pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 20px; border-top: 1px solid var(--line); font-size: 14px; }
+.md-modal__acc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.md-modal__acc .nwt-button__content { display: inline-flex; align-items: center; gap: 6px; }
+.md-modal__aviso { min-width: 8ch; font-weight: var(--w-semi); }
+.md-doc .cp-sec { margin-left: 8px; padding: 2px 4px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--card); color: var(--mut); cursor: pointer; vertical-align: middle; line-height: 0; opacity: 0; }
+.md-doc h2:hover > .cp-sec, .md-doc h3:hover > .cp-sec, .md-doc .cp-sec:focus-visible { opacity: 1; }
+.md-doc .cp-sec:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.md-doc > :first-child { margin-top: 0; }
+.md-doc h1, .md-doc h2, .md-doc h3, .md-doc h4 { margin: 20px 0 8px; line-height: 1.3; }
+.md-doc h1 { font-size: 22px; } .md-doc h2 { font-size: 18px; } .md-doc h3 { font-size: 16px; } .md-doc h4 { font-size: 14px; }
+.md-doc p, .md-doc ul, .md-doc ol, .md-doc blockquote, .md-doc pre { margin: 0 0 12px; }
+.md-doc ul, .md-doc ol { padding-left: 22px; }
+.md-doc blockquote { padding: 8px 14px; border-left: 3px solid var(--line); color: var(--mut); background: var(--bg); border-radius: var(--r-sm); }
+.md-doc pre { padding: 12px; border-radius: var(--r); background: var(--bg); overflow-x: auto; font-size: 13px; }
+.md-doc pre code { padding: 0; background: none; }
+.md-doc hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+.md-tabla { overflow-x: auto; margin-bottom: 12px; }
+.md-doc table { border-collapse: collapse; font-size: 13px; }
+.md-doc th, .md-doc td { padding: 6px 10px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.md-doc th { background: var(--bg); }
