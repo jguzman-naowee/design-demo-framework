@@ -1,0 +1,1025 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marco de demos · Naowee</title>
+<meta name="description" content="Presentación comercial del marco de demos de diseño de Naowee: cómo se arma una demo y las capas que trae.">
+<style>
+@font-face{font-family:GS;font-weight:100 400;src:url('../motor/vendor/foundations/fonts/google-sans/GoogleSans-Regular.ttf') format('truetype')}
+@font-face{font-family:GS;font-weight:500;src:url('../motor/vendor/foundations/fonts/google-sans/GoogleSans-Medium.ttf') format('truetype')}
+@font-face{font-family:GS;font-weight:600;src:url('../motor/vendor/foundations/fonts/google-sans/GoogleSans-SemiBold.ttf') format('truetype')}
+@font-face{font-family:GS;font-weight:700 900;src:url('../motor/vendor/foundations/fonts/google-sans/GoogleSans-Bold.ttf') format('truetype')}
+
+:root{
+  --naranja:#d74009; --naranja-osc:#942700; --crema:#fff3e6; --ambar:#ffedc7;
+  --g50:#fafbff; --g100:#f4f5f9; --g200:#e7e9f3; --g300:#d0d4e6; --g500:#9c9ebf; --g600:#8788ab; --g700:#646587; --g800:#434565; --g900:#282834;
+  --noche:#16161d;
+  --ease:cubic-bezier(.65,0,.25,1); --ease-out:cubic-bezier(.16,1,.3,1);
+  --barra:56px;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:GS,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--g100);color:var(--g900);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--naranja);outline-offset:3px;border-radius:8px}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* fondo: color por tema y dos manchas que viajan de slide a slide */
+#fondo{position:fixed;inset:0;background:var(--bg,#d74009);transition:background-color 1s var(--ease);overflow:hidden}
+.blob{position:absolute;left:0;top:0;width:60vmax;height:60vmax;margin:-30vmax 0 0 -30vmax;border-radius:50%;filter:blur(70px);opacity:.55;transition:transform 1.5s var(--ease),background-color 1s var(--ease)}
+body[data-tema=naranja]{--bg:#d74009;--b1:#ff8a50;--b2:#942700;--bar:#fff}
+body[data-tema=oscuro]{--bg:#16161d;--b1:#d74009;--b2:#434565;--bar:#fff}
+body[data-tema=claro]{--bg:#f4f5f9;--b1:#ffedc7;--b2:#d0d4e6;--bar:#282834}
+body .b1{background:var(--b1)} body .b2{background:var(--b2)}
+
+/* escena fija 1600×900 escalada al alto disponible */
+#vista{position:fixed;left:0;top:0;right:0;bottom:var(--barra);overflow:hidden}
+#escena{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0}
+.slide{position:absolute;inset:0;visibility:hidden;color:var(--ink)}
+.slide.activa{visibility:visible}
+.slide[data-tema=naranja]{--ink:#fff;--mut:rgba(255,255,255,.82);--card:rgba(255,255,255,.14);--linea:rgba(255,255,255,.35);--acento:#fff;--txt-ac:#fff}
+.slide[data-tema=oscuro]{--ink:#fff;--mut:#b9bbd6;--card:#232330;--card2:#2e2e40;--linea:#3d3d52;--acento:#d74009;--txt-ac:#ff9a6a}
+.slide[data-tema=claro]{--ink:#282834;--mut:#646587;--card:#fff;--card2:#fff3e6;--linea:#d0d4e6;--acento:#d74009;--txt-ac:#d74009}
+
+.p{position:absolute;left:calc(var(--x)*1px);top:calc(var(--y)*1px);width:calc(var(--w)*1px);height:calc(var(--h)*1px);rotate:calc(var(--r,0)*1deg)}
+.m{border:2px solid transparent;border-radius:28px;background:var(--card)}
+.c{width:100%;height:100%}
+.logo{position:absolute;left:120px;top:84px;height:44px;filter:brightness(0) invert(1)}
+.eyebrow{display:inline-flex;gap:10px;align-items:center;font-size:20px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--txt-ac)}
+.eyebrow::before{content:"";width:34px;height:3px;border-radius:2px;background:currentColor}
+.h1{font-size:92px;line-height:1.02;font-weight:700;letter-spacing:-.035em}
+.h2{font-size:64px;line-height:1.06;font-weight:700;letter-spacing:-.03em}
+.lead{font-size:28px;line-height:1.4;color:var(--mut);font-weight:400}
+.sub{font-size:24px;line-height:1.4;color:var(--mut)}
+.cab{position:absolute;left:120px;top:84px;width:1360px}
+.cab .h2{margin-top:14px;max-width:1200px}
+.cab .sub{margin-top:14px;max-width:1100px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 22px;border-radius:999px;font-size:20px;font-weight:600;border:2px solid var(--linea);background:var(--card);color:var(--ink);white-space:nowrap}
+.chip.on,.chip[aria-pressed=true],.chip[aria-selected=true]{background:var(--acento);border-color:var(--acento);color:#fff}
+button.chip{transition:background-color .25s,border-color .25s,color .25s,transform .2s}
+button.chip:hover{border-color:var(--acento)}
+button.chip:active{transform:scale(.97)}
+.pill{display:inline-block;font-size:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:999px;background:var(--acento);color:#fff}
+.nota{position:absolute;left:120px;font-size:22px;color:var(--mut)}
+.nota b{color:var(--ink);font-weight:600}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 28px;border-radius:999px;background:var(--acento);color:#fff;font-weight:600;font-size:22px;transition:transform .2s,filter .2s}
+.btn:hover{filter:brightness(1.08)} .btn:active{transform:scale(.97)}
+.btn.sec{background:transparent;border:2px solid var(--linea);color:var(--ink)}
+.ctrls{display:flex;gap:12px;flex-wrap:wrap}
+
+/* 1 · portada */
+#s-portada .m{background:#fff;color:var(--g900)}
+.mini{display:flex;flex-direction:column;justify-content:space-between;padding:26px 30px;height:100%;font-size:26px;font-weight:700}
+.mini small{font-size:18px;font-weight:500;opacity:.7}
+.mini i{display:block;height:10px;border-radius:5px;background:currentColor;opacity:.18;margin-top:10px}
+.mini i:nth-of-type(2){width:70%}.mini i:nth-of-type(3){width:45%}
+
+/* 2 · problema */
+.dolor{display:flex;align-items:center;gap:22px;padding:0 34px;height:100%;font-size:26px;font-weight:500;line-height:1.25}
+.dolor b{flex:none;width:48px;height:48px;border-radius:50%;background:var(--acento);display:grid;place-items:center;font-size:24px}
+
+/* 3 · dos partes */
+.panel2{padding:44px 48px;display:flex;flex-direction:column;gap:18px;height:100%}
+.panel2 h3{font-size:46px;letter-spacing:-.02em}
+.panel2 p{font-size:23px;line-height:1.4;opacity:.85}
+.panel2 ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.panel2 li{font-size:19px;padding:7px 14px;border-radius:999px;border:2px solid currentColor;opacity:.85}
+.panel2 .pie{margin-top:auto;font-size:21px;font-weight:600}
+#s-idea .m.dk{background:var(--g900);color:#fff}
+#s-idea .m.cl{background:var(--crema);color:var(--g900);border-color:var(--naranja)}
+
+/* 4 · modelo anidado */
+#s-modelo .nivel{background:var(--card);border-color:var(--linea)}
+#s-modelo .l1{background:#1d1d27}
+#s-modelo .l2{background:var(--g900)}
+#s-modelo .l3{background:var(--card2)}
+.et{position:absolute;left:24px;top:14px;font-size:19px;font-weight:600;color:var(--mut);letter-spacing:.02em}
+.et b{color:var(--ink)}
+.plat{display:flex;align-items:center;justify-content:center;gap:8px;height:100%;border-radius:20px;background:var(--naranja);color:#fff;font-size:22px;font-weight:600}
+.plat.mov{background:var(--naranja-osc)}
+.rect{display:flex;align-items:center;justify-content:center;height:100%;border-radius:20px;border:2px dashed var(--linea);font-size:21px;font-weight:600;color:var(--mut)}
+.mchip{padding:22px 20px;height:100%;display:flex;flex-direction:column;gap:10px;font-size:20px;color:var(--mut)}
+.mchip b{font-size:30px;color:var(--ink);letter-spacing:-.02em}
+
+/* 5 · proyecto.json */
+.code{font-size:21px;line-height:1.55;padding:30px 36px;color:#d9dbf0;white-space:pre;height:100%}
+.code .k{color:#ff9a6a}.code .s{color:#8fe3b0}.code .n{color:#ffd37a}.code .d{color:#8788ab}
+.vista-i{display:flex;align-items:center;gap:20px;padding:0 26px;height:84px;border-radius:22px;background:var(--card);border:2px solid var(--linea);font-size:25px;font-weight:600}
+.vista-i small{display:block;font-size:18px;font-weight:400;color:var(--mut);margin-top:2px}
+.vista-i .n{width:44px;height:44px;border-radius:14px;background:var(--acento);color:#fff;display:grid;place-items:center;font-size:20px;flex:none}
+
+/* 6 · capas */
+.capa{display:flex;align-items:center;gap:22px;padding:0 30px;height:100%;cursor:pointer;font-size:27px;font-weight:600;color:#fff;transition:filter .25s}
+.capa small{font-size:18px;font-weight:400;opacity:.85;display:block;margin-top:2px}
+.capa:hover{filter:brightness(1.12)}
+.capa .ix{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:19px;flex:none}
+.m.capa-m{translate:0 0;transition:translate .45s var(--ease-out),border-color .3s}
+.m.capa-m.sel{translate:26px 0;border-color:#fff}
+#detalle{padding:40px 46px;display:flex;flex-direction:column;gap:18px;height:100%}
+#detalle h3{font-size:44px;letter-spacing:-.02em}
+#detalle p{font-size:24px;line-height:1.45;color:var(--mut)}
+#detalle ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+#detalle li{font-size:20px;padding:7px 16px;border-radius:999px;background:var(--card2);border:2px solid var(--linea)}
+#detalle .quien{margin-top:auto;font-size:21px;color:var(--mut)}
+#detalle .quien b{color:var(--txt-ac)}
+.fade{animation:fade .45s var(--ease-out)}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* 7 · experiencia */
+.nav{display:flex;flex-direction:column;height:100%}
+.chrome{flex:none;display:flex;gap:7px;align-items:center;height:36px;padding:0 18px;border-bottom:1px solid var(--g200);background:var(--g100)}
+.chrome i{width:11px;height:11px;border-radius:50%;background:var(--g300)}
+.chrome span{margin-left:14px;font-size:14px;color:var(--g700);background:#fff;border-radius:999px;padding:3px 16px}
+.barra-demo{flex:none;display:flex;align-items:center;gap:10px;height:62px;padding:0 18px;background:#fff;border-bottom:2px solid var(--g200);color:var(--g900);font-size:17px;font-weight:600;white-space:nowrap}
+.barra-demo .sp{flex:1}
+.bd{display:inline-flex;align-items:center;height:38px;padding:0 15px;border-radius:999px;border:2px solid var(--g200);background:#fff;font-size:16px;font-weight:600;color:var(--g900);transition:background-color .25s,color .25s,border-color .25s}
+.bd.on{background:var(--naranja);border-color:var(--naranja);color:#fff}
+.bd.g{background:var(--g900);border-color:var(--g900);color:#fff}
+button.bd:hover{border-color:var(--naranja)}
+.seg{display:inline-flex;gap:0;border:2px solid var(--g200);border-radius:999px;padding:3px}
+.seg .bd{border:0;height:30px;padding:0 12px;font-size:15px}
+.cuerpo{position:relative;flex:1;overflow:hidden;background:var(--g50);color:var(--g900)}
+.app-f{position:absolute;inset:0;display:grid;grid-template-columns:150px 1fr;transition:right .5s var(--ease)}
+.app-f .lat{background:var(--g900);padding:20px 16px;display:flex;flex-direction:column;gap:10px}
+.app-f .lat i{display:block;height:14px;border-radius:7px;background:#434565}
+.app-f .lat i:first-child{background:var(--naranja);width:70%}
+.app-f .cen{padding:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;align-content:start}
+.app-f .t{grid-column:1/-1;height:26px;width:42%;border-radius:8px;background:var(--g300)}
+.app-f .k{height:96px;border-radius:14px;background:#fff;border:2px solid var(--g200);padding:14px}
+.app-f .k::before{content:"";display:block;height:12px;width:55%;border-radius:6px;background:var(--g200);margin-bottom:10px}
+.app-f .k::after{content:"";display:block;height:30px;width:36%;border-radius:8px;background:var(--ambar)}
+.cuerpo.con-panel .app-f{right:360px}
+.panel-d{position:absolute;top:0;right:0;bottom:0;width:360px;background:#fff;border-left:2px solid var(--g200);transform:translateX(100%);transition:transform .55s var(--ease);padding:18px 20px;color:var(--g900);overflow:hidden}
+.cuerpo.con-panel .panel-d{transform:none}
+.panel-d h4{font-size:19px;margin-bottom:12px}
+.panel-d li{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin-bottom:6px;border-radius:12px;background:var(--g100);font-size:16px;font-weight:600;transition:background-color .2s,transform .3s var(--ease-out);opacity:0}
+.cuerpo.con-panel .panel-d li{opacity:1}
+.panel-d li small{font-weight:400;color:var(--g700);font-size:13px}
+.panel-d li:hover{background:var(--ambar)}
+.cuerpo.con-panel .panel-d li:nth-child(n){transition-delay:calc(var(--i)*60ms + 250ms)}
+.llamada{position:absolute;font-size:19px;font-weight:600;color:var(--ink);background:var(--card);border:2px solid var(--linea);border-radius:14px;padding:10px 16px;box-shadow:0 8px 24px rgba(40,40,52,.08)}
+.llamada b{color:var(--txt-ac)}
+
+/* 8 · roles */
+.rol-b{display:flex;align-items:center;gap:12px;height:68px;padding:0 26px;border-radius:999px;border:2px solid var(--linea);background:var(--card);font-size:24px;font-weight:600;transition:all .25s}
+.rol-b.pub{border-style:dashed}
+.rol-b[aria-pressed=true]{background:var(--acento);border-color:var(--acento);color:#fff}
+.rol-b .ini{width:34px;height:34px;border-radius:50%;background:var(--card2);color:var(--ink);display:grid;place-items:center;font-size:14px}
+.cap{display:flex;align-items:center;gap:12px;height:62px;padding:0 18px;border-radius:18px;border:2px solid var(--linea);font-size:23px;font-weight:600;color:var(--mut);transition:all .3s var(--ease-out)}
+.cap::before{content:"";width:22px;height:22px;border-radius:50%;border:3px solid var(--linea);transition:all .3s}
+.cap.si{color:var(--ink);background:var(--card2);border-color:var(--acento)}
+.cap.si::before{background:var(--acento);border-color:var(--acento)}
+.pant{padding:30px 34px;display:flex;flex-direction:column;gap:18px;height:100%;color:var(--g900)}
+.pant h4{font-size:26px}
+.pant .fila{display:flex;gap:12px;flex-wrap:wrap}
+.pant .ac{height:46px;padding:0 22px;border-radius:999px;background:var(--naranja);color:#fff;display:inline-flex;align-items:center;font-size:19px;font-weight:600;transition:all .3s}
+.pant .ac.no{background:var(--g200);color:var(--g600);text-decoration:line-through}
+.pant .linea{height:16px;border-radius:8px;background:var(--g200)}
+.pant .linea.a{width:80%}.pant .linea.b{width:60%}.pant .linea.c{width:70%}
+.pant .aviso{margin-top:auto;font-size:19px;color:var(--g700);min-height:52px}
+
+/* 9 · plataformas */
+.zona{position:absolute;left:120px;top:362px;width:900px;height:450px}
+#marco-nav{position:absolute;left:0;top:0;height:100%;width:var(--wp,820px);max-width:900px;transition:width .6s var(--ease);background:#fff;border-radius:24px;border:2px solid var(--linea);overflow:hidden;box-shadow:0 20px 50px rgba(40,40,52,.12)}
+#marco-nav.riel .lat{padding:20px 10px}#marco-nav .app-f{position:absolute;inset:36px 0 0 0;grid-template-columns:var(--lat,150px) 1fr}
+.tel{position:absolute;left:1120px;top:322px;width:290px;height:480px;border-radius:48px;background:var(--g900);padding:16px}
+.tel .pp{width:100%;height:100%;border-radius:34px;background:var(--g50);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.tel .pp .st{height:34px;display:flex;justify-content:center;align-items:center}
+.tel .pp .st::after{content:"";width:90px;height:8px;border-radius:4px;background:var(--g300)}
+.tel .pp .t1{margin:16px 18px 10px;height:22px;width:55%;border-radius:8px;background:var(--g300)}
+.tel .pp .k{margin:0 18px 12px;height:84px;border-radius:16px;background:#fff;border:2px solid var(--g200)}
+.tel .pp .tab{margin-top:auto;height:62px;border-top:2px solid var(--g200);display:flex;justify-content:space-around;align-items:center;background:#fff}
+.tel .pp .tab i{width:28px;height:28px;border-radius:9px;background:var(--g200)}
+.tel .pp .tab i:first-child{background:var(--naranja)}
+#modo-sel .on{background:var(--acento);color:#fff;border-color:var(--acento)}
+
+/* 10 · casos */
+.mini-app{padding:0;height:100%;color:var(--g900);position:relative}
+.mini-app .cab2{height:54px;background:var(--g900);display:flex;align-items:center;padding:0 24px;font-size:19px;font-weight:600;color:#fff;gap:14px}
+.mini-app .cab2 i{width:12px;height:12px;border-radius:50%;background:var(--naranja)}
+.mini-app .cn{padding:26px;display:flex;flex-direction:column;gap:14px;position:relative;height:calc(100% - 54px)}
+.tarjeta{display:block;padding:22px 24px;border-radius:18px;border:2px solid var(--g200);background:#fff;font-size:22px;font-weight:600;position:relative}
+.tarjeta small{display:block;font-weight:400;color:var(--g700);font-size:17px;margin-top:4px}
+.est{align-self:flex-start;font-size:18px;font-weight:700;padding:6px 14px;border-radius:999px;background:var(--ambar);color:var(--naranja-osc);transition:all .3s}
+.est.ok{background:#d6f5e3;color:#14683c}
+.det{display:none;flex-direction:column;gap:12px}
+.mini-app.abierto .det{display:flex}.mini-app.abierto .lista{display:none}
+.lista{display:flex;flex-direction:column;gap:14px}
+.aro{position:absolute;pointer-events:none;border:4px solid var(--naranja);border-radius:20px;box-shadow:0 0 0 9999px rgba(22,22,29,.05);opacity:0;transition:all .45s var(--ease-out)}
+.aro.v{opacity:1}
+.paso-t{padding:16px 22px;border-radius:18px;background:var(--card2);border:2px solid var(--linea);font-size:22px;min-height:64px;display:flex;align-items:center;gap:14px}
+.paso-t b{color:var(--txt-ac);flex:none}
+.cod-l{display:block;padding:2px 12px;margin:0 -12px;border-radius:8px;transition:background-color .3s}
+.cod-l.on{background:rgba(215,64,9,.35)}
+
+/* 11 · docs */
+.tabs{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.tab-d{height:48px;padding:0 15px;border-radius:14px;font-size:18px;white-space:nowrap;font-weight:600;border:2px solid var(--linea);background:var(--card);transition:all .25s}
+.tab-d[aria-selected=true]{background:var(--acento);color:#fff;border-color:var(--acento)}
+.tab-d.fija{border-style:dashed}
+.sep{width:2px;height:32px;background:var(--linea);margin:0 8px}
+#doc-c{padding:44px 52px;display:flex;flex-direction:column;gap:18px;height:100%}
+#doc-c h3{font-size:48px;letter-spacing:-.02em}
+#doc-c p{font-size:26px;line-height:1.45;color:var(--mut);max-width:1000px}
+#doc-c .src{margin-top:auto;display:flex;gap:12px;flex-wrap:wrap}
+.fases{display:flex;gap:10px;align-items:center;font-size:20px;color:var(--mut)}
+
+/* 12 · cambios */
+.ver{font-size:150px;font-weight:700;letter-spacing:-.05em;line-height:1}
+.ver small{font-size:36px;letter-spacing:0;color:var(--mut);font-weight:500;margin-left:10px}
+.ch{display:flex;align-items:center;gap:16px;padding:0 22px;height:60px;border-radius:16px;background:var(--card);border:2px solid var(--linea);font-size:21px;margin-bottom:10px}
+.ch .id{font-size:15px;font-weight:700;color:var(--mut);width:70px}
+.ch .ti{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:4px 10px;border-radius:999px;color:#fff;flex:none}
+.ti.rompe{background:#c0262d}.ti.nuevo{background:var(--naranja)}.ti.ajuste{background:var(--g700)}.ti.arreglo{background:#14683c}
+.hist{display:flex;gap:12px;flex-wrap:wrap}
+.hist span{font-size:19px;padding:6px 14px;border-radius:999px;border:2px solid var(--linea);color:var(--mut)}
+.hist span.nueva{border-color:var(--acento);color:var(--txt-ac);animation:fade .5s var(--ease-out)}
+
+/* 13 · motor → demos */
+.nodo{display:flex;flex-direction:column;gap:6px;justify-content:center;padding:0 32px;height:100%}
+.nodo b{font-size:36px;letter-spacing:-.02em}
+.nodo span{font-size:21px;color:var(--mut)}
+.nodo .v{font-size:24px;font-weight:700;color:var(--txt-ac)}
+.flecha{position:absolute;display:flex;align-items:center;gap:12px;font-size:19px;font-weight:600;color:var(--mut)}
+.flecha{width:96px;height:20px}.flecha::after{content:"";position:absolute;left:0;right:6px;top:8px;height:3px;background:var(--acento);border-radius:2px}.flecha::before{content:"";position:absolute;right:0;top:2px;border:7px solid transparent;border-left:12px solid var(--acento);border-right:0}
+.dm{padding:0 30px;height:100%;display:flex;flex-direction:column;justify-content:center;gap:8px;transition:all .5s var(--ease)}
+.dm b{font-size:28px}
+.dm .ve{display:flex;align-items:center;gap:12px;font-size:21px}
+.dm .est2{font-size:16px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--ambar);color:var(--naranja-osc);text-transform:uppercase;letter-spacing:.05em;transition:all .4s}
+.dm.ok .est2{background:#d6f5e3;color:#14683c}
+.dm .cont{font-size:17px;color:var(--mut)}
+.dm .vv{font-weight:700;font-variant-numeric:tabular-nums}
+
+/* 14 · montar */
+.paso{display:flex;gap:20px;padding:22px 26px;height:100%;align-items:flex-start}
+.paso .n{width:48px;height:48px;border-radius:14px;background:var(--acento);color:#fff;display:grid;place-items:center;font-weight:700;font-size:22px;flex:none}
+.paso h4{font-size:26px;margin-bottom:6px}
+.paso p{font-size:20px;line-height:1.4;color:var(--mut)}
+.paso code{display:block;margin-top:8px;font-size:17px;color:var(--txt-ac);word-break:break-word;line-height:1.4}
+.paso .tx{transition:opacity .25s,transform .25s}
+.paso .tx.cambia{opacity:0;transform:translateY(8px)}
+
+/* 15 · estricto */
+.reg{padding:34px 36px;height:100%;display:flex;flex-direction:column;gap:12px}
+.reg b{font-size:34px;letter-spacing:-.02em}
+.reg p{font-size:22px;line-height:1.4;color:var(--mut)}
+.reg code{font-size:19px;color:var(--txt-ac)}
+.reg .ok{margin-top:auto;font-weight:700;color:#14683c;font-size:22px}
+#sdk-r{padding:26px 30px;height:100%;font-size:22px;line-height:1.45;color:var(--mut)}
+
+/* 16 · cierre */
+.cmd{padding:30px 36px;height:100%;display:flex;flex-direction:column;gap:14px;color:#fff;background:var(--g900)}
+.cmd code{font-size:25px;line-height:1.5;color:#ffd9c7;word-break:break-word}
+.cmd small{font-size:19px;color:#b9bbd6}
+.stats{position:absolute;left:120px;bottom:100px;display:flex;gap:56px}
+.stats div{font-size:20px;color:var(--mut)}
+.stats b{display:block;font-size:40px;color:#fff;letter-spacing:-.02em}
+
+
+/* 3b · en simple / tags */
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.tags span{font-size:18px;padding:6px 14px;border-radius:999px;border:2px solid var(--linea);color:var(--mut)}
+.reg .num{font-size:15px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--txt-ac)}
+/* 17 · md legibles */
+.fila-md{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;height:100%;padding:0 22px;border-radius:18px;border:2px solid var(--linea);background:var(--card);font-size:20px;font-weight:600;text-align:left;transition:all .25s;color:var(--ink)}
+.fila-md:hover{border-color:var(--acento)}
+.fila-md[aria-pressed=true]{background:var(--card2);border-color:var(--acento);translate:14px 0}
+.tg{font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;color:#fff;flex:none}
+.tg.md{background:var(--naranja)}.tg.json{background:#8a6d00}.tg.js{background:var(--g700)}.tg.skill{background:#14683c}
+#md-det{padding:40px 44px;display:flex;flex-direction:column;gap:16px;height:100%}
+#md-det h3{font-size:40px;letter-spacing:-.02em}
+#md-det p{font-size:24px;line-height:1.45;color:var(--mut)}
+#md-det .pie{margin-top:auto;font-size:20px;color:var(--mut);padding-top:16px;border-top:2px solid var(--linea)}
+/* 18 · pídelo */
+.burbuja{display:flex;align-items:center;gap:14px;width:100%;height:100%;padding:0 26px;border-radius:26px 26px 26px 8px;border:2px solid var(--linea);background:var(--card);font-size:23px;font-weight:600;text-align:left;transition:all .25s;color:var(--ink)}
+.burbuja::before{content:"“";font-size:44px;color:var(--txt-ac);line-height:0;margin-top:14px}
+.burbuja:hover{border-color:var(--acento)}
+.burbuja[aria-pressed=true]{background:var(--acento);border-color:var(--acento);color:#fff}
+.burbuja[aria-pressed=true]::before{color:#fff}
+#res{padding:34px 40px;display:flex;flex-direction:column;gap:14px;height:100%}
+#res h4{font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--txt-ac)}
+#res ol{padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;counter-reset:p}
+#res li{counter-increment:p;display:flex;gap:14px;font-size:21px;line-height:1.35;color:var(--ink)}
+#res li::before{content:counter(p);flex:none;width:32px;height:32px;border-radius:10px;background:var(--acento);color:#fff;display:grid;place-items:center;font-size:16px;font-weight:700;margin-top:1px}
+#res li code{font-size:16px;color:var(--txt-ac);display:block;margin-top:3px;word-break:break-word}
+#res .deja{margin-top:auto;padding:16px 20px;border-radius:16px;background:var(--card2);font-size:20px;line-height:1.4;color:var(--ink)}
+/* 19 · ciclo */
+.nd{display:flex;flex-direction:column;gap:6px;padding:18px 22px;height:100%;cursor:pointer;text-align:left;width:100%;color:var(--ink)}
+.nd b{font-size:24px;letter-spacing:-.01em}
+.nd span{font-size:17px;color:var(--mut)}
+.nd i{flex:none;font-style:normal;width:34px;height:34px;border-radius:10px;background:var(--acento);color:#fff;display:grid;place-items:center;font-weight:700;font-size:17px;margin-bottom:6px}
+.m.nodo-c{transition:background-color .35s,border-color .35s,translate .35s var(--ease-out)}
+.m.nodo-c.sel{border-color:var(--acento);background:var(--card2);translate:0 -8px}
+#ciclo-det{padding:32px 44px;display:flex;flex-direction:column;gap:12px;height:100%}
+#ciclo-det h3{font-size:36px;letter-spacing:-.02em}
+#ciclo-det p{font-size:23px;line-height:1.45;color:var(--mut);max-width:1180px}
+#ciclo-det .tags{margin-top:6px}
+.fl-s{width:45px!important}
+
+/* barra inferior */
+#barra{position:fixed;left:0;right:0;bottom:0;height:var(--barra);display:flex;align-items:center;gap:18px;padding:0 24px;color:var(--bar);transition:color .8s;z-index:5}
+#barra .tit{font-size:16px;font-weight:600;min-width:260px;display:flex;gap:12px;align-items:center}
+#barra .tit button{font-variant-numeric:tabular-nums;opacity:.85;padding:6px 10px;border-radius:10px}
+#barra .tit button:hover{background:color-mix(in srgb,currentColor 14%,transparent)}
+#puntos{flex:1;display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+#puntos button{width:12px;height:12px;border-radius:50%;background:currentColor;opacity:.28;transition:all .35s var(--ease-out);padding:0}
+#puntos button[aria-current=true]{opacity:1;width:34px;border-radius:7px}
+#puntos button:hover{opacity:.7}
+#barra .acc{display:flex;gap:8px;min-width:260px;justify-content:flex-end}
+#barra .acc button{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;border:2px solid color-mix(in srgb,currentColor 30%,transparent)}
+#barra .acc button:hover{background:color-mix(in srgb,currentColor 14%,transparent)}
+#prog{position:fixed;left:0;top:0;height:4px;background:var(--bar);transition:width .8s var(--ease),background-color .8s;z-index:6;opacity:.9}
+#indice{position:fixed;left:24px;bottom:calc(var(--barra) + 8px);width:360px;max-height:70vh;overflow:auto;background:#fff;color:var(--g900);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.3);padding:10px;z-index:8;display:none}
+#indice.v{display:block;animation:fade .3s var(--ease-out)}
+#indice button{display:flex;gap:12px;width:100%;text-align:left;padding:10px 14px;border-radius:12px;font-size:16px;font-weight:500}
+#indice button:hover,#indice button[aria-current=true]{background:var(--ambar)}
+#indice b{width:26px;color:var(--naranja);font-variant-numeric:tabular-nums}
+#giro{position:fixed;inset:0;z-index:20;background:var(--noche);color:#fff;display:none;align-items:center;justify-content:center;text-align:center;padding:40px;font-size:22px;line-height:1.5}
+@media (max-width:640px) and (orientation:portrait){#giro{display:flex}}
+@media (max-width:900px){#barra .tit{min-width:0}#barra .tit span{display:none}#barra .acc{min-width:0}#puntos{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body data-tema="naranja">
+<div id="fondo" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i></div>
+<div id="prog"></div>
+
+<div id="vista"><div id="escena">
+
+<!-- 01 PORTADA -->
+<section class="slide" id="s-portada" data-tema="naranja" data-titulo="Portada" data-b="78,28,1;18,92,1.1">
+  <img class="logo" data-a src="../motor/img/naowee-logo.svg" alt="Naowee">
+  <div style="position:absolute;left:120px;top:250px;width:900px">
+    <p class="eyebrow" data-a>Marco de demos de diseño</p>
+    <h1 class="h1" style="margin-top:26px;font-size:80px" data-a>Demos que se recorren,<br>no que se explican.</h1>
+    <p class="lead" style="margin-top:30px;max-width:760px" data-a>Una sola base para armar, guiar, documentar y versionar cada demo.</p>
+  </div>
+  <div class="m p" data-morph="a" style="--x:1060;--y:160;--w:380;--h:250;--r:-6"><div class="c mini"><span>Demo<br><small>web · móvil</small></span><div><i></i><i></i><i></i></div></div></div>
+  <div class="m p" data-morph="b" style="--x:1130;--y:360;--w:380;--h:250;--r:4;background:#942700;color:#fff"><div class="c mini"><span>Casos<br><small>paso a paso</small></span><div><i></i><i></i></div></div></div>
+  <div class="m p" data-morph="c" style="--x:1010;--y:560;--w:380;--h:230;--r:-2;background:#ffedc7"><div class="c mini"><span>Documentación<br><small>por fases</small></span><div><i></i><i></i></div></div></div>
+  <p class="nota" style="bottom:56px;font-size:20px" data-a>Usa → o espacio para avanzar</p>
+</section>
+
+<!-- 02 PROBLEMA -->
+<section class="slide" id="s-problema" data-tema="oscuro" data-titulo="El problema" data-b="12,20,1;88,86,1.2">
+  <div style="position:absolute;left:120px;top:240px;width:640px">
+    <p class="eyebrow" data-a>El punto de partida</p>
+    <h2 class="h2" style="margin-top:22px" data-a>Cada demo nace<br>de cero.</h2>
+    <p class="lead" style="margin-top:26px" data-a>Se arma distinta, se presenta de memoria y se documenta aparte. Cuando cambia la base, nadie la actualiza.</p>
+  </div>
+  <div class="m p" data-morph="a" style="--x:880;--y:150;--w:560;--h:150;--r:3;background:#232330"><div class="c dolor"><b>1</b>Cada una con su propia estructura</div></div>
+  <div class="m p" data-morph="b" style="--x:960;--y:330;--w:560;--h:150;--r:-3;background:#2e2e40;color:#fff"><div class="c dolor"><b>2</b>El recorrido vive en la cabeza de quien presenta</div></div>
+  <div class="m p" data-morph="c" style="--x:860;--y:510;--w:560;--h:150;--r:2;background:#232330;color:#fff"><div class="c dolor"><b>3</b>La documentación queda en otro lado</div></div>
+  <div class="m p" data-a style="--x:950;--y:690;--w:520;--h:130;--r:-2;background:#2e2e40"><div class="c dolor"><b>4</b>Actualizar es copiar y pegar</div></div>
+</section>
+
+<!-- 02b EN SIMPLE -->
+<section class="slide" id="s-simple" data-tema="claro" data-titulo="En simple" data-b="86,10,1;12,92,1.1">
+  <div class="cab">
+    <p class="eyebrow" data-a>En simple</p>
+    <h2 class="h2" data-a>Una plantilla, pero para demos.</h2>
+    <p class="sub" data-a>Tú pones el diseño. El marco pone todo lo que lo rodea. La IA ayuda con lo repetitivo.</p>
+  </div>
+  <div class="m p" data-morph="a" style="--x:120;--y:330;--w:430;--h:400;background:#fff;border-color:var(--linea)"><div class="c reg"><span class="num">Tú pones</span><b>El diseño y los datos</b><p>Las pantallas de la app, y la lista de roles, casos y fases de tu proyecto.</p><div class="tags"><span>pantallas</span><span>roles</span><span>casos</span></div></div></div>
+  <div class="m p" data-morph="b" style="--x:585;--y:330;--w:430;--h:400;background:#fff;border-color:var(--linea)"><div class="c reg"><span class="num">El marco pone</span><b>Todo lo que rodea</b><p>La barra, el panel de configuraciones, el recorrido paso a paso, la documentación y la versión.</p><div class="tags"><span>barra</span><span>recorrido</span><span>docs</span><span>versión</span></div></div></div>
+  <div class="m p" data-morph="c" style="--x:1050;--y:330;--w:430;--h:400;background:var(--crema);border-color:var(--naranja)"><div class="c reg"><span class="num">La IA ayuda</span><b>Lee las reglas escritas</b><p>Todo está en archivos de texto (.md y .json). Una IA los lee y hace por ti lo repetitivo.</p><div class="tags"><span>.md</span><span>.json</span><span>skills</span></div></div></div>
+  <p class="nota" style="top:780px" data-a><b>El resultado:</b> cada demo se ve, se recorre y se documenta igual, sin rehacerlo cada vez.</p>
+</section>
+
+<!-- 03 IDEA -->
+<section class="slide" id="s-idea" data-tema="claro" data-titulo="Un marco, dos partes" data-b="85,15,1;10,95,1">
+  <div class="cab">
+    <p class="eyebrow" data-a>La idea</p>
+    <h2 class="h2" data-a>Un marco. Dos partes.</h2>
+    <p class="sub" data-a>Lo que se comparte se versiona. Lo que es de la demo, se queda en la demo.</p>
+  </div>
+  <div class="m dk p" data-morph="motor" style="--x:120;--y:330;--w:680;--h:440">
+    <div class="c panel2"><h3>Motor</h3><p>El código compartido. Tiene versión y llega a cada demo por copia.</p>
+      <ul><li>marco.js · marco.css</li><li>runner</li><li>schemas</li><li>tokens.css</li></ul>
+      <div class="pie">Se actualiza con <code>update-motor</code></div></div></div>
+  <div class="m cl p" data-morph="cont" style="--x:860;--y:330;--w:620;--h:440">
+    <div class="c panel2"><h3>Contenido</h3><p>Lo propio de cada demo. El motor nunca lo toca.</p>
+      <ul><li>demo.json</li><li>proyectos/</li><li>apps web y móvil</li><li>README</li></ul>
+      <div class="pie">Cada demo es una copia limpia del marco</div></div></div>
+  <p class="nota" style="top:808px" data-a><b>foundations → motor → cada demo.</b> Siempre en esa dirección, nunca al revés.</p>
+</section>
+
+<!-- 04 MODELO -->
+<section class="slide" id="s-modelo" data-tema="oscuro" data-titulo="Cómo se arma una demo" data-b="90,8,1.1;8,70,1">
+  <div class="cab">
+    <p class="eyebrow" data-a>Cómo se arma</p>
+    <h2 class="h2" data-a>Demo → proyecto → app → plataforma</h2>
+  </div>
+  <div class="m nivel l1 p" data-a style="--x:120;--y:250;--w:1360;--h:560"><span class="et"><b>Demo</b> · copia limpia del marco</span></div>
+  <div class="m p" data-morph="motor" style="--x:150;--y:320;--w:200;--h:460;background:var(--g800)"><div class="c mchip"><span>Motor</span><b>v1.13</b><span>marco, runner y panel. Compartido.</span></div></div>
+  <div class="m nivel l2 p" data-morph="cont" style="--x:370;--y:320;--w:1080;--h:460"><span class="et"><b>Proyecto</b> · lo que se entrega · proyecto.json</span></div>
+  <div class="m nivel l3 p" data-a style="--x:400;--y:380;--w:490;--h:230"><span class="et"><b>App 1</b> · declara web y móvil</span></div>
+  <div class="p" data-a style="--x:420;--y:450;--w:210;--h:130"><div class="plat">Web</div></div>
+  <div class="p" data-a style="--x:650;--y:450;--w:220;--h:130"><div class="plat mov">Móvil</div></div>
+  <div class="m nivel l3 p" data-a style="--x:910;--y:380;--w:510;--h:230"><span class="et"><b>App 2</b> · solo web: insignia fija</span></div>
+  <div class="p" data-a style="--x:930;--y:450;--w:470;--h:130"><div class="plat">Web</div></div>
+  <div class="p" data-a style="--x:400;--y:640;--w:240;--h:100"><div class="rect">Roles</div></div>
+  <div class="p" data-a style="--x:660;--y:640;--w:240;--h:100"><div class="rect">Casos</div></div>
+  <div class="p" data-a style="--x:920;--y:640;--w:240;--h:100"><div class="rect">Documentación</div></div>
+  <div class="p" data-a style="--x:1180;--y:640;--w:240;--h:100"><div class="rect">Cambios</div></div>
+  <p class="nota" style="top:832px" data-a>Las plataformas son de la app, no del proyecto. Crecer es agregar datos, no código.</p>
+</section>
+
+<!-- 05 PROYECTO.JSON -->
+<section class="slide" id="s-json" data-tema="claro" data-titulo="Una sola fuente" data-b="12,12,1;92,90,1.1">
+  <div class="cab">
+    <p class="eyebrow" data-a>La fuente</p>
+    <h2 class="h2" data-a>Un archivo. Cinco vistas.</h2>
+    <p class="sub" data-a><code>proyecto.json</code> es lo único que lee el marco.</p>
+  </div>
+  <div class="m p" data-morph="cont" style="--x:120;--y:300;--w:720;--h:520;background:var(--g900)"><pre class="c code mono"><span class="d">// proyectos/&lt;id&gt;/proyecto.json</span>
+{
+  <span class="k">"motor"</span>: <span class="n">1</span>,
+  <span class="k">"nombre"</span>: <span class="s">"Proyecto"</span>,
+  <span class="k">"roles"</span>: [{ <span class="k">"id"</span>: <span class="s">"rol-1"</span>,
+    <span class="k">"puede"</span>: [<span class="s">"ver"</span>, <span class="s">"editar"</span>] }],
+  <span class="k">"apps"</span>: [{
+    <span class="k">"id"</span>: <span class="s">"app-1"</span>, <span class="k">"sdk"</span>: <span class="s">"stencil"</span>,
+    <span class="k">"web"</span>:    { <span class="k">"inicio"</span>: <span class="s">"web/app-1/…"</span> },
+    <span class="k">"mobile"</span>: { <span class="k">"inicio"</span>: <span class="s">"mobile/app-1/…"</span> },
+    <span class="k">"casos"</span>: <span class="s">"casos/app-1.js"</span>
+  }],
+  <span class="k">"docs"</span>: { <span class="k">"fases"</span>: [ <span class="d">…</span> ] }
+}</pre></div>
+  <div class="p" data-a style="--x:940;--y:300;--w:540;--h:84"><div class="vista-i"><span class="n">1</span><div>Demo<small>la app en vivo, con su barra</small></div></div></div>
+  <div class="p" data-a style="--x:940;--y:404;--w:540;--h:84"><div class="vista-i"><span class="n">2</span><div>Casos<small>recorridos guiados</small></div></div></div>
+  <div class="p" data-a style="--x:940;--y:508;--w:540;--h:84"><div class="vista-i"><span class="n">3</span><div>Roles<small>quién puede qué</small></div></div></div>
+  <div class="p" data-a style="--x:940;--y:612;--w:540;--h:84"><div class="vista-i"><span class="n">4</span><div>Documentación<small>fases y pestañas</small></div></div></div>
+  <div class="p" data-a style="--x:940;--y:716;--w:540;--h:84"><div class="vista-i"><span class="n">5</span><div>Cambios<small>versión y changelog</small></div></div></div>
+</section>
+
+<!-- 06 CAPAS -->
+<section class="slide" id="s-capas" data-tema="oscuro" data-titulo="Las capas" data-b="92,30,1;6,84,1.2">
+  <div class="cab">
+    <p class="eyebrow" data-a>Las capas</p>
+    <h2 class="h2" data-a>Seis capas. Cada una con su dueño.</h2>
+    <p class="sub" data-a>Toca una para ver qué trae y quién la edita.</p>
+  </div>
+  <div class="m capa-m p" data-a data-capa="0" style="--x:120;--y:290;--w:660;--h:80;background:#ff8a50;color:#16161d"><div class="c capa" style="color:#16161d"><span class="ix" style="background:rgba(0,0,0,.12)">1</span><div>Documentación<small>fases y pestañas</small></div></div></div>
+  <div class="m capa-m p" data-a data-capa="1" style="--x:120;--y:380;--w:660;--h:80;background:#f06a2c"><div class="c capa"><span class="ix">2</span><div>Guía<small>casos como datos</small></div></div></div>
+  <div class="m capa-m p" data-morph="app" data-capa="2" style="--x:120;--y:470;--w:660;--h:80;background:#d74009"><div class="c capa"><span class="ix">3</span><div>App<small>el diseño, tal como viene</small></div></div></div>
+  <div class="m capa-m p" data-morph="cont" data-capa="3" style="--x:120;--y:560;--w:660;--h:80;background:#b53407"><div class="c capa"><span class="ix">4</span><div>Proyecto<small>proyecto.json</small></div></div></div>
+  <div class="m capa-m p" data-a data-capa="4" style="--x:120;--y:650;--w:660;--h:80;background:#434565"><div class="c capa"><span class="ix">5</span><div>Motor<small>marco, runner y panel · v1.13.0</small></div></div></div>
+  <div class="m capa-m p" data-a data-capa="5" style="--x:120;--y:740;--w:660;--h:80;background:#282834;border-color:#434565"><div class="c capa"><span class="ix">6</span><div>Foundations<small>tokens y clases del SDK · v4.7.0</small></div></div></div>
+  <div class="m p" data-a style="--x:860;--y:290;--w:620;--h:530;background:var(--card)"><div class="c" id="detalle"></div></div>
+</section>
+
+<!-- 07 EXPERIENCIA -->
+<section class="slide" id="s-exp" data-tema="claro" data-titulo="Lo que ve quien recibe la demo" data-b="8,90,1;92,10,1.1">
+  <div class="cab">
+    <p class="eyebrow" data-a>La experiencia</p>
+    <h2 class="h2" data-a>Una barra de una línea.<br>Un panel que lo centraliza.</h2>
+  </div>
+  <div class="m p" data-morph="app" style="--x:120;--y:330;--w:1360;--h:500;background:#fff;border-color:var(--g200);overflow:hidden;box-shadow:0 24px 60px rgba(40,40,52,.14)">
+    <div class="c nav">
+      <div class="chrome"><i></i><i></i><i></i><span>demo.naowee.com/proyecto/?p=mi-proyecto</span></div>
+      <div class="barra-demo">
+        <button class="bd">App 1 ▾</button>
+        <span class="seg"><button class="bd on">Web</button><button class="bd">Móvil</button><button class="bd">Ambos</button></span>
+        <span class="seg"><button class="bd">375</button><button class="bd">768</button><button class="bd on">1280</button><button class="bd">Ajustar</button></span>
+        <span class="sp"></span>
+        <button class="bd">Ver como: Público ▾</button>
+        <button class="bd">Presentar</button>
+        <button class="bd g" id="btn-conf">Configuraciones</button>
+      </div>
+      <div class="cuerpo" id="cuerpo7">
+        <div class="app-f"><div class="lat"><i></i><i></i><i></i><i></i></div><div class="cen"><div class="t"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div></div></div>
+        <aside class="panel-d"><h4>Configuraciones</h4><ul style="padding:0">
+          <li style="--i:0">Ver como <small>roles</small></li><li style="--i:1">Pantallas <small>saltar a una</small></li><li style="--i:2">Historias <small>por rol</small></li>
+          <li style="--i:3">Simulación <small>si la app la ofrece</small></li><li style="--i:4">Escenario <small>?hoy=…</small></li><li style="--i:5">Casos <small>paso a paso</small></li><li style="--i:6">Datos <small>restablecer</small></li></ul></aside>
+      </div>
+    </div>
+  </div>
+  <p class="nota" style="top:848px" data-a><b>Presentar</b> llena la ventana. <b>Configuraciones</b> (⌘/Ctrl+Shift+L) es el único panel: cada sección sale solo si el proyecto la declara.</p>
+</section>
+
+<!-- 08 ROLES -->
+<section class="slide" id="s-roles" data-tema="oscuro" data-titulo="Roles" data-b="14,80,1;90,18,1">
+  <div class="cab">
+    <p class="eyebrow" data-a>Roles</p>
+    <h2 class="h2" data-a>Se definen una vez.<br>Se ve como cada uno.</h2>
+  </div>
+  <div class="p ctrls" data-a style="--x:120;--y:350;--w:720;--h:70" id="roles-b"></div>
+  <div class="p" data-a style="--x:120;--y:450;--w:720;--h:260;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;align-content:start" id="caps"></div>
+  <p class="nota" style="top:748px;width:720px;line-height:1.45" data-a><b>Público = sin rol.</b> Siempre sale primero en «Ver como», aunque el proyecto no declare roles.</p>
+  <div class="m p" data-morph="app" style="--x:920;--y:330;--w:560;--h:480;background:#fff;border-color:var(--g200)"><div class="c pant" id="pant"></div></div>
+</section>
+
+<!-- 09 PLATAFORMAS -->
+<section class="slide" id="s-plat" data-tema="claro" data-titulo="Web y móvil" data-b="90,92,1.1;10,10,1">
+  <div class="cab">
+    <p class="eyebrow" data-a>Web y móvil</p>
+    <h2 class="h2" data-a>Responsive siempre.<br>Móvil con diseño propio.</h2>
+  </div>
+  <div class="p ctrls" data-a style="--x:120;--y:292;--w:900;--h:50;gap:10px" id="anchos">
+    <button class="chip" data-w="375" aria-pressed="false">375</button><button class="chip" data-w="768" aria-pressed="false">768</button><button class="chip" data-w="1280" aria-pressed="true">1280</button>
+  </div>
+  <div class="zona"><div class="m" data-morph="app" id="marco-nav" style="--wp:820px"><div class="c"><div class="chrome"><i></i><i></i><i></i><span id="anch-t">1280</span></div><div class="app-f"><div class="lat"><i></i><i></i><i></i></div><div class="cen"><div class="t"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div></div></div></div></div></div>
+  <div class="tel" data-a><div class="pp"><div class="st"></div><div class="t1"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="tab"><i></i><i></i><i></i></div></div></div>
+  <p class="nota" style="left:1120px;top:814px;width:360px;font-size:19px" data-a>Marco de teléfono propio.</p>
+  <p class="nota" style="top:846px;font-size:19px;width:1040px" data-a><b>Comparar</b> pone el escritorio junto a 375. El selector Web / Móvil / Ambos solo existe si la app declara las dos.</p>
+</section>
+
+<!-- 10 CASOS -->
+<section class="slide" id="s-casos" data-tema="oscuro" data-titulo="Casos" data-b="88,12,1;12,88,1.2">
+  <div class="cab">
+    <p class="eyebrow" data-a>Casos</p>
+    <h2 class="h2" data-a>Recorridos como datos.</h2>
+    <p class="sub" data-a>Cada paso busca lo que pulsa en la pantalla real. Si no existe, falla con un mensaje claro.</p>
+  </div>
+  <div class="m p" data-a style="--x:120;--y:330;--w:620;--h:330;background:#1d1d27;border-color:var(--linea)"><pre class="c code mono" style="font-size:19px;padding:26px 28px"><span class="d">// casos/app-1.js</span><span class="cod-l" data-l="0">{ <span class="k">t</span>: <span class="s">"goto"</span>,  <span class="k">body</span>: <span class="s">"Inicio."</span> },</span><span class="cod-l" data-l="1">{ <span class="k">t</span>: <span class="s">"click"</span>, <span class="k">sel</span>: <span class="s">"a.card"</span> },</span><span class="cod-l" data-l="2">{ <span class="k">t</span>: <span class="s">"note"</span>,  <span class="k">sel</span>: <span class="s">".estado"</span> },</span>
+
+<span class="k">falta</span>: <span class="s">"Aprobar en lote"</span></pre></div>
+  <div class="p" data-a style="--x:120;--y:690;--w:620;--h:130"><div class="paso-t" id="paso-t"><b>0</b><span>Elige cómo recorrerlo.</span></div></div>
+  <div class="p ctrls" data-a style="--x:120;--y:840;--w:620;--h:50"><button class="chip" id="c-sig">Paso a paso</button><button class="chip" id="c-play">▶ Reproducir</button><button class="chip" id="c-rei">Reiniciar</button></div>
+  <div class="m p" data-morph="app" style="--x:820;--y:330;--w:660;--h:500;background:#fff;border-color:var(--g200);overflow:hidden">
+    <div class="c mini-app" id="mini-app"><div class="cab2"><i></i>App 1</div>
+      <div class="cn" id="cn">
+        <div class="lista"><a class="tarjeta" id="t-card">Expediente 0142<small>Revisión pendiente</small></a><a class="tarjeta" style="opacity:.55">Expediente 0143<small>En curso</small></a></div>
+        <div class="det"><div class="tarjeta">Expediente 0142<small>Detalle</small></div><span class="est" id="est">Aprobado</span></div>
+        <div class="aro" id="aro"></div>
+      </div></div></div>
+</section>
+
+<!-- 11 DOCUMENTACION -->
+<section class="slide" id="s-docs" data-tema="claro" data-titulo="Documentación" data-b="10,92,1;90,8,1.1">
+  <div class="cab">
+    <p class="eyebrow" data-a>Documentación</p>
+    <h2 class="h2" data-a>Por fases. Pintada desde JSON.</h2>
+    <p class="sub" data-a>Una pestaña es una página del proyecto o una sección que el marco dibuja sola.</p>
+  </div>
+  <div class="p" data-a style="--x:120;--y:310;--w:1360;--h:60"><div class="fases">Fase <button class="chip" data-f="1" aria-pressed="true">Fase 1</button><button class="chip" data-f="2" aria-pressed="false">Fase 2</button><span>· cada fase muestra solo lo suyo</span></div></div>
+  <div class="p tabs" data-a style="--x:120;--y:386;--w:1360;--h:116" id="tabs-d"></div>
+  <div class="m p" data-morph="doc" style="--x:120;--y:520;--w:1360;--h:300;background:var(--card);border-color:var(--linea)"><div class="c" id="doc-c"></div></div>
+</section>
+
+<!-- 12 CAMBIOS -->
+<section class="slide" id="s-cambios" data-tema="oscuro" data-titulo="Cambios y versiones" data-b="88,90,1.1;10,15,1">
+  <div class="cab">
+    <p class="eyebrow" data-a>Cambios</p>
+    <h2 class="h2" data-a>Cada demo lleva su versión.</h2>
+    <p class="sub" data-a>Se anota lo que ve quien recorre la demo. Al cerrar, la versión sube sola según el tipo.</p>
+  </div>
+  <div class="p" data-a style="--x:120;--y:300;--w:640;--h:520">
+    <p class="sub" style="margin-bottom:14px">Anota un cambio:</p>
+    <div class="ctrls" id="tipos"><button class="chip" data-t="rompe">rompe</button><button class="chip" data-t="nuevo">nuevo</button><button class="chip" data-t="ajuste">ajuste</button><button class="chip" data-t="arreglo">arreglo</button></div>
+    <p class="sub" style="margin:26px 0 12px">Sin publicar</p>
+    <div id="pend" style="min-height:200px"></div>
+  </div>
+  <div class="p" data-a style="--x:860;--y:300;--w:620;--h:520">
+    <p class="sub">Versión actual</p>
+    <div class="ver" id="ver" style="margin-top:6px">0.1.0</div>
+    <div style="margin-top:24px"><button class="btn" id="cerrar">Cerrar versión</button><p class="sub" id="regla" style="font-size:20px;margin-top:14px">rompe → mayor · nuevo → menor · ajuste y arreglo → parche</p></div>
+    <p class="sub" style="margin:36px 0 12px">Historial</p>
+    <div class="hist" id="hist"><span>0.1.0</span></div>
+  </div>
+</section>
+
+<!-- 13 MOTOR → DEMOS -->
+<section class="slide" id="s-motor" data-tema="claro" data-titulo="Una actualización, todas las demos" data-b="14,14,1;86,86,1.1">
+  <div class="cab">
+    <p class="eyebrow" data-a>Actualizaciones</p>
+    <h2 class="h2" data-a>Se mejora una vez.<br>Llega a todas.</h2>
+  </div>
+  <div class="m p" data-a style="--x:120;--y:360;--w:340;--h:150"><div class="c nodo"><b>Foundations</b><span>tokens y clases</span><span class="v">v4.7.0</span></div></div>
+  <div class="m p" data-morph="motor" style="--x:560;--y:360;--w:340;--h:150;background:var(--g900);color:#fff"><div class="c nodo"><b>Motor</b><span style="color:#b9bbd6">en la plantilla</span><span class="v" style="color:#ff9a6a">v1.13.0</span></div></div>
+  <div class="flecha p" data-a style="--x:462;--y:424;--w:96;--h:20"></div>
+  <div class="flecha p" data-a style="--x:902;--y:424;--w:96;--h:20"></div>
+  <div class="p" data-a style="--x:120;--y:530;--w:340;--h:60;font-size:19px;color:var(--mut)"><span class="mono">sync-foundations</span></div>
+  <div class="p" data-a style="--x:560;--y:530;--w:340;--h:60;font-size:19px;color:var(--mut)"><span class="mono">update-motor</span> en cada copia</div>
+  <div class="m p" data-a id="dm0" style="--x:1010;--y:300;--w:470;--h:150"><div class="c dm"><b>demo-a</b><div class="ve"><span class="est2">atrás</span><span class="vv">1.11.0</span></div><span class="cont">contenido intacto</span></div></div>
+  <div class="m p" data-a id="dm1" style="--x:1010;--y:470;--w:470;--h:150"><div class="c dm"><b>demo-b</b><div class="ve"><span class="est2">atrás</span><span class="vv">1.12.0</span></div><span class="cont">contenido intacto</span></div></div>
+  <div class="m p" data-a id="dm2" style="--x:1010;--y:640;--w:470;--h:150"><div class="c dm"><b>demo-c</b><div class="ve"><span class="est2">atrás</span><span class="vv">1.8.0</span></div><span class="cont">contenido intacto</span></div></div>
+  <div class="p ctrls" data-a style="--x:120;--y:650;--w:800;--h:60"><button class="btn" id="upd">Actualizar las copias</button><button class="btn sec" id="upd-r">Reiniciar</button></div>
+  <p class="nota" style="top:760px;width:820px;line-height:1.45;font-size:21px" data-a>Solo reemplaza lo del motor; <b>el contenido nunca se toca</b>. Un cambio sin subir la versión no llega a las copias. Nombres y versiones de las copias son de ejemplo.</p>
+</section>
+
+<!-- 14 MONTAR -->
+<section class="slide" id="s-montar" data-tema="oscuro" data-titulo="Cómo se monta" data-b="10,12,1;90,92,1.2">
+  <div class="cab">
+    <p class="eyebrow" data-a>Montar una demo</p>
+    <h2 class="h2" data-a>Seis pasos. Dos caminos.</h2>
+  </div>
+  <div class="p ctrls" data-a style="--x:120;--y:268;--w:900;--h:50" id="camino">
+    <button class="chip" data-k="nueva" aria-pressed="true">Demo nueva</button><button class="chip" data-k="adaptar" aria-pressed="false">Adaptar una existente</button>
+  </div>
+  <div id="pasos"></div>
+  <p class="nota" id="camino-n" style="top:850px;font-size:21px" data-a></p>
+</section>
+
+<!-- 15 ESTRICTO -->
+<section class="slide" id="s-estricto" data-tema="claro" data-titulo="Estilo estricto" data-b="88,14,1;12,92,1.1">
+  <div class="cab">
+    <p class="eyebrow" data-a>Consistencia</p>
+    <h2 class="h2" data-a>El marco no inventa estilo.<br>Traduce el SDK.</h2>
+  </div>
+  <div class="m p" data-a style="--x:120;--y:330;--w:430;--h:290"><div class="c reg"><b>Solo tokens</b><p>Todo valor sale de foundations, traducido en <code>motor/tokens.css</code>.</p><span class="ok">Sin literales</span></div></div>
+  <div class="m p" data-a style="--x:585;--y:330;--w:430;--h:290"><div class="c reg"><b>Clases del SDK</b><p>Donde existe una <code>nwt-*</code>, se usa esa. Lo que falta se declara en <code>docs/SDK.md</code>.</p><span class="ok">Sin clones</span></div></div>
+  <div class="m p" data-a style="--x:1050;--y:330;--w:430;--h:290"><div class="c reg"><b>check-sdk</b><p>Se corre antes de cerrar. Tokens y clases tienen que existir en foundations.</p><span class="ok">0 errores</span></div></div>
+  <div class="p" data-a style="--x:120;--y:660;--w:1360;--h:60"><p class="sub" style="margin-bottom:14px;color:var(--ink);font-weight:600">Cada app decide con qué SDK sigue, y queda escrito:</p></div>
+  <div class="p ctrls" data-a style="--x:120;--y:730;--w:700;--h:60" id="sdks"><button class="chip" data-s="original" aria-pressed="false">original</button><button class="chip" data-s="react" aria-pressed="false">react</button><button class="chip" data-s="stencil" aria-pressed="true">stencil</button></div>
+  <div class="m p" data-a style="--x:700;--y:712;--w:780;--h:100;background:var(--card2);border-color:var(--naranja)"><div class="c" id="sdk-r"></div></div>
+</section>
+
+<!-- 17 MD LEGIBLES -->
+<section class="slide" id="s-md" data-tema="oscuro" data-titulo="Escrito para que lo lea una IA" data-b="90,14,1.1;10,86,1">
+  <div class="cab">
+    <p class="eyebrow" data-a>Con IA</p>
+    <h2 class="h2" data-a>Escrito para que también<br>lo lea una IA.</h2>
+  </div>
+  <div id="md-lista"></div>
+  <div class="m p" data-a style="--x:880;--y:330;--w:600;--h:480;background:var(--card)"><div class="c" id="md-det"></div></div>
+</section>
+
+<!-- 18 PIDELO -->
+<section class="slide" id="s-pide" data-tema="claro" data-titulo="Pídelo como lo dirías" data-b="12,90,1;88,12,1.1">
+  <div class="cab">
+    <p class="eyebrow" data-a>Con IA</p>
+    <h2 class="h2" data-a>Pídelo como lo dirías.</h2>
+    <p class="sub" data-a>Elige una frase y mira qué hace la IA con los archivos del marco.</p>
+  </div>
+  <div id="pide-lista"></div>
+  <div class="m p" data-a style="--x:800;--y:330;--w:680;--h:480;background:var(--card)"><div class="c" id="res"></div></div>
+  <p class="nota" style="top:842px;font-size:20px" data-a><b>Nada sale del computador sin que lo pidas:</b> el commit se aprueba y el push no se hace solo.</p>
+</section>
+
+<!-- 19 CICLO -->
+<section class="slide" id="s-ciclo" data-tema="oscuro" data-titulo="Así mejora cada demo" data-b="10,88,1.1;92,16,1">
+  <div class="cab">
+    <p class="eyebrow" data-a>Con IA</p>
+    <h2 class="h2" data-a>Así mejora cada demo.</h2>
+    <p class="sub" data-a>Un ciclo corto: se comenta sobre la pantalla, se resuelve, queda anotado y llega a todas.</p>
+  </div>
+  <div id="ciclo-nodos"></div>
+  <div class="m p" data-a style="--x:120;--y:500;--w:1360;--h:230;background:var(--card)"><div class="c" id="ciclo-det"></div></div>
+  <div class="p ctrls" data-a style="--x:120;--y:762;--w:1360;--h:56;gap:10px"><span class="chip" style="font-size:18px;padding:0 18px">Cada pedido deja huella (CH-xxx)</span><span class="chip" style="font-size:18px;padding:0 18px">Reglas verificadas, no recordadas</span><span class="chip" style="font-size:18px;padding:0 18px">Se ve qué cambió y por qué</span><span class="chip" style="font-size:18px;padding:0 18px">Lo del motor llega a todas</span></div>
+</section>
+
+<!-- 16 CIERRE -->
+<section class="slide" id="s-cierre" data-tema="naranja" data-titulo="Cierre" data-b="22,86,1.1;85,20,1">
+  <img class="logo" data-a src="../motor/img/naowee-logo.svg" alt="Naowee">
+  <div style="position:absolute;left:120px;top:240px;width:760px">
+    <p class="eyebrow" data-a>Empezar</p>
+    <h2 class="h1" style="margin-top:26px;font-size:84px" data-a>Menos explicar.<br>Más recorrer.</h2>
+    <p class="lead" style="margin-top:28px" data-a>Una copia limpia del marco y un <code>proyecto.json</code>: la demo ya trae roles, casos, documentación y versión. Y una IA puede leerlo todo.</p>
+  </div>
+  <div class="m p" data-morph="a" style="--x:960;--y:250;--w:520;--h:300;--r:-3;background:var(--g900)"><div class="c cmd"><small>Una demo nueva</small><code>npm run new-demo -- &lt;id&gt;<br>--nombre ".." --sdk stencil</code><button class="chip" id="copiar" style="margin-top:auto;align-self:flex-start;background:var(--naranja);border-color:var(--naranja);color:#fff">Copiar comando</button></div></div>
+  <div class="m p" data-morph="b" style="--x:1020;--y:590;--w:420;--h:150;--r:3;background:#942700;color:#fff"><div class="c mini" style="font-size:24px"><span>Local, sin commit</span><small>Nada se publica solo</small></div></div>
+  <div class="stats" data-a><div><b>1.13.0</b>motor</div><div><b>1</b>contrato</div><div><b>4.7.0</b>foundations</div></div>
+</section>
+
+</div></div>
+
+<nav id="barra" aria-label="Navegación de la presentación">
+  <div class="tit"><button id="cont" aria-label="Índice de slides">01 / 16</button><span id="ttl"></span></div>
+  <div id="puntos"></div>
+  <div class="acc"><button id="ant" aria-label="Anterior">←</button><button id="sig" aria-label="Siguiente">→</button><button id="full" aria-label="Pantalla completa">⛶</button></div>
+</nav>
+<div id="indice" role="menu"></div>
+<div id="giro">Gira el teléfono o abre esta presentación en una pantalla más ancha.</div>
+
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const slides=$$('.slide'), N=slides.length, escena=$('#escena');
+const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=-1, esc=1, anims=[], timers=[], token=0;
+
+/* ---------- escala ---------- */
+function ajustar(){
+  const w=innerWidth, h=innerHeight-56;
+  esc=Math.min(w/1600,h/900);
+  escena.style.transform=`translate(${(w-1600*esc)/2}px,${(h-900*esc)/2}px) scale(${esc})`;
+}
+addEventListener('resize',ajustar); ajustar();
+
+/* ---------- manchas de fondo ---------- */
+function manchas(s){
+  const [a,b]=(s.dataset.b||'50,50,1;50,50,1').split(';').map(t=>t.split(',').map(Number));
+  [[$('.b1'),a],[$('.b2'),b]].forEach(([el,p])=>el.style.transform=`translate(${p[0]}vw,${p[1]}vh) scale(${p[2]})`);
+}
+
+/* ---------- morph (FLIP) ---------- */
+function medir(s){
+  const mapa={};
+  $$('[data-morph]',s).forEach(el=>{
+    const cs=getComputedStyle(el), rot=cs.rotate;
+    if(rot!=='none') el.style.rotate='none';
+    const r=el.getBoundingClientRect();
+    if(rot!=='none') el.style.rotate='';
+    mapa[el.dataset.morph]={el,cx:r.left+r.width/2,cy:r.top+r.height/2,w:r.width,h:r.height,rot:rot==='none'?'0deg':rot,
+      bg:cs.backgroundColor,br:cs.borderRadius,bc:cs.borderTopColor,sh:cs.boxShadow,op:cs.opacity};
+  });
+  return mapa;
+}
+function limpiar(){
+  anims.forEach(a=>{try{a.cancel()}catch(e){}}); anims=[];
+  timers.forEach(clearTimeout); timers=[];
+  $$('[data-morph]').forEach(e=>e.style.visibility='');
+  slides.forEach((s,i)=>{if(i!==cur)s.classList.remove('activa')});
+}
+const anim=(el,kf,op)=>{const a=el.animate(kf,op);anims.push(a);return a};
+
+function ir(n){
+  n=Math.max(0,Math.min(N-1,n)); if(n===cur) return;
+  limpiar();
+  const dir=n>cur?1:-1, A=slides[cur], B=slides[n], primero=cur<0;
+  document.body.dataset.tema=B.dataset.tema; manchas(B);
+  const mA=A?medir(A):{};
+  B.classList.add('activa');
+  const mB=medir(B), tk=++token;
+  const pares=Object.keys(mB).filter(k=>mA[k]);
+  const D=reduce()?0:1;
+
+  if(A&&!primero){
+    pares.forEach(k=>mA[k].el.style.visibility='hidden');
+    anim(A,[{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-70*dir}px)`}],{duration:420*D,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+    timers.push(setTimeout(()=>{if(tk===token){A.classList.remove('activa');$$('[data-morph]',A).forEach(e=>e.style.visibility='')}},450*D));
+  }
+  pares.forEach(k=>{
+    const a=mA[k],b=mB[k],el=b.el;
+    anim(el,[
+      {translate:`${(a.cx-b.cx)/esc}px ${(a.cy-b.cy)/esc}px`,scale:`${a.w/b.w} ${a.h/b.h}`,rotate:a.rot,backgroundColor:a.bg,borderRadius:a.br,borderColor:a.bc,boxShadow:a.sh},
+      {translate:'0px 0px',scale:'1 1',rotate:b.rot,backgroundColor:b.bg,borderRadius:b.br,borderColor:b.bc,boxShadow:b.sh}
+    ],{duration:950*D,easing:'cubic-bezier(.65,0,.25,1)'});
+    const c=$(':scope > .c',el); if(c) anim(c,[{opacity:0},{opacity:0,offset:.35},{opacity:1}],{duration:950*D,easing:'linear'});
+  });
+  const nuevos=$$('[data-a],[data-morph]',B).filter(e=>!(e.dataset.morph&&mB[e.dataset.morph]&&mA[e.dataset.morph]));
+  nuevos.forEach((e,i)=>anim(e,[{opacity:0,translate:`${90*dir}px 0`},{opacity:1,translate:'0 0'}],
+    {duration:700*D,delay:(primero?150:260)*D+Math.min(i,10)*70*D,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'}));
+
+  cur=n; history.replaceState(null,'','#'+(n+1)); ui();
+  if(hooks[B.id]) timers.push(setTimeout(()=>{if(tk===token)hooks[B.id](B)},(primero?400:750)*D));
+}
+
+/* ---------- barra ---------- */
+const puntos=$('#puntos'), indice=$('#indice');
+slides.forEach((s,i)=>{
+  const b=document.createElement('button'); b.setAttribute('aria-label',`Slide ${i+1}: ${s.dataset.titulo}`); b.onclick=()=>ir(i); puntos.append(b);
+  const l=document.createElement('button'); l.innerHTML=`<b>${String(i+1).padStart(2,'0')}</b>${s.dataset.titulo}`; l.onclick=()=>{ir(i);indice.classList.remove('v')}; indice.append(l);
+});
+function ui(){
+  $('#cont').textContent=`${String(cur+1).padStart(2,'0')} / ${N}`; $('#ttl').textContent=slides[cur].dataset.titulo;
+  $$('#puntos button').forEach((b,i)=>b.toggleAttribute('aria-current',i===cur)||(b.ariaCurrent=i===cur?'true':'false'));
+  $$('#puntos button').forEach((b,i)=>b.setAttribute('aria-current',i===cur));
+  $$('#indice button').forEach((b,i)=>b.setAttribute('aria-current',i===cur));
+  $('#prog').style.width=((cur+1)/N*100)+'%';
+}
+$('#sig').onclick=()=>ir(cur+1); $('#ant').onclick=()=>ir(cur-1);
+$('#cont').onclick=()=>indice.classList.toggle('v');
+$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
+addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea')||e.metaKey||e.ctrlKey||e.altKey) return;
+  const k=e.key;
+  if(['ArrowRight','PageDown'].includes(k)||(k===' '&&!e.target.closest('button'))){e.preventDefault();ir(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();ir(cur-1)}
+  else if(k==='Home')ir(0); else if(k==='End')ir(N-1);
+  else if(k==='f'||k==='F')$('#full').click(); else if(k==='i'||k==='I')indice.classList.toggle('v');
+  else if(k==='Escape')indice.classList.remove('v');
+});
+let wh=0; addEventListener('wheel',e=>{
+  if(Date.now()-wh<900) return; const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+  if(Math.abs(d)<30) return; wh=Date.now(); ir(cur+(d>0?1:-1));
+},{passive:true});
+let tx=null; addEventListener('pointerdown',e=>{tx=e.pointerType==='touch'?e.clientX:null});
+addEventListener('pointerup',e=>{if(tx===null)return;const d=e.clientX-tx;tx=null;if(Math.abs(d)>70)ir(cur+(d<0?1:-1))});
+document.addEventListener('click',e=>{if(!e.target.closest('#indice,#cont'))indice.classList.remove('v')});
+
+/* ---------- interactivos ---------- */
+const hooks={};
+const toggleP=(on)=>$('#cuerpo7').classList.toggle('con-panel',on);
+$('#btn-conf').onclick=()=>toggleP(!$('#cuerpo7').classList.contains('con-panel'));
+hooks['s-exp']=()=>toggleP(true);
+
+/* capas */
+const CAPAS=[
+ {t:'Documentación',tag:'Contenido',d:'Fases y pestañas que declara el proyecto. La app no sabe que existe.',i:['Para qué existe','Historias','Superficie','Flujos','Datos','Base técnica','Anexos','Responsive'],q:'Quién la edita: <b>el equipo del proyecto</b>.'},
+ {t:'Guía',tag:'Contenido',d:'Casos como datos: recorridos paso a paso por la navegación real. Cada caso declara lo que aún no hace.',i:['casos/<app>.js','goto','click','note','falta'],q:'Quién la edita: <b>el equipo del proyecto</b>.'},
+ {t:'App',tag:'Contenido',d:'El diseño, tal como viene. No sabe que la guían: el marco solo la abre en un iframe.',i:['web/','mobile/','sdk: original · react · stencil'],q:'Quién la edita: <b>quien la diseña</b>. El marco nunca.'},
+ {t:'Proyecto',tag:'Contenido',d:'La única fuente: nombre, roles, apps, plataformas, documentación y cambios.',i:['proyecto.json','roles','capacidades','apps','docs','cambios'],q:'Quién la edita: <b>el equipo del proyecto</b>.'},
+ {t:'Motor',tag:'Motor · v1.13.0',d:'Marco, runner y panel. Código compartido con versión; llega a cada demo con update-motor.',i:['marco.js','marco.css','runner.js','schemas','tokens.css','contrato 1'],q:'Quién lo edita: <b>solo la plantilla</b>, con versión y changelog.'},
+ {t:'Foundations',tag:'SDK · v4.7.0',d:'Los tokens y clases del SDK. El marco no define valores propios: los traduce.',i:['--naotech-*','nwt-*','Google Sans','iconos'],q:'Quién lo edita: <b>el SDK</b>. Llega al motor con sync-foundations.'}];
+let capaSel=-1, capaAuto=null;
+function selCapa(i,manual){
+  if(manual){clearInterval(capaAuto);capaAuto=null}
+  capaSel=i; const c=CAPAS[i];
+  $$('#s-capas [data-capa]').forEach(e=>e.classList.toggle('sel',+e.dataset.capa===i));
+  const d=$('#detalle'); d.innerHTML=`<span class="pill" style="align-self:flex-start">${c.tag}</span><h3>${c.t}</h3><p>${c.d}</p><ul>${c.i.map(x=>`<li>${x.replace(/</g,'&lt;')}</li>`).join('')}</ul><div class="quien">${c.q}</div>`;
+  d.classList.remove('fade'); void d.offsetWidth; d.classList.add('fade');
+}
+$$('#s-capas [data-capa]').forEach(e=>{e.onclick=()=>selCapa(+e.dataset.capa,true);e.querySelector('.c').tabIndex=0;e.querySelector('.c').onkeydown=ev=>{if(ev.key==='Enter')selCapa(+e.dataset.capa,true)}});
+selCapa(3);
+hooks['s-capas']=()=>{let i=-1;clearInterval(capaAuto);capaAuto=setInterval(()=>{i=(i+1)%6;selCapa(i);if(i===5){clearInterval(capaAuto);capaAuto=null}},1500)};
+
+/* roles */
+const ROLES=[{id:'pub',e:'Público',ini:'🌐',puede:['ver']},{id:'dig',e:'Digitador',ini:'D',puede:['ver','editar']},{id:'adm',e:'Administrador',ini:'A',puede:['ver','editar','aprobar']}];
+const CAPS=[['ver','Ver'],['editar','Editar'],['aprobar','Aprobar']];
+let rolSel='pub';
+function pintarRoles(){
+  $('#roles-b').innerHTML=ROLES.map(r=>`<button class="rol-b ${r.id==='pub'?'pub':''}" data-r="${r.id}" aria-pressed="${r.id===rolSel}"><span class="ini">${r.ini==='🌐'?'◎':r.ini}</span>${r.e}</button>`).join('');
+  const r=ROLES.find(x=>x.id===rolSel);
+  $('#caps').innerHTML=CAPS.map(([id,e])=>`<div class="cap ${r.puede.includes(id)?'si':''}">${e}</div>`).join('');
+  $('#pant').innerHTML=`<h4>Ver como: ${r.e}</h4><div class="linea a"></div><div class="linea b"></div><div class="linea c"></div>
+   <div class="fila"><span class="ac ${r.puede.includes('ver')?'':'no'}">Ver expediente</span><span class="ac ${r.puede.includes('editar')?'':'no'}">Editar</span><span class="ac ${r.puede.includes('aprobar')?'':'no'}">Aprobar</span></div>
+   <div class="aviso">${r.id==='pub'?'Sin rol: no manda parámetro y la app se ve como un visitante.':'El rol viaja a la app como ?rol='+r.id+'. La ruta se conserva al cambiar.'}</div>`;
+}
+$('#roles-b').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){rolSel=b.dataset.r;pintarRoles()}});
+pintarRoles();
+
+/* plataformas */
+const ANCHO={375:{w:330,l:'56px'},768:{w:560,l:'96px'},1280:{w:820,l:'150px'}};
+$('#anchos').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;
+  $$('#anchos .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  const a=ANCHO[b.dataset.w],m=$('#marco-nav');m.style.setProperty('--wp',a.w+'px');m.style.setProperty('--lat',a.l);$('#anch-t').textContent=b.dataset.w;
+  $('.cen',m).style.gridTemplateColumns=b.dataset.w==='375'?'1fr':'repeat(auto-fit,minmax(150px,1fr))';
+  m.classList.toggle('riel',b.dataset.w==='375');});
+
+/* casos */
+const PASOS=[
+ {l:0,t:'Empezamos en el inicio.',a:null,open:false,ok:false},
+ {l:1,t:'Abrimos el expediente: se pulsa lo que está en pantalla.',a:'#t-card',open:false,ok:false,click:true},
+ {l:2,t:'Aquí se ve el estado resultante.',a:'#est',open:true,ok:true}];
+let paso=-1, playT=null;
+function mostrarPaso(i){
+  const app=$('#mini-app'),aro=$('#aro'),tx=$('#paso-t');
+  $$('.cod-l').forEach(x=>x.classList.toggle('on',i>=0&&+x.dataset.l===PASOS[i]?.l));
+  if(i<0){app.classList.remove('abierto');aro.classList.remove('v');$('#est').classList.remove('ok');tx.innerHTML='<b>0</b><span>Elige cómo recorrerlo.</span>';return}
+  const p=PASOS[i];
+  tx.innerHTML=`<b>${i+1}/3</b><span>${p.t}</span>`;
+  const place=()=>{ if(!p.a){aro.classList.remove('v');return}
+    const el=$(p.a),r=el.getBoundingClientRect(),c=$('#cn').getBoundingClientRect();
+    Object.assign(aro.style,{left:(r.left-c.left)/esc-6+'px',top:(r.top-c.top)/esc-6+'px',width:r.width/esc+12+'px',height:r.height/esc+12+'px'});aro.classList.add('v')};
+  if(p.open&&!app.classList.contains('abierto')){app.classList.add('abierto');aro.classList.remove('v');setTimeout(()=>{$('#est').classList.add('ok');place()},120)}
+  else place();
+  if(i===2) tx.innerHTML+=`<span style="margin-left:auto;font-size:17px;color:var(--mut)">Pendiente: aprobar en lote</span>`;
+}
+function sigPaso(){paso=paso>=2?0:paso+1;if(paso===0){$('#mini-app').classList.remove('abierto');$('#est').classList.remove('ok')}mostrarPaso(paso)}
+$('#c-sig').onclick=()=>{clearInterval(playT);sigPaso()};
+$('#c-play').onclick=()=>{clearInterval(playT);paso=-1;mostrarPaso(-1);sigPaso();playT=setInterval(()=>{if(paso>=2){clearInterval(playT);return}sigPaso()},1900)};
+$('#c-rei').onclick=()=>{clearInterval(playT);paso=-1;mostrarPaso(-1)};
+hooks['s-casos']=()=>{paso=-1;mostrarPaso(-1)};
+
+/* documentación */
+const SEC=[
+ ['Para qué existe','Contexto y objetivo de la fase, con números y fondos propios por grupo.','para'],
+ ['Historias','Todas las historias, agrupadas y filtrables por rol, con criterios, Jira y botones a sus pantallas.','historias'],
+ ['Superficie','El catálogo de vistas: una tarjeta por vista con su previa, rol, acciones y estados.','superficie'],
+ ['Flujos','Un lienzo con zoom: un carril por rol y cada nodo es una vista. Un clic la abre en la demo.','flujos'],
+ ['Datos','Cada entidad con su id y con qué se relaciona.','datos'],
+ ['Base técnica','Alcance, decisiones y secciones de texto, tabla o lista, filtradas por fase.','tecnica'],
+ ['Anexos','Enlaces a .md y .html que se leen en un modal, con «Copiar todo» y «Descargar».','anexos'],
+ ['Responsive','Cada vista en 375 · 768 · 1280, con «Ver en vivo» por fila.','responsive']];
+const FIJAS=[['Casos','Los recorridos de cada app, unidos a su historia.'],['Roles','La matriz de capacidades y las apps por plataforma. Sale en toda fase.'],['Cambios','Versión y changelog del proyecto, agrupados por ámbito.']];
+let tabSel=1, faseSel=1;
+function pintarTabs(){
+  const fase=faseSel===1?SEC.slice(0,6):SEC.slice(1,8);
+  const lista=[...fase.map((s,i)=>({e:s[0],d:s[1],src:s[2],fija:false})),...FIJAS.map(f=>({e:f[0],d:f[1],src:null,fija:true}))];
+  if(tabSel>=lista.length) tabSel=0;
+  $('#tabs-d').innerHTML=lista.map((t,i)=>`${i===fase.length?'<span class="sep"></span>':''}<button class="tab-d ${t.fija?'fija':''}" role="tab" data-i="${i}" aria-selected="${i===tabSel}">${t.fija?'':(i+1)+' · '}${t.e}</button>`).join('');
+  const t=lista[tabSel];
+  const d=$('#doc-c'); d.innerHTML=`<h3>${t.e}</h3><p>${t.d}</p><div class="src">${t.src?`<span class="chip"><span class="mono">seccion: "${t.src}"</span></span><span class="chip">pintada desde JSON</span>`:'<span class="chip">fija: siempre existe</span>'}</div>`;
+  d.classList.remove('fade');void d.offsetWidth;d.classList.add('fade');
+}
+$('#tabs-d').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){tabSel=+b.dataset.i;pintarTabs()}});
+$$('[data-f]').forEach(b=>b.onclick=()=>{faseSel=+b.dataset.f;$$('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));pintarTabs()});
+pintarTabs();
+
+/* cambios */
+let pend=[],verA=[0,1,0],idc=0,hist=['0.1.0'];
+const fv=v=>v.join('.');
+function pintarCambios(){
+  const T={rompe:'Cambia un flujo ya mostrado',nuevo:'Pantalla o caso nuevo',ajuste:'Ajuste visible',arreglo:'Algo estaba mal'};
+  $('#pend').innerHTML=pend.length?pend.slice().reverse().map(c=>`<div class="ch fade"><span class="id">CH-${String(c.n).padStart(3,'0')}</span><span class="ti ${c.t}">${c.t}</span>${T[c.t]}</div>`).join(''):'<p class="sub" style="font-size:20px">Nada pendiente. Anota uno arriba.</p>';
+  $('#ver').innerHTML=fv(verA);
+  $('#hist').innerHTML=hist.map((h,i)=>`<span class="${i===hist.length-1&&hist.length>1?'nueva':''}">${h}</span>`).join('');
+}
+$('#tipos').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;pend.push({t:b.dataset.t,n:++idc});pintarCambios()});
+$('#cerrar').onclick=()=>{
+  if(!pend.length) return;
+  const ts=pend.map(c=>c.t); let [a,b,c]=verA;
+  if(verA.join()==='0,1,0'&&hist.length===1&&false){}
+  if(ts.includes('rompe')){a++;b=0;c=0}else if(ts.includes('nuevo')){b++;c=0}else c++;
+  verA=[a,b,c];hist.push(fv(verA));pend=[];pintarCambios();
+};
+pintarCambios();
+
+/* motor → demos */
+const VERS=['1.11.0','1.12.0','1.8.0'];
+function actualizar(){ $$('#s-motor [id^=dm]').forEach((d,i)=>setTimeout(()=>{d.querySelector('.vv').textContent='1.13.0';const e=d.querySelector('.est2');e.textContent='al día';d.querySelector('.dm').classList.add('ok');
+  d.animate([{scale:'1'},{scale:'1.04'},{scale:'1'}],{duration:500,easing:'ease-out'})},i*350)); }
+function resetMotor(){ $$('#s-motor [id^=dm]').forEach((d,i)=>{d.querySelector('.vv').textContent=VERS[i];const e=d.querySelector('.est2');e.textContent='atrás';d.querySelector('.dm').classList.remove('ok')}) }
+$('#upd').onclick=actualizar; $('#upd-r').onclick=resetMotor;
+hooks['s-motor']=resetMotor;
+
+/* montar */
+const CAM={
+ nueva:{n:'Copia limpia del marco. Es local: no hace push ni commit.',p:[
+  ['Ficha','Nombre, cliente, fase, SDK de cada app, roles y casos.',''],
+  ['Copiar','Crea la demo como copia limpia.','npm run new-demo -- <id> --nombre ".." --sdk stencil'],
+  ['Montar apps','Ajustes mínimos para el iframe: base relativa, hash routing, sin API.',''],
+  ['Describir','Roles, plataformas, casos y documentación por fases.','proyectos/<id>/proyecto.json'],
+  ['Registrar','Valida rutas y contrato. Sin avisos para cerrar.','npm run registrar'],
+  ['Correr','Abre el marco y recorre el checklist.','npm run dev  →  localhost:8770']]},
+ adaptar:{n:'Aditivo: el marco vive en <repo>/marco/ y la app existente no se edita.',p:[
+  ['Diagnóstico','¿Corre por http? ¿Acepta ?rol=? ¿Permite iframe? Se anota, no se arregla dentro de la app.',''],
+  ['Instalar el marco','Escribe solo en <repo>/marco/.','npm run new-demo -- <id> --sobre <repo> --sdk stencil'],
+  ['Apuntar','El inicio sale relativo a la app existente.','"inicio": "../../../<ruta>"'],
+  ['Describir','Roles, plataformas, casos y documentación por fases.','proyecto.json'],
+  ['Registrar','Valida rutas y contrato.','npm run registrar'],
+  ['Correr','Desde <repo>/marco/.','RAIZ=.. npm run dev  →  :8770/marco/']]}};
+const esc2=s=>s.replace(/</g,'&lt;');
+function montarPasos(k,anim){
+  const host=$('#pasos'); const c=CAM[k];
+  if(!host.children.length){
+    host.innerHTML=c.p.map((p,i)=>`<div class="m p" data-a style="--x:${120+(i%2)*690};--y:${340+Math.floor(i/2)*170};--w:670;--h:154;background:var(--card);border-color:var(--linea)"><div class="paso"><span class="n">${i+1}</span><div class="tx"><h4></h4><p></p><code class="mono"></code></div></div></div>`).join('');
+  }
+  $$('.tx',host).forEach((tx,i)=>{
+    const set=()=>{const p=c.p[i];$('h4',tx).textContent=p[0];$('p',tx).textContent=p[1];const cd=$('code',tx);cd.textContent=p[2];cd.style.display=p[2]?'':'none';tx.classList.remove('cambia')};
+    if(anim){tx.classList.add('cambia');setTimeout(set,220+i*50)}else set();
+  });
+  $('#camino-n').innerHTML='<b>'+(k==='nueva'?'Demo nueva':'Adaptar')+'.</b> '+esc2(c.n);
+}
+montarPasos('nueva');
+$('#camino').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;$$('#camino .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));montarPasos(b.dataset.k,true)});
+
+/* sdk */
+const SDK={original:'Sigue como viene. Necesita una razón escrita.',react:'sdk-react-components. Válido cuando la app ya está en React.',stencil:'sdk-stencil-components. Lo nuevo va aquí.'};
+function pintarSdk(k){$$('#sdks .chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===k));const r=$('#sdk-r');r.innerHTML=`<b style="color:var(--ink)">${k}</b> · ${SDK[k]}`;r.classList.remove('fade');void r.offsetWidth;r.classList.add('fade')}
+$('#sdks').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)pintarSdk(b.dataset.s)});
+pintarSdk('stencil');
+
+/* copiar */
+$('#copiar').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText('npm run new-demo -- <id> --nombre ".." --sdk stencil');b.textContent='Copiado'}catch(_){b.textContent='Selecciona y copia'}setTimeout(()=>b.textContent='Copiar comando',1800)};
+
+
+/* md legibles */
+const MD=[
+ ['RULES.md','md','Las reglas del marco','25 reglas en español llano: qué no se toca, cómo se nombra, qué se exige. La IA las lee antes de actuar y no las improvisa.'],
+ ['docs/PROYECTOS.md','md','El contrato de proyecto.json','Cada campo, qué hace y si es obligatorio. Con eso la IA arma o corrige un proyecto sin adivinar.'],
+ ['docs/MOTOR.md · SDK.md · CREAR-DEMO.md','md','Cómo se hace cada cosa','Versionar el motor, crear una demo, adaptar una existente, usar solo tokens del SDK. Son recetas: pasos y qué no hacer.'],
+ ['motor/CHANGELOG.md','md','Qué cambió y qué hacer','Cada versión dice qué trae y qué tiene que hacer una copia. Es lo que se lee para actualizar una demo.'],
+ ['proyecto.json + schema','json','Una sola fuente, validable','El schema dice qué es válido, al editor y a la IA. «npm run registrar» avisa si algo no cuadra.'],
+ ['casos/<app>.js','js','Recorridos como datos','Pasos simples (goto, click, note). La IA puede escribirlos, leerlos y ver qué le falta a cada caso.'],
+ ['Skills (en ~/.claude)','skill','El cómo, paso a paso','montar-demo, motor, cambio-demo y otras: instrucciones guardadas que la IA carga cuando las pides. Si algo contradice a un script, manda el script y se avisa.']];
+let mdSel=0;
+function pintarMd(){
+  $('#md-lista').innerHTML=MD.map((m,i)=>`<div class="p" data-a style="--x:120;--y:${330+i*68};--w:700;--h:60"><button class="fila-md mono" data-i="${i}" aria-pressed="${i===mdSel}"><span>${esc2(m[0])}</span><span class="tg ${m[1]}">${m[1]}</span></button></div>`).join('');
+  const m=MD[mdSel],d=$('#md-det');
+  d.innerHTML=`<span class="tg ${m[1]}" style="align-self:flex-start">${m[1]}</span><h3>${m[2]}</h3><p>${m[3]}</p><div class="pie">Todo es texto plano: se versiona en git, se revisa en un PR y una IA lo lee igual que una persona.</div>`;
+  d.classList.remove('fade');void d.offsetWidth;d.classList.add('fade');
+}
+$('#md-lista').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){mdSel=+b.dataset.i;pintarMd()}});
+pintarMd();
+
+/* pídelo */
+const PIDE=[
+ ['Monta una demo nueva para el cliente X',['Carga la skill montar-demo y lee docs/CREAR-DEMO.md','Te pregunta lo que falta: nombre, cliente, SDK, apps',['Crea la copia limpia','npm run new-demo -- <id> --nombre ".." --sdk stencil'],'Escribe proyecto.json con roles, plataformas y casos',['Valida','npm run registrar']],'Una demo corriendo en localhost:8770, con roles, casos y documentación base.'],
+ ['Adapta esta demo que ya existe',['Corre /mount-demo: investiga la carpeta y propone un plan, sin escribir nada','Tú apruebas el plan',['Instala el marco solo en <repo>/marco/','npm run new-demo -- <id> --sobre <repo>'],'Apunta el inicio a la app existente']
+ ,'El marco sobre tu demo, sin haber editado la app.'],
+ ['Anota lo que quedó',['Corre /cambio-demo: lee el diff y sintetiza lo que de verdad quedó, sin descartes',['Lo anota con ID y fecha','npm run cambio -- <proyecto> nuevo "…"'],'Con «cerrar», corta la versión'],'Un cambio CH-xxx en la pestaña Cambios y en el CHANGELOG.md del proyecto.'],
+ ['¿Qué demos están atrasadas?',['Corre /motor estado',['Compara cada copia con la plantilla','npm run estado -- --todas'],'Lo traduce a decisiones: qué actualizar y en qué orden','No toca nada'],'Una lista de copias: al día o atrás, y qué hacer con cada una.'],
+ ['Hay nuevos comments',['Corre /tune sobre la carpeta actual','Lee cada comentario: archivo y línea, selector, rol, CSS y tokens','Aplica los arreglos y pregunta solo lo que es decisión de producto','Pasa lo resuelto a «done»'],'Backlog vacío, o abiertos con su razón, y qué se puede ver ya.']];
+let pideSel=0;
+function pintarPide(){
+  $('#pide-lista').innerHTML=PIDE.map((p,i)=>`<div class="p" data-a style="--x:120;--y:${330+i*96};--w:620;--h:84"><button class="burbuja" data-i="${i}" aria-pressed="${i===pideSel}">${p[0]}</button></div>`).join('');
+  const p=PIDE[pideSel],r=$('#res');
+  r.innerHTML=`<h4>La IA hace</h4><ol>${p[1].map(x=>Array.isArray(x)?`<li><span>${x[0]}<code class="mono">${esc2(x[1])}</code></span></li>`:`<li><span>${esc2(x)}</span></li>`).join('')}</ol><div class="deja"><b>Y deja:</b> ${p[2]}</div>`;
+  r.classList.remove('fade');void r.offsetWidth;r.classList.add('fade');
+}
+$('#pide-lista').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){pideSel=+b.dataset.i;pintarPide()}});
+pintarPide();
+
+/* ciclo */
+const CICLO=[
+ ['Comentar en vivo','tune-exp','Una capa sobre la demo. Haces clic en un componente y el comentario queda con archivo y línea, selector, rol, CSS y tokens.',['design-comments.md','fuera del repo']],
+ ['La IA lo resuelve','/tune','Lee el comentario y las reglas escritas, edita, y el marco valida: tokens y clases del SDK, rutas y contrato.',['check-sdk','registrar']],
+ ['Se anota el cambio','/cambio-demo','Una línea con ID, ámbito y dónde se ve. Solo lo que quedó, sin los intentos descartados.',['CH-xxx','CHANGELOG.md']],
+ ['Sube la versión','cerrar','La versión del proyecto sube según el tipo de cambio y la pestaña Cambios la muestra.',['mayor · menor · parche']],
+ ['Llega a todas','update-motor','Si la mejora es del motor: versión nueva en la plantilla y se trae a cada copia. El contenido no se toca.',['motor.json','CHANGELOG del motor']]];
+let cicloSel=0,cicloT=null;
+function pintarCiclo(manual){
+  if(manual){clearInterval(cicloT);cicloT=null}
+  $$('#ciclo-nodos .nodo-c').forEach((n,i)=>n.classList.toggle('sel',i===cicloSel));
+  const c=CICLO[cicloSel],d=$('#ciclo-det');
+  d.innerHTML=`<h3>${cicloSel+1} · ${c[0]} <span class="mono" style="font-size:20px;color:var(--txt-ac);font-weight:500">${c[1]}</span></h3><p>${c[2]}</p><div class="tags">${c[3].map(t=>`<span>${t}</span>`).join('')}</div>`;
+  d.classList.remove('fade');void d.offsetWidth;d.classList.add('fade');
+}
+$('#ciclo-nodos').innerHTML=CICLO.map((c,i)=>`<div class="m nodo-c p" data-a style="--x:${120+i*281};--y:312;--w:236;--h:176;background:var(--card)"><button class="c nd" data-i="${i}"><i>${i+1}</i><b>${c[0]}</b><span class="mono">${c[1]}</span></button></div>`).join('')
+ +[0,1,2,3].map(i=>`<div class="flecha fl-s p" data-a style="--x:${120+236+i*281};--y:385;--w:45;--h:20"></div>`).join('');
+$('#ciclo-nodos').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){cicloSel=+b.dataset.i;pintarCiclo(true)}});
+pintarCiclo();
+hooks['s-ciclo']=()=>{cicloSel=-1;clearInterval(cicloT);cicloT=setInterval(()=>{cicloSel++;pintarCiclo();if(cicloSel>=4){clearInterval(cicloT);cicloT=null}},1700);cicloSel=0;pintarCiclo()};
+
+/* arranque */
+const ini=parseInt(location.hash.slice(1),10);
+document.fonts.ready.then(()=>ir(Number.isFinite(ini)?ini-1:0));
+})();
+</script>
+</body>
+</html>
