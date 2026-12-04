@@ -1279,7 +1279,7 @@
     construir();
   }
 
-  /* ── Secciones de la fase 4 del plan: Para qué existe, Datos, Base técnica, Anexos, Responsive (modelo IVC SVN) ── */
+  /* ── Secciones de la fase 4 del plan: Para qué existe, Datos, Base técnica, Anexos, Responsive (modelo de una demo previa) ── */
   const md = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
   const cab = (tit, sub) => '<div class="sec-cab"><h1 class="titulo">' + esc(tit) + "</h1>" + (sub ? '<p class="mu">' + md(sub) + "</p>" : "") + "</div>";
   const chipsHU = (xs) => ((xs || []).length ? '<p class="hus">' + xs.map((h) => M.insignia(esc(h), "primary", { variante: "quiet", clase: "num" })).join("") + "</p>" : "");

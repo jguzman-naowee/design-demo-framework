@@ -437,7 +437,7 @@ body.con-pnl .pnl-velo { opacity: .32; visibility: visible; pointer-events: auto
 .sup-tx ul { padding-left: 18px; }
 .sup-tx .hus { display: flex; flex-wrap: wrap; gap: 4px; }
 
-/* Sección Flujos: lienzo con vistas en vivo (mismas medidas que el mapa de inscripción numérica). */
+/* Sección Flujos: lienzo con vistas en vivo (mismas medidas que el mapa de una demo previa). */
 .fx-sec { position: relative; display: flex; flex-direction: column; height: calc(100vh - 132px); min-height: 480px; }
 .fx-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 24px; border-bottom: 1px solid var(--line); background: var(--card); }
 .fx-barra .nwt-tag-group { width: auto; }
@@ -490,7 +490,7 @@ body.con-pnl .pnl-velo { opacity: .32; visibility: visible; pointer-events: auto
 @media (max-width: 900px) { .fx-ayuda { display: none; } .fx-der { margin-left: 0; } }
 .docfija table tr.sub th { padding-top: 16px; font-size: 12px; font-weight: var(--w-bold); color: var(--mut); background: var(--card); }
 
-/* Secciones de la fase 4 del plan (modelo IVC SVN): Para qué existe, Roles, Datos, Base técnica, Anexos, Responsive. */
+/* Secciones de la fase 4 del plan (modelo de una demo previa): Para qué existe, Roles, Datos, Base técnica, Anexos, Responsive. */
 .sec-doc .sec-h2 { margin: 8px 0 0; font-size: 18px; color: var(--ink); }
 /* Mapa del proyecto: la etapa que se está viendo resalta; las demás se apagan sin desaparecer. */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

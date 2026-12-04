@@ -3,17 +3,17 @@
 # Montar una demo web (escritorio)
 
 Mismo marco que el móvil, pero a pantalla completa: el diseño ocupa el iframe y un botón flotante
-**Configuraciones** (o ⌘/Ctrl+Shift+L) abre un panel lateral. Estándar tomado de `design-naowee-eventos/demo.html`.
+**Configuraciones** (o ⌘/Ctrl+Shift+L) abre un panel lateral. Estándar tomado de una demo previa.
 
 1. `npm run nueva-app -- <id> --web --desde <build> --nombre "Texto"` → `web/apps/<id>/`.
 2. Ajustar la app igual que en móvil (base relativa, hash routing, sin API ni service worker): ver `MONTAR-DEMO-MOBILE.md` §2.
 3. Declarar en `web/apps/<id>/app.json` lo que el panel ofrece. Abrir `http://localhost:8770/web/?app=<id>`.
 
 ```json
-{ "nombre": "Eventos", "inicio": "index.html",
+{ "nombre": "Mi demo", "inicio": "index.html",
   "rolParam": "rol", "escenarioParam": "hoy", "rolInicial": "admin",
-  "roles": [{ "id": "admin", "etiqueta": "Administrador", "ini": "AD", "tag": "SUID", "desc": "Qué ve este rol" }],
-  "escenarios": [{ "valor": "", "etiqueta": "Habitual" }, { "valor": "2026-10-05", "etiqueta": "Sin eventos" }] }
+  "roles": [{ "id": "admin", "etiqueta": "Administrador", "ini": "AD", "tag": "ETIQUETA", "desc": "Qué ve este rol" }],
+  "escenarios": [{ "valor": "", "etiqueta": "Habitual" }, { "valor": "2026-10-05", "etiqueta": "Sin datos" }] }
 ```
 
 Todo es opcional: sin `roles` ni `escenarios` el panel solo trae restablecer, compactar y abrir solo.

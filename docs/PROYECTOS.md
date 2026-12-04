@@ -261,7 +261,7 @@ Después de editar `proyecto.json`: `npm run registrar` (`npm run dev` lo hace a
 
 ## Pendiente
 
-- Mover las apps del marco anterior (`web/apps/`, `mobile/apps/`) a `proyectos/<id>/` una vez probado el modelo; hoy `proyectos/digitacion` solo apunta a ellas.
+- Mover las apps del marco anterior (`web/apps/`, `mobile/apps/`) a `proyectos/<id>/` una vez probado el modelo; hoy ningún proyecto de la plantilla las usa.
 - Qué rutas ve cada rol: al cambiar de rol se conserva la ruta (hash) siempre; el JSON todavía no declara permisos por ruta.
 - «Comparar» no se combina con «Ambos» (serían tres superficies).
 - Validar en `registrar` los campos de `roles` y `capacidades` (las pestañas de `docs.fases` y el catálogo de vistas ya se validan).

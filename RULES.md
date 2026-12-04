@@ -1,6 +1,6 @@
 # Reglas del layout de demos
 
-Heredadas de la capa Demo de `design-demo-landing-web-jin`.
+Heredadas de una capa Demo anterior.
 
 ## La capa de guía
 

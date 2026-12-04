@@ -2,6 +2,11 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.14.1 · sin publicar
+
+- La plantilla no cita proyectos reales: `RULES.md`, los docs y los comentarios del motor usan nombres genéricos (el ejemplo trabajado de `ADAPTAR-DEMO.md` ahora es una demo ficticia). Sin cambio de contrato ni de comportamiento; una copia solo necesita `update-motor` para recibir los textos.
+- La plantilla deja de traer una app y un proyecto reales del marco anterior (`web/apps/`, `proyectos/`). Es contenido: las copias no se tocan.
+
 ## 1.14.0 · sin publicar
 
 - Servidor local: en una demo adaptada (`RAIZ=..`), `/` es el home de la demo y sirve el marco directo, sin `/marco` en la URL; `/marco/` sigue respondiendo. Las carpetas `motor`, `proyecto`, `proyectos`, `web` y `mobile` también responden desde la raíz, salvo que el repo tenga una propia con ese nombre. Una copia solo necesita `update-motor`.
@@ -70,7 +75,7 @@ Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major
 
 ## 1.7.0 · sin publicar
 
-- Cambios al modelo de IVC SVN: cada cambio lleva `ambito` (demo · documentación), `donde` (dónde se ve) y `hu` (dónde quedó documentado), y la pestaña los agrupa así, con un resumen arriba y la fecha de cada uno. `npm run cambio` suma `--ambito`, `--donde`, `--hu` y el comando `regenerar`; al cerrar ya no se borra la fecha. Campos opcionales: los proyectos viejos se ven igual.
+- Cambios al modelo de una demo previa: cada cambio lleva `ambito` (demo · documentación), `donde` (dónde se ve) y `hu` (dónde quedó documentado), y la pestaña los agrupa así, con un resumen arriba y la fecha de cada uno. `npm run cambio` suma `--ambito`, `--donde`, `--hu` y el comando `regenerar`; al cerrar ya no se borra la fecha. Campos opcionales: los proyectos viejos se ven igual.
 
 ## 1.6.0 · sin publicar
 
@@ -113,7 +118,7 @@ Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major
 
 ## 1.3.0 · sin publicar
 
-- **Secciones del modelo IVC SVN** (fase 4 del plan): **Para qué existe** (`trabajos.json`: trabajo de fondo y JTBD con cuándo, quiero, para y «lo hacemos bien si»), **Roles** rehecha (tarjeta por rol con lo que puede, sus historias y «Ver la demo como…»; matriz rol × acción con `origen`), **Datos** (`datos.json`: entidades, campos, obligatoriedad y reglas), **Base técnica** (`tecnica.json`: alcance, decisiones y por confirmar), **Anexos** (`anexos.json`), **Responsive** (`responsive.json`: cada vista en vivo a 375, 768 y 1280 px más hallazgos), y **Cambios** y **Casos** como sección. Una sección declarada reemplaza a la pestaña fija del mismo nombre.
+- **Secciones del modelo de una demo previa** (fase 4 del plan): **Para qué existe** (`trabajos.json`: trabajo de fondo y JTBD con cuándo, quiero, para y «lo hacemos bien si»), **Roles** rehecha (tarjeta por rol con lo que puede, sus historias y «Ver la demo como…»; matriz rol × acción con `origen`), **Datos** (`datos.json`: entidades, campos, obligatoriedad y reglas), **Base técnica** (`tecnica.json`: alcance, decisiones y por confirmar), **Anexos** (`anexos.json`), **Responsive** (`responsive.json`: cada vista en vivo a 375, 768 y 1280 px más hallazgos), y **Cambios** y **Casos** como sección. Una sección declarada reemplaza a la pestaña fija del mismo nombre.
 - Qué hace una copia: `npm run update-motor`; para aprovecharlo, declarar en cada fase las pestañas `para`, `datos`, `tecnica`, `anexos` y `responsive` con su `fuente`, y `capacidades[].desc`/`.origen`.
 
 ## 1.2.0 · sin publicar
@@ -126,7 +131,7 @@ Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major
 - `registrar` avisa de pestañas sin `url` ni `seccion`, fuentes inexistentes, vistas con app, pantalla, rol o historia desconocidas, y nodos de flujo con carril, vista o padre desconocidos.
 - **Panel en pestañas**: contexto fijo arriba (rol con su perfil y la pantalla abierta) y Simular · Historias · Pantallas abajo. En Simular el orden es fijo (estado de la fase, Ver como, escenario, mapa); las opciones de simulación pueden traer `detalle` y se pintan como tarjetas. Con el panel abierto, un velo cubre la app y tocarlo lo cierra en cualquier modo.
 - **Presentar** reemplaza a «Abrir solo»: la app llena la ventana en la misma página (`&modo=presentar`); «Abrir en pestaña nueva ↗» queda al pie del panel.
-- Del trabajo en la copia de inscripción numérica (DC-083 a DC-100): título del panel en dos líneas, «Ver como» pegado al rol, vista previa en vivo y entrada por rol en la tarjeta de la portada, Documentación antes que Demo, barras sin radio. Los archivos del motor se piden con `?v=<versión del motor>` para no servir caché vieja tras `update-motor`.
+- Del trabajo en una copia (DC-083 a DC-100): título del panel en dos líneas, «Ver como» pegado al rol, vista previa en vivo y entrada por rol en la tarjeta de la portada, Documentación antes que Demo, barras sin radio. Los archivos del motor se piden con `?v=<versión del motor>` para no servir caché vieja tras `update-motor`.
 - Qué hace una copia: `npm run update-motor`; para aprovecharlo, declarar `docs.vistas` y las pestañas con `seccion`.
 
 ## 1.1.0 · sin publicar

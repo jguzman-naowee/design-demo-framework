@@ -37,7 +37,7 @@ El script deja `roles: []`, `docs.fases: []` y el `nombre` de cada app igual a s
 - `apps[].nombre`, y por plataforma `rolParam` / `escenarioParam` si la app no usa `rol` / `hoy`.
 - `roles[]` y, por plataforma, `roles[]` con los ids que consume.
 - `apps[].casos` (`casos/<app>.js`), `docs.fases[]` y `diferencias` solo donde cambie algo.
-- `inicio` puede llevar hash: `"../../../svn/index.html#/ruta"`.
+- `inicio` puede llevar hash: `"../../../app/index.html#/ruta"`.
 - Un micro-frontend con dev server: `proxy` (ver «Problemas frecuentes»).
 
 Después, `npm run registrar` avisa de rutas rotas.
@@ -87,43 +87,41 @@ Publicar el repo completo, no solo `marco/`: la app y el marco deben salir del m
 | Micro-frontend federado | No corre solo: arrancarlo con su arnés y declarar `proxy` en la plataforma; `npm run dev` enruta la carpeta del `inicio` a ese dev server (mismo origen). |
 | `RAIZ debe contener al marco` | `RAIZ` no es la carpeta que contiene a `marco/`. |
 
-## 9. Ejemplo trabajado: IVC SVN
+## 9. Ejemplo trabajado: una demo con web y móvil
 
-**Ejemplo, sin probar.** Repo `design-demo-ivc-svn`, que no se modifica. Superficies: IVC web en `suid/app.html` (roles por `?rol=profesional|coordinador|director`, ruta `#/control-acceso/infractores`); SVN en `svn/index.html` (`#/compra` móvil, `#/puerta` móvil + tablet + consola, `#/policia` tablet y escritorio); documentación en `docs/index.html`, visor con 9 pestañas (`trabajos`, `hu`, `roles`, `superficie`, `flujos`, `datos`, `arquitectura`, `anexos`, `responsive`), cada una en `docs/<x>.html`.
+**Ejemplo ilustrativo, sin probar.** Repo `design-demo-mi-demo`, que no se modifica. Superficies: una web en `web/app.html` (roles por `?rol=admin|editor`, ruta `#/inicio`); una móvil en `mobile/index.html` (`#/inicio`); documentación en `docs/index.html`, un visor con pestañas, cada una en `docs/<x>.html`.
 
 Instalar (desde el marco):
 
 ```bash
-npm run new-demo -- ivc-svn --sobre <ruta>/design-demo-ivc-svn \
-  --nombre "IVC SVN" --cliente "Ministerio del Deporte" --sdk original \
-  --web ivc=suid/app.html --mobile compra=svn/index.html#/compra
+npm run new-demo -- mi-demo --sobre <ruta>/design-demo-mi-demo \
+  --nombre "Mi demo" --cliente "Cliente" --sdk original \
+  --web app-web=web/app.html --mobile app-movil=mobile/index.html#/inicio
 ```
 
-`proyectos/ivc-svn/proyecto.json` completado (resumen):
+`proyectos/mi-demo/proyecto.json` completado (resumen):
 
 ```json
 {
-  "nombre": "IVC SVN", "fase": "Fase 1", "etiqueta": "Ministerio del Deporte",
+  "nombre": "Mi demo", "fase": "Fase 1", "etiqueta": "Cliente",
   "roles": [
-    { "id": "profesional", "etiqueta": "Profesional", "ini": "PR" },
-    { "id": "coordinador", "etiqueta": "Coordinador", "ini": "CO" },
-    { "id": "director", "etiqueta": "Director", "ini": "DI" }
+    { "id": "admin", "etiqueta": "Administrador", "ini": "AD" },
+    { "id": "editor", "etiqueta": "Editor", "ini": "ED" }
   ],
   "apps": [
-    { "id": "ivc", "nombre": "IVC · Control de acceso",
-      "web": { "inicio": "../../../suid/app.html#/control-acceso/infractores",
-               "roles": ["profesional", "coordinador", "director"] } },
-    { "id": "compra", "nombre": "SVN · Compra",
-      "mobile": { "inicio": "../../../svn/index.html#/compra" } }
+    { "id": "app-web", "nombre": "App web",
+      "web": { "inicio": "../../../web/app.html#/inicio", "roles": ["admin", "editor"] } },
+    { "id": "app-movil", "nombre": "App móvil",
+      "mobile": { "inicio": "../../../mobile/index.html#/inicio" } }
   ],
   "docs": { "fases": [
     { "id": "f1", "nombre": "Fase 1", "actual": true,
       "pestanas": [
-        { "id": "trabajos", "etiqueta": "Trabajos", "url": "../../../docs/trabajos.html" },
+        { "id": "contexto", "etiqueta": "Contexto", "url": "../../../docs/contexto.html" },
         { "id": "hu", "etiqueta": "Historias de usuario", "url": "../../../docs/hu.html" }
       ] }
   ] }
 }
 ```
 
-Las demás pestañas (`roles`, `superficie`, `flujos`, `datos`, `arquitectura`, `anexos`, `responsive`) siguen el mismo patrón. `#/puerta` y `#/policia` se agregan como apps con sus plataformas. Correr: `cd <repo>/marco && RAIZ=.. npm run dev` → `http://localhost:8770/marco/`.
+Las demás pestañas siguen el mismo patrón. Otra pantalla se agrega como app con su plataforma. Correr: `cd <repo>/marco && RAIZ=.. npm run dev` → `http://localhost:8770/marco/`.
