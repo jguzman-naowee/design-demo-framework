@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Proyectos · Demo</title>
-<link rel="stylesheet" href="motor/vendor/foundations/styles.css?v=1.15.2">
-<link rel="stylesheet" href="motor/vendor/foundations/components.css?v=1.15.2">
-<link rel="stylesheet" href="motor/tokens.css?v=1.15.2">
-<link rel="stylesheet" href="motor/marco.css?v=1.15.2">
+<link rel="stylesheet" href="motor/vendor/foundations/styles.css?v=1.15.3">
+<link rel="stylesheet" href="motor/vendor/foundations/components.css?v=1.15.3">
+<link rel="stylesheet" href="motor/tokens.css?v=1.15.3">
+<link rel="stylesheet" href="motor/marco.css?v=1.15.3">
 </head>
 <body class="marco">
 <div id="root"></div>
-<script src="proyectos/index.js?v=1.15.2"></script>
-<script src="motor/marco.js?v=1.15.2"></script>
+<script src="proyectos/index.js?v=1.15.3"></script>
+<script src="motor/marco.js?v=1.15.3"></script>
 <script>
 (() => {
   "use strict";
@@ -32,7 +32,8 @@
     try { u = new URL((movil ? a.mobile : a.web).inicio, new URL("proyectos/" + encodeURIComponent(p.id) + "/", location.href)); u.searchParams.set("marco", "1"); } catch (e) { return '<div class="ph">Vista previa</div>'; }
     return '<a class="pv' + (movil ? " pv--movil" : "") + '" href="proyecto/?p=' + encodeURIComponent(p.id) + '" aria-label="Entrar a ' + esc(p.nombre) + '"><iframe src="' + esc(u.href) + '" title="Vista previa de ' + esc(p.nombre) + '" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></a>';
   };
-  function escalarVistas() { document.querySelectorAll(".pv").forEach((v) => v.style.setProperty("--pv-esc", String(v.clientWidth / 1280))); }
+  /* Web: al ancho de la tarjeta. Móvil: la pantalla de 780 px al alto de la previa, así se ve entera. */
+  function escalarVistas() { document.querySelectorAll(".pv").forEach((v) => v.style.setProperty("--pv-esc", String(v.classList.contains("pv--movil") ? v.clientHeight / 780 : v.clientWidth / 1280))); }
   addEventListener("resize", escalarVistas);
   /* Entrar: con un rol va directo; con varios abre «Entrar como» sobre la tarjeta. El rol nunca va en el botón. */
   const opciones = (p, url) => {

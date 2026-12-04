@@ -396,9 +396,9 @@ body.con-pnl .pnl-velo { opacity: .32; visibility: visible; pointer-events: auto
 .fila-h h2 .mu { margin-left: 6px; font-size: 15px; font-weight: var(--w-med); }
 .fila-fl { display: flex; gap: 4px; }
 .fila-fl[hidden] { display: none; }
-/* Columnas contadas: lo visible entra completo y, con menos proyectos que columnas, se estiran. */
+/* Columnas contadas: lo visible entra completo; se estiran hasta 3 por fila, nunca más anchas. */
 .portada { max-width: 1440px; }
-.carril { --max: 4; --n: min(var(--max), var(--k, 4)); display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--n) - 1) * 16px) / var(--n)); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 12px; margin: 0 -4px; scrollbar-width: thin; }
+.carril { --max: 4; --n: max(min(var(--max), var(--k, 4)), min(var(--max), 3)); display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--n) - 1) * 16px) / var(--n)); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 12px; margin: 0 -4px; scrollbar-width: thin; }
 @media (max-width: 1180px) { .carril { --max: 3; } }
 @media (max-width: 880px) { .carril { --max: 2; } }
 @media (max-width: 580px) { .carril { --max: 1.15; } }
@@ -406,7 +406,7 @@ body.con-pnl .pnl-velo { opacity: .32; visibility: visible; pointer-events: auto
 .tile .nwt-card__body { height: 100%; }
 .tile .nwt-card__header { gap: 4px; }
 .tile .pv { height: auto; aspect-ratio: 16 / 10; margin-bottom: 8px; }
-.tile .pv--movil iframe { height: 450px; }
+.tile .pv--movil iframe { height: 780px; transform: translateX(-50%) scale(var(--pv-esc, .3)); }
 .tile .titulo { font-size: 17px; }
 .tile .desc { margin: 0; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tile .nwt-card__content { justify-content: flex-start; padding-block: 12px; }

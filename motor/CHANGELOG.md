@@ -2,6 +2,10 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.15.3 · sin publicar
+
+- Portada: con uno o dos proyectos la tarjeta ya no se estira a media página o a todo el ancho; la fila nunca tiene menos de 3 columnas en escritorio. La previa de una app móvil se escala al alto de la tarjeta, así se ve la pantalla entera del teléfono. Una copia solo necesita `update-motor`.
+
 ## 1.15.2 · sin publicar
 
 - Portada: con menos proyectos que columnas, las tarjetas se estiran y ocupan el ancho disponible en vez de dejar un hueco a la derecha. Los avatares de rol pasan de 26 a 34 px. Una copia solo necesita `update-motor`.
