@@ -58,10 +58,10 @@ Todos son opcionales. Sin ellos el marco funciona con menos comodidad.
 
 ```bash
 cd <repo>/marco && RAIZ=.. npm run dev
-# http://localhost:8770/marco/
+# http://localhost:8770/   (también /marco/)
 ```
 
-`RAIZ=..` sirve el repo entero (la app y el marco en el mismo origen); `/` redirige a `/marco/`.
+`RAIZ=..` sirve el repo entero (la app y el marco en el mismo origen); `/` es el home de la demo (el marco, sin `/marco` en la URL); en Pages, que es estático, el marco queda en `/marco/` y un `index.html` en la raíz puede redirigir a él.
 
 ## 6. GitHub Pages
 

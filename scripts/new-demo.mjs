@@ -74,5 +74,5 @@ if (!sobre) {
 console.log("Listo: " + dest);
 console.log("  demo.json  ·  proyectos/" + proyectoId + "/proyecto.json  ·  " + apps.size + " app(s)  ·  sdk: " + sdk);
 for (const v of avisos) console.log("  aviso · " + v);
-if (sobre) console.log("\nCorrer: cd " + dest + " && RAIZ=.. npm run dev   →  http://localhost:8770/marco/\n(No se tocó ningún archivo del repo fuera de marco/.)");
+if (sobre) console.log("\nCorrer: cd " + dest + " && RAIZ=.. npm run dev   →  http://localhost:8770/\n(No se tocó ningún archivo del repo fuera de marco/.)");
 else console.log("\nCorrer: cd " + dest + " && npm run dev   →  http://localhost:8770/\nSin commitear: revisa y commitea cuando quieras.");

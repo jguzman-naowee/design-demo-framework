@@ -2,6 +2,11 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.14.0 · sin publicar
+
+- Servidor local: en una demo adaptada (`RAIZ=..`), `/` es el home de la demo y sirve el marco directo, sin `/marco` en la URL; `/marco/` sigue respondiendo. Las carpetas `motor`, `proyecto`, `proyectos`, `web` y `mobile` también responden desde la raíz, salvo que el repo tenga una propia con ese nombre. Una copia solo necesita `update-motor`.
+- Servidor local: al arrancar imprime la URL raíz. GitHub Pages sigue sirviendo bajo `/marco/`; para entrar desde la raíz del sitio, el repo puede dejar un `index.html` que redirija a `marco/`.
+
 ## 1.13.4 · sin publicar
 
 - Servidor local: `npm run dev` acepta el prefijo de Pages (`/<repo>/`, del remoto `origin` o del nombre de la carpeta) y lo quita, así que las URLs locales son las mismas que en Pages y una foto exportada con ese prefijo se ve con estilos sin `RAIZ`. Sin prefijo sigue respondiendo igual.

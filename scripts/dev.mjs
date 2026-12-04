@@ -1,6 +1,7 @@
 /* Servidor estático en :8770.
    - Si una app declara "proxy" (app.json o proyecto.json), sus rutas van a ese dev server (mismo origen).
    - RAIZ=<carpeta> sirve esa carpeta en vez del marco: así el marco instalado en <repo>/marco/ llega a las apps del repo.
+     Ahí «/» es el home de la demo: el marco responde desde la raíz, sin /marco (sigue disponible en /marco/).
    - Pages sirve el repo bajo /<repo>/: ese prefijo también se acepta acá, así que las URLs locales son las de Pages. */
 import { createServer, request } from "node:http";
 import { readFileSync, existsSync, statSync, realpathSync } from "node:fs";
@@ -26,6 +27,7 @@ function prefijosPages() {
   return [...new Set([remoto, basename(raiz)].filter(Boolean))].map((n) => "/" + n);
 }
 const PAGES = prefijosPages();
+const PROPIAS = ["motor", "proyecto", "proyectos", "web", "mobile"];
 
 const legado = (sf) => Object.fromEntries(registrar(sf).filter((a) => a.proxy).map((a) => [a.id, a.proxy]));
 
@@ -49,6 +51,11 @@ createServer((req, res) => {
   const pre = PAGES.find((p) => url.pathname === p || url.pathname.startsWith(p + "/")) || "";
   if (pre && url.pathname === pre) { res.writeHead(301, { location: pre + "/" + url.search }); return res.end(); }
   if (pre) { url.pathname = url.pathname.slice(pre.length); req.url = url.pathname + url.search; }
+  /* «/» y las carpetas del marco responden desde <repo>/marco/, salvo que el repo tenga una propia con ese nombre. */
+  if (sub) {
+    const seg = url.pathname.split("/")[1];
+    if (url.pathname === "/" || (PROPIAS.includes(seg) && !existsSync(join(raiz, seg)))) { url.pathname = "/" + sub + url.pathname; req.url = url.pathname + url.search; }
+  }
   const m = /^\/(mobile|web)\/apps\/([^/]+)\//.exec(url.pathname);
   const px = (m && legado(m[1])[m[2]]) || (proxiesDeProyectos().find(([pre]) => url.pathname.startsWith(pre)) || [])[1];
   if (px) {
@@ -57,7 +64,6 @@ createServer((req, res) => {
     up.on("error", () => { res.writeHead(502); res.end("No responde el dev server de la app en " + px); });
     return req.pipe(up);
   }
-  if (url.pathname === "/" && sub) { res.writeHead(302, { location: pre + "/" + sub + "/" }); return res.end(); }
   let f = normalize(join(raiz, decodeURIComponent(url.pathname)));
   if (!f.startsWith(raiz)) { res.writeHead(403); return res.end(); }
   if (existsSync(f) && statSync(f).isDirectory()) f = join(f, "index.html");
@@ -68,7 +74,7 @@ createServer((req, res) => {
 
 /* Al arrancar: el marco y cada app, con el prefijo de Pages si lo hay, para no adivinar URLs. */
 function direcciones() {
-  const origen = "http://localhost:" + PORT + (PAGES[0] || "") + "/" + (sub ? sub + "/" : "");
+  const origen = "http://localhost:" + PORT + (PAGES[0] || "") + "/";
   const lineas = ["Marco en " + origen + "  (casos con ?dev=1 en el proyecto)"];
   if (PAGES[0]) lineas.push("  Mismas rutas que Pages; también responde sin " + PAGES[0] + ".");
   for (const p of registrarProyectos(marco, false).proyectos) for (const a of p.apps || []) for (const k of ["web", "mobile"]) {
