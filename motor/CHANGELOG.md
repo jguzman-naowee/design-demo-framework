@@ -2,6 +2,21 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.13.3 · sin publicar
+
+- Portada: el título sale de `demo.json → titulo` (o del nombre de la demo) en vez de un texto fijo heredado de otra demo.
+- Portada: un proyecto solo móvil muestra su app en la previa de la tarjeta, en una columna de teléfono, en vez del recuadro «Vista previa».
+- Demo: «Reproducir» cierra el panel de Configuraciones Demo para que el caso se vea completo.
+
+## 1.13.2 · sin publicar
+
+- Roles: sin roles declarados, la pestaña ya no queda solo con la tabla de Apps; añade la tarjeta «Público» con las vistas del catálogo por grupo y lo que se hace en cada una.
+
+## 1.13.1 · sin publicar
+
+- Flujos: el selector de flujo deja de ser el `<select>` nativo y pasa a una lista emergente del SDK (`Marco.menu`, `nwt-dropdown`), con la altura de los demás controles de la barra (36 px) y teclado (flechas, Enter, Esc).
+- Documentación: bajo el nombre del proyecto en la cabecera sale la etiqueta de plataforma (Web / Móvil), como ya ocurría en la vista Demo.
+
 ## 1.13.0 · sin publicar
 
 - Documentación: las pestañas con `"transversal": true` (no dependen de la fase) se separan con un divisor a su izquierda; las «final» ya no se reparten el ancho entre ellas.

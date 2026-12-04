@@ -23,13 +23,14 @@
 
   const root = document.getElementById("root");
   let filtro = "todos";
-  /* Vista previa en vivo de la primera app web, reducida y sin interacción (DC-086). */
+  /* Vista previa en vivo de la primera app web (o móvil si no hay), reducida y sin interacción (DC-086). */
   const vista = (p) => {
-    const a = (p.apps || []).find((x) => x.web && x.web.inicio);
+    const apps = p.apps || [], a = apps.find((x) => x.web && x.web.inicio) || apps.find((x) => x.mobile && x.mobile.inicio);
     if (!a) return '<div class="ph">Vista previa</div>';
+    const movil = !(a.web && a.web.inicio);
     let u = "";
-    try { u = new URL(a.web.inicio, new URL("proyectos/" + encodeURIComponent(p.id) + "/", location.href)); u.searchParams.set("marco", "1"); } catch (e) { return '<div class="ph">Vista previa</div>'; }
-    return '<a class="pv" href="proyecto/?p=' + encodeURIComponent(p.id) + '" aria-label="Entrar a ' + esc(p.nombre) + '"><iframe src="' + esc(u.href) + '" title="Vista previa de ' + esc(p.nombre) + '" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></a>';
+    try { u = new URL((movil ? a.mobile : a.web).inicio, new URL("proyectos/" + encodeURIComponent(p.id) + "/", location.href)); u.searchParams.set("marco", "1"); } catch (e) { return '<div class="ph">Vista previa</div>'; }
+    return '<a class="pv' + (movil ? " pv--movil" : "") + '" href="proyecto/?p=' + encodeURIComponent(p.id) + '" aria-label="Entrar a ' + esc(p.nombre) + '"><iframe src="' + esc(u.href) + '" title="Vista previa de ' + esc(p.nombre) + '" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></a>';
   };
   function escalarVistas() { document.querySelectorAll(".pv").forEach((v) => v.style.setProperty("--pv-esc", String(v.clientWidth / 1280))); }
   addEventListener("resize", escalarVistas);
@@ -62,7 +63,7 @@
     M.indicadores(f);
   };
   root.innerHTML = M.header("", "") +
-    '<main class="vista"><div class="wrap"><h1>Módulo de inscripciones</h1><div id="filtro" class="filtro">' + M.segmento("Filtrar por plataforma", FILTROS, filtro, (o) => ({ "data-f": o[0] })) + "</div>" +
+    '<main class="vista"><div class="wrap"><h1>' + esc(M.DEMO.titulo || M.DEMO.nombre) + '</h1><div id="filtro" class="filtro">' + M.segmento("Filtrar por plataforma", FILTROS, filtro, (o) => ({ "data-f": o[0] })) + "</div>" +
     '<div class="grid" id="grid"></div></div></main>';
   document.getElementById("filtro").addEventListener("click", (e) => { const b = e.target.closest("button[data-f]"); if (b) { filtro = b.dataset.f; pintar(); } });
   pintar();

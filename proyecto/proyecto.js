@@ -240,7 +240,7 @@
   /* Con qué rol se está viendo la demo: en la cabecera, a la derecha de la plataforma (DC-068, DC-080). */
   const viendo = () => { const r = roles.find((x) => x.id === S.rol); return r ? '<span class="viendo" aria-live="polite">Viendo como <b>' + esc(r.etiqueta) + "</b></span>" : ""; };
   const pintarBarra = () => { conFoco(() => { tool.innerHTML = barra(); }); M.indicadores(tool); actualizarSolo(); platHdr(); };
-  const platHdr = () => { const el = $("#platHdr"), a = appActual(); if (el) el.innerHTML = a && S.v === "demo" ? M.badges(platsApp(a)) + viendo() : ""; };
+  const platHdr = () => { const el = $("#platHdr"), a = appActual(); if (el) el.innerHTML = S.v === "demo" ? (a ? M.badges(platsApp(a)) + viendo() : "") : M.badges(M.plataformas(P)); };
 
   tool.addEventListener("click", (e) => {
     if (e.target.closest("#plegar")) { tool.classList.add("plegada"); $("#desplegar").focus(); return; }
@@ -515,7 +515,7 @@
     else if (b.dataset.ir) { const [ap, id] = b.dataset.ir.split(":"); S.pant = ""; irPantalla(ap, id); }
     else if (b.dataset.sim) { const g = sim.grupos.find((x) => x.id === b.dataset.sim); if (g) g.valor = b.dataset.val; aFrames({ type: "demo-sim-set", id: b.dataset.sim, valor: b.dataset.val }); repintar("perfil", "vercomo", "sim"); }
     else if (b.dataset.tab) elegirTab(b.dataset.tab);
-    else if (b.dataset.play) jugar(b.dataset.play, "auto");
+    else if (b.dataset.play) { abrir(false); jugar(b.dataset.play, "auto"); }
     else if (b.dataset.paso) jugar(b.dataset.paso, "paso");
     else if (b.id === "pick" && R) { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(on));
       if (on) b.removeAttribute("nwt-variant"); else b.setAttribute("nwt-variant", "quiet"); R.picker(on); if (on) R.arm(); }
@@ -792,6 +792,9 @@
         (ids.length ? ids.map((id, i) => (cap(id).grupo && cap(id).grupo !== (cap(ids[i - 1]) || {}).grupo ? '<tr class="sub"><th scope="rowgroup" colspan="' + (roles.length + 1) + '">' + esc(cap(id).grupo) + "</th></tr>" : "") + '<tr><th scope="row">' + esc(et(id)) + "</th>" + roles.map((r) => ((r.puede || []).includes(id) ? "<td><b>Sí</b></td>" : '<td class="mu">No</td>')).join("") + "</tr>").join("") : '<tr><td colspan="' + (roles.length + 1) + '" class="mu">Sin capacidades</td></tr>') +
         "</tbody></table></div>", { tag: "section", cabeza: "<h2>Capacidades</h2>" });
     }
+    /* Sin roles todo se ve como Público: su alcance sale del catálogo de vistas (o de apps[].pantallas). */
+    if (!roles.length) h += M.tarjeta('<p class="mu">Sin roles declarados, toda la demo se recorre como <b>Público</b>: no hay inicio de sesión ni perfiles.</p><div class="tw" id="rolPublico"></div>',
+      { tag: "section", cabeza: "<h2>" + M.insignia("Público", "primary", { variante: "loud" }) + " Qué puede ver y hacer</h2>" });
     const filas = [];
     apps.forEach((a) => {
       const ps = platsApp(a);
@@ -805,6 +808,19 @@
     h += M.tarjeta('<div class="tw"><table><thead><tr><th scope="col">App</th><th scope="col">Plataforma</th><th scope="col">Roles</th><th scope="col">Diferencias</th></tr></thead><tbody>' +
       (filas.join("") || '<tr><td colspan="4" class="mu">Sin apps</td></tr>') + "</tbody></table></div>", { tag: "section", cabeza: "<h2>Apps</h2>" }) + "</div>";
     (destino || vista).innerHTML = h;
+    const hueco = !roles.length && (destino || vista).querySelector("#rolPublico");
+    if (hueco) alcancePublico(hueco);
+  }
+  async function alcancePublico(el) {
+    const cat = P.docs && P.docs.vistas ? await cargarJSON(P.docs.vistas).catch(() => null) : null, vs = (cat && cat.vistas) || {};
+    const gs = ((cat && cat.grupos) || []).map((g) => [g.titulo, Object.values(vs).filter((v) => v.grupo === g.id)]).filter((g) => g[1].length);
+    if (!gs.length) {
+      const n = apps.reduce((t, a) => t + (a.pantallas || []).length, 0);
+      el.innerHTML = '<p class="mu">' + (n ? n + " pantallas declaradas en las apps." : "Sin vistas declaradas.") + "</p>"; return;
+    }
+    el.innerHTML = '<table><thead><tr><th scope="col">Grupo</th><th scope="col">Vistas</th><th scope="col">Qué hace</th></tr></thead><tbody>' + gs.map(([t, l]) =>
+      '<tr><th scope="row">' + esc(t) + "</th><td>" + l.length + " · " + esc(l.map((v) => v.titulo).join(", ")) + "</td><td>" +
+      esc([...new Set(l.flatMap((v) => v.acciones || []))].filter((x) => !/^(Ninguna|Lo mismo que)/i.test(x)).slice(0, 4).join(" · ") || "—") + "</td></tr>").join("") + "</tbody></table>";
   }
 
   /* ── Vista Cambios: proyecto.json → cambios, lo escribe npm run cambio ── */
@@ -1112,7 +1128,7 @@
     const f = fl.find((x) => x.id === S.fxF), cs = f.carriles || [];
     if (S.fxC !== "todos" && !cs.some((c) => c.id === S.fxC)) S.fxC = cs.length > 1 ? "todos" : (cs[0] || {}).id;
     if (S.fxL !== "tecnica") S.fxL = "producto";
-    const barra = '<div class="fx-barra">' + (fl.length > 1 ? M.selector("fxFlujo", "Flujo", fl.map((x) => [x.id, x.titulo || x.id]), f.id, "fxf") : "") +
+    const barra = '<div class="fx-barra">' + (fl.length > 1 ? M.menu("fxFlujo", "Flujo", fl.map((x) => [x.id, x.titulo || x.id]), f.id, "fxf") : "") +
       (cs.length > 1 ? M.segmento("Carril", [["todos", "Todos"]].concat(cs.map((c) => [c.id, esc(c.titulo || c.id)])), S.fxC, (x) => ({ "data-fxc": x[0] })) : "") +
       /* Lente y zoom juntos a la derecha: son controles del lienzo (DC-186). */
       '<div class="fx-der">' + M.segmento("Lente", [["producto", "Producto"], ["tecnica", "Técnica"]], S.fxL, (x) => ({ "data-fxl": x[0] })) +
@@ -1259,7 +1275,7 @@
       else if (b.dataset.fxl) { S.fxL = b.dataset.fxl; M.activarSegmento($("[data-fxl]", dst).closest(".nwt-tag-group"), (x) => x.dataset.fxl === S.fxL); M.indicadores(dst); nodos.forEach((dn) => { $(".nd-info", dn.el).outerHTML = info(dn); }); }
       else if (b.dataset.gid) { if (movio) { movio = false; return; } const dn = nodos.find((x) => x.gid === b.dataset.gid); if (dn) abrirEnDemo(vistaDe(dn.n)); }
     };
-    const sel = $("#fxFlujo", dst); if (sel) sel.addEventListener("change", () => { S.fxF = sel.value; S.fxC = ""; secFlujos(d, dst, cat); });
+    const sel = $("#fxFlujo", dst); if (sel) sel.addEventListener("change", () => { S.fxF = sel.dataset.valor; S.fxC = ""; secFlujos(d, dst, cat); });
     construir();
   }
 

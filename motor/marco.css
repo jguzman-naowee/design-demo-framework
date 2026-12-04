@@ -377,6 +377,9 @@ body.con-pnl .pnl-velo { opacity: .32; visibility: visible; pointer-events: auto
 .pv { position: relative; display: block; height: 180px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--hundido); }
 .pv iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; transform: scale(var(--pv-esc, .25)); transform-origin: 0 0; pointer-events: none; }
 
+/* Previa de una app móvil: columna de 390 px a media escala, centrada (DC-004). */
+.pv--movil iframe { left: 50%; width: 390px; height: 360px; transform: translateX(-50%) scale(.5); transform-origin: 50% 0; }
+
 /* Entrada por rol en la tarjeta del proyecto (DC-091). */
 .nwt-card__footer { flex-wrap: wrap; gap: 8px; }
 .nwt-card__footer .entrar { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -589,3 +592,14 @@ body.con-caso .pnl-velo { display: none; }
 .md-doc table { border-collapse: collapse; font-size: 13px; }
 .md-doc th, .md-doc td { padding: 6px 10px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
 .md-doc th { background: var(--bg); }
+
+/* Lista emergente de una opción (M.menu): misma altura que los demás controles de la barra. */
+.mnu { position: relative; min-width: 208px; --pvt-input-height: var(--naotech-sizing-20); }
+.mnu .nwt-input-box__control { padding: 0; }
+.mnu-btn { display: flex; align-items: center; gap: 8px; width: 100%; height: 34px; padding: 0 12px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.mnu-tx { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mnu-chev { display: inline-flex; flex: none; }
+.mnu-btn.abierto .mnu-chev svg { transform: rotate(180deg); }
+.mnu .nwt-dropdown__list { width: max(100%, 280px); background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.mnu .nwt-dropdown__list[hidden] { display: none; }
+.mnu .nwt-dropdown__option[aria-selected="true"] { background: var(--tint); }

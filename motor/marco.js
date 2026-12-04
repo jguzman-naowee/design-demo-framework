@@ -54,6 +54,37 @@
     '<select class="nwt-select__input" id="' + id + '" aria-label="' + esc(etiqueta) + '"' + (foco ? ' data-foco="' + esc(foco) + '"' : "") + ">" +
     opts.map((o) => '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(actual) ? " selected" : "") + ">" + esc(o[1]) + "</option>").join("") +
     '</select><span class="nwt-select__chevron" aria-hidden="true">' + ICON.chev + "</span></div></div></div></div></div>";
+  /* NwtDropdown de una opción: lista emergente del SDK en vez del <select> nativo. Avisa con «change» en la raíz; el valor va en data-valor. */
+  const menu = (id, etiqueta, opts, actual, foco) => {
+    const cur = opts.find((o) => String(o[0]) === String(actual)) || opts[0] || ["", ""];
+    return '<div class="nwt-dropdown mnu" id="' + id + '" nwt-size="large" data-valor="' + esc(cur[0]) + '"><div class="nwt-input-box"><div class="nwt-input-box__content"><div class="nwt-input-box__control">' +
+      '<button type="button" class="nwt-dropdown__content mnu-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="' + esc(etiqueta) + ": " + esc(cur[1]) + '"' + (foco ? ' data-foco="' + esc(foco) + '"' : "") + '><span class="mnu-tx">' + esc(cur[1]) + '</span><span class="mnu-chev" aria-hidden="true">' + ICON.chev + "</span></button></div></div></div>" +
+      '<div class="nwt-dropdown__list nwt-dropdown__list--bottom" hidden><ul class="nwt-dropdown__options" role="listbox" aria-label="' + esc(etiqueta) + '">' +
+      opts.map((o) => '<li class="nwt-dropdown__option" role="option" tabindex="-1" data-v="' + esc(o[0]) + '" aria-selected="' + (o === cur) + '"><span>' + esc(o[1]) + "</span></li>").join("") + "</ul></div></div>";
+  };
+  const menuAbrir = (m, on) => {
+    const l = m.querySelector(".nwt-dropdown__list"), b = m.querySelector(".mnu-btn");
+    l.hidden = !on; b.setAttribute("aria-expanded", String(on)); b.classList.toggle("abierto", on);
+    if (on) (l.querySelector('[aria-selected="true"]') || l.querySelector("li")).focus();
+  };
+  const menuElegir = (m, li) => { m.dataset.valor = li.dataset.v; menuAbrir(m, false); m.querySelector(".mnu-btn").focus(); m.dispatchEvent(new Event("change", { bubbles: true })); };
+  document.addEventListener("click", (e) => {
+    const m = e.target.closest && e.target.closest(".mnu");
+    document.querySelectorAll(".mnu").forEach((x) => { if (x !== m) menuAbrir(x, false); });
+    if (!m) return;
+    const li = e.target.closest("li[data-v]");
+    if (li) menuElegir(m, li);
+    else if (e.target.closest(".mnu-btn")) menuAbrir(m, m.querySelector(".nwt-dropdown__list").hidden);
+  });
+  document.addEventListener("keydown", (e) => {
+    const m = e.target.closest && e.target.closest(".mnu");
+    if (!m) return;
+    const lis = [...m.querySelectorAll("li")], i = lis.indexOf(e.target), abierto = !m.querySelector(".nwt-dropdown__list").hidden;
+    if (e.key === "Escape" && abierto) { e.preventDefault(); e.stopPropagation(); menuAbrir(m, false); m.querySelector(".mnu-btn").focus(); }
+    else if (e.key === "Tab" && abierto) menuAbrir(m, false);
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!abierto) menuAbrir(m, true); else lis[Math.max(0, Math.min(lis.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)))].focus(); }
+    else if ((e.key === "Enter" || e.key === " ") && i >= 0) { e.preventDefault(); menuElegir(m, lis[i]); }
+  });
   /* NwtTabs. items = [[id, etiqueta, htmlExtra]]; el activo lleva la clase del SDK y aria-current. */
   const pestanas = (etiqueta, items, actual, dato) =>
     '<nav class="nwt-tabs" aria-label="' + esc(etiqueta) + '"><div class="nwt-tabs__list"><div class="nwt-tabs__divider"></div>' +
@@ -124,5 +155,5 @@
   const insigniaPlat = (k) => (k === "web" ? insignia("Web", "informative") : insignia("Móvil", "secondary"));
   const badges = (ks) => (ks.length ? '<span class="fila">' + ks.map(insigniaPlat).join("") + "</span>" : "");
 
-  window.Marco = { esc, ICON, DEMO, PROYECTOS: window.PROYECTOS || [], header, plataformas, badges, boton, botonIcono, insignia, segmento, activarSegmento, selector, pestanas, activarPestana, vacio, pendiente, tarjeta, divisor, migas, indicadores };
+  window.Marco = { esc, ICON, DEMO, PROYECTOS: window.PROYECTOS || [], header, plataformas, badges, boton, botonIcono, insignia, segmento, activarSegmento, selector, menu, pestanas, activarPestana, vacio, pendiente, tarjeta, divisor, migas, indicadores };
 })();
