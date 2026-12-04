@@ -2,6 +2,15 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.16.1 · sin publicar
+
+- Portada: la previa de una app móvil va dentro del mismo teléfono del visor (isla, barra de estado e indicador de inicio), entero y escalado al alto de la tarjeta. Una copia solo necesita `update-motor`.
+
+## 1.16.0 · sin publicar
+
+- Portada: deja de agrupar por fase. Es una sola fila de proyectos y las flechas van a la derecha del filtro, solo cuando hay más de los que caben. La fase queda dentro de cada proyecto y de su documentación.
+- Portada: la previa tiene alto fijo (200 px), así una tarjeta estirada no crece hacia abajo y en escritorio caben hasta 4 proyectos sin scroll vertical (medido a 1440×900 y 1280×800). Una copia solo necesita `update-motor`.
+
 ## 1.15.4 · sin publicar
 
 - Portada: cuando el contenido pasaba del alto de la ventana no se podía bajar. El `#root` de `index.html` rompía el layout de alto fijo (cabecera + vista con scroll); ahora usa `display:contents`, como `proyecto/index.html`, y la vista scrollea con la cabecera fija arriba. Una copia solo necesita `update-motor`.

@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Proyectos · Demo</title>
-<link rel="stylesheet" href="motor/vendor/foundations/styles.css?v=1.15.4">
-<link rel="stylesheet" href="motor/vendor/foundations/components.css?v=1.15.4">
-<link rel="stylesheet" href="motor/tokens.css?v=1.15.4">
-<link rel="stylesheet" href="motor/marco.css?v=1.15.4">
+<link rel="stylesheet" href="motor/vendor/foundations/styles.css?v=1.16.1">
+<link rel="stylesheet" href="motor/vendor/foundations/components.css?v=1.16.1">
+<link rel="stylesheet" href="motor/tokens.css?v=1.16.1">
+<link rel="stylesheet" href="motor/marco.css?v=1.16.1">
 </head>
 <body class="marco">
 <div id="root" style="display:contents"></div>
-<script src="proyectos/index.js?v=1.15.4"></script>
-<script src="motor/marco.js?v=1.15.4"></script>
+<script src="proyectos/index.js?v=1.16.1"></script>
+<script src="motor/marco.js?v=1.16.1"></script>
 <script>
 (() => {
   "use strict";
@@ -30,10 +30,17 @@
     const movil = !(a.web && a.web.inicio);
     let u = "";
     try { u = new URL((movil ? a.mobile : a.web).inicio, new URL("proyectos/" + encodeURIComponent(p.id) + "/", location.href)); u.searchParams.set("marco", "1"); } catch (e) { return '<div class="ph">Vista previa</div>'; }
-    return '<a class="pv' + (movil ? " pv--movil" : "") + '" href="proyecto/?p=' + encodeURIComponent(p.id) + '" aria-label="Entrar a ' + esc(p.nombre) + '"><iframe src="' + esc(u.href) + '" title="Vista previa de ' + esc(p.nombre) + '" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></a>';
+    const ifr = '<iframe src="' + esc(u.href) + '" title="Vista previa de ' + esc(p.nombre) + '" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>';
+    return '<a class="pv' + (movil ? " pv--movil" : "") + '" href="proyecto/?p=' + encodeURIComponent(p.id) + '" aria-label="Entrar a ' + esc(p.nombre) + '">' + (movil ? telefono(ifr) : ifr) + "</a>";
   };
-  /* Web: al ancho de la tarjeta. Móvil: la pantalla de 780 px al alto de la previa, así se ve entera. */
-  function escalarVistas() { document.querySelectorAll(".pv").forEach((v) => v.style.setProperty("--pv-esc", String(v.classList.contains("pv--movil") ? v.clientHeight / 780 : v.clientWidth / 1280))); }
+  /* El mismo teléfono del visor móvil (isla, barra de estado e indicador de inicio), a 390×844. */
+  const telefono = (ifr) => '<span class="tel" aria-hidden="true"><span class="tel-pant"><span class="tel-sbar"><span>9:30</span><span class="tel-isla"></span><span class="tel-ind">' +
+    '<svg viewBox="0 0 18 12" width="18" height="12"><path d="M1 9h2.4v2H1zM5.2 6.5h2.4V11H5.2zM9.4 4h2.4v7H9.4zM13.6 1h2.4v10h-2.4z" fill="currentColor"/></svg>' +
+    '<svg viewBox="0 0 16 12" width="16" height="12"><path d="M8 11.2 5.6 8.6a3.4 3.4 0 0 1 4.8 0L8 11.2zM3.7 6.3a6.1 6.1 0 0 1 8.6 0l-1.2 1.3a4.3 4.3 0 0 0-6.2 0L3.7 6.3zM1.3 3.8a9.5 9.5 0 0 1 13.4 0l-1.2 1.3a7.7 7.7 0 0 0-11 0L1.3 3.8z" fill="currentColor"/></svg>' +
+    '<svg viewBox="0 0 26 12" width="26" height="12"><rect x=".6" y=".6" width="21.8" height="10.8" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2.2" y="2.2" width="16" height="7.6" rx="1.6" fill="currentColor"/></svg>' +
+    '</span></span><span class="tel-vp">' + ifr + '</span><span class="tel-hbar"><span></span></span></span></span>';
+  /* Web: al ancho de la tarjeta. Móvil: el teléfono entero (414×868 con marco) al alto de la previa. */
+  function escalarVistas() { document.querySelectorAll(".pv").forEach((v) => v.style.setProperty("--pv-esc", String(v.classList.contains("pv--movil") ? (v.clientHeight - 16) / 868 : v.clientWidth / 1280))); }
   addEventListener("resize", escalarVistas);
   /* Entrar: con un rol va directo; con varios abre «Entrar como» sobre la tarjeta. El rol nunca va en el botón. */
   const opciones = (p, url) => {
@@ -65,21 +72,16 @@
       '<div class="nwt-card__footer">' + (docs ? '<a class="doc-l" href="' + url + '&v=docs">Documentación</a>' : '<span class="doc-p">Docs pendientes</span>') +
       entrar(p, url, ops) + "</div></div></article>";
   };
-  /* Una fila por fase, en el orden en que aparecen; crece a lo ancho con scroll, no a lo alto. */
-  const filas = (lista) => {
-    const g = new Map();
-    lista.forEach((p) => { const k = p.fase || "Proyectos"; if (!g.has(k)) g.set(k, []); g.get(k).push(p); });
-    return [...g].map(([fase, ps], i) => '<section class="fila-p" aria-labelledby="fila-t' + i + '"><div class="fila-h"><h2 id="fila-t' + i + '">' + esc(fase) +
-      ' <span class="mu">' + ps.length + (ps.length === 1 ? " proyecto" : " proyectos") + '</span></h2><div class="fila-fl">' +
-      M.botonIcono(M.ICON.chevI, "Anteriores en " + fase, { attrs: { "data-mover": "-1" } }) + M.botonIcono(M.ICON.chevD, "Siguientes en " + fase, { attrs: { "data-mover": "1" } }) +
-      '</div></div><div class="carril" style="--k: ' + ps.length + '">' + ps.map(card).join("") + "</div></section>").join("");
-  };
-  const flechas = () => document.querySelectorAll(".fila-p").forEach((s) => {
-    const f = s.querySelector(".carril"), fl = s.querySelector(".fila-fl"), [a, b] = fl.querySelectorAll("button");
+  /* Una sola fila: la fase vive dentro de cada proyecto y su documentación, no en la portada. */
+  const fila = (lista) => '<div class="carril" style="--k: ' + lista.length + '">' + lista.map(card).join("") + "</div>";
+  const flechas = () => {
+    const f = document.querySelector(".carril"), fl = document.getElementById("flechas");
+    if (!f) { fl.hidden = true; return; }
+    const [a, b] = fl.querySelectorAll("button");
     fl.hidden = f.scrollWidth <= f.clientWidth + 1;
     a.disabled = f.scrollLeft <= 1; b.disabled = f.scrollLeft + f.clientWidth >= f.scrollWidth - 1;
     if (!f.dataset.oye) { f.dataset.oye = "1"; f.addEventListener("scroll", flechas, { passive: true }); }
-  });
+  };
   addEventListener("resize", flechas);
   const cerrarMenus = (salvo) => document.querySelectorAll(".ent-lista:not([hidden])").forEach((l) => { if (l !== salvo) { l.hidden = true; l.previousElementSibling.setAttribute("aria-expanded", "false"); } });
   const FILTROS = [["todos", "Todos"], ["web", "Web"], ["mobile", "Móvil"]];
@@ -87,19 +89,20 @@
     const lista = P.filter((p) => filtro === "todos" || M.plataformas(p).includes(filtro));
     // La vista previa (1280 px) se escala al ancho real de cada tarjeta.
     requestAnimationFrame(() => { escalarVistas(); flechas(); });
-    document.getElementById("grid").innerHTML = lista.length ? filas(lista) :
+    document.getElementById("grid").innerHTML = lista.length ? fila(lista) :
       '<div class="vacia">' + M.vacio("Sin proyectos", "Crea uno con <code>proyecto.json</code>") + "</div>";
     const f = document.getElementById("filtro");
     M.activarSegmento(f, (b) => b.dataset.f === filtro);
     M.indicadores(f);
   };
   root.innerHTML = M.header("", "") +
-    '<main class="vista"><div class="wrap portada"><h1>' + esc(M.DEMO.titulo || M.DEMO.nombre) + '</h1><div id="filtro" class="filtro">' + M.segmento("Filtrar por plataforma", FILTROS, filtro, (o) => ({ "data-f": o[0] })) + "</div>" +
+    '<main class="vista"><div class="wrap portada"><h1>' + esc(M.DEMO.titulo || M.DEMO.nombre) + '</h1><div class="fila-h"><div id="filtro" class="filtro">' + M.segmento("Filtrar por plataforma", FILTROS, filtro, (o) => ({ "data-f": o[0] })) + "</div>" +
+    '<div class="fila-fl" id="flechas" hidden>' + M.botonIcono(M.ICON.chevI, "Proyectos anteriores", { attrs: { "data-mover": "-1" } }) + M.botonIcono(M.ICON.chevD, "Proyectos siguientes", { attrs: { "data-mover": "1" } }) + "</div></div>" +
     '<div class="filas" id="grid"></div></div></main>';
   document.getElementById("filtro").addEventListener("click", (e) => { const b = e.target.closest("button[data-f]"); if (b) { filtro = b.dataset.f; pintar(); } });
   document.addEventListener("click", (e) => {
     const mv = e.target.closest("[data-mover]");
-    if (mv) { const f = mv.closest(".fila-p").querySelector(".carril"), t = f.querySelector(".tile"); f.scrollBy({ left: Number(mv.dataset.mover) * ((t ? t.offsetWidth : 300) + 16), behavior: "smooth" }); return; }
+    if (mv) { const f = document.querySelector(".carril"), t = f.querySelector(".tile"); f.scrollBy({ left: Number(mv.dataset.mover) * ((t ? t.offsetWidth : 300) + 16), behavior: "smooth" }); return; }
     const b = e.target.closest(".ent > .ent-btn"), l = b && b.nextElementSibling;
     cerrarMenus(l);
     if (!l) return;
