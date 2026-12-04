@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Proyectos · Demo</title>
-<link rel="stylesheet" href="motor/vendor/foundations/styles.css?v=1.15.1">
-<link rel="stylesheet" href="motor/vendor/foundations/components.css?v=1.15.1">
-<link rel="stylesheet" href="motor/tokens.css?v=1.15.1">
-<link rel="stylesheet" href="motor/marco.css?v=1.15.1">
+<link rel="stylesheet" href="motor/vendor/foundations/styles.css?v=1.15.2">
+<link rel="stylesheet" href="motor/vendor/foundations/components.css?v=1.15.2">
+<link rel="stylesheet" href="motor/tokens.css?v=1.15.2">
+<link rel="stylesheet" href="motor/marco.css?v=1.15.2">
 </head>
 <body class="marco">
 <div id="root"></div>
-<script src="proyectos/index.js?v=1.15.1"></script>
-<script src="motor/marco.js?v=1.15.1"></script>
+<script src="proyectos/index.js?v=1.15.2"></script>
+<script src="motor/marco.js?v=1.15.2"></script>
 <script>
 (() => {
   "use strict";
@@ -71,7 +71,7 @@
     return [...g].map(([fase, ps], i) => '<section class="fila-p" aria-labelledby="fila-t' + i + '"><div class="fila-h"><h2 id="fila-t' + i + '">' + esc(fase) +
       ' <span class="mu">' + ps.length + (ps.length === 1 ? " proyecto" : " proyectos") + '</span></h2><div class="fila-fl">' +
       M.botonIcono(M.ICON.chevI, "Anteriores en " + fase, { attrs: { "data-mover": "-1" } }) + M.botonIcono(M.ICON.chevD, "Siguientes en " + fase, { attrs: { "data-mover": "1" } }) +
-      '</div></div><div class="carril">' + ps.map(card).join("") + "</div></section>").join("");
+      '</div></div><div class="carril" style="--k: ' + ps.length + '">' + ps.map(card).join("") + "</div></section>").join("");
   };
   const flechas = () => document.querySelectorAll(".fila-p").forEach((s) => {
     const f = s.querySelector(".carril"), fl = s.querySelector(".fila-fl"), [a, b] = fl.querySelectorAll("button");

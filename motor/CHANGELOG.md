@@ -2,6 +2,10 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.15.2 · sin publicar
+
+- Portada: con menos proyectos que columnas, las tarjetas se estiran y ocupan el ancho disponible en vez de dejar un hueco a la derecha. Los avatares de rol pasan de 26 a 34 px. Una copia solo necesita `update-motor`.
+
 ## 1.15.1 · sin publicar
 
 - Portada más compacta: la página usa hasta 1440 px y las columnas se cuentan (4, 3, 2 o 1 según el ancho), así que las tarjetas que se ven entran completas y no queda una cortada en el borde. Tarjeta en tamaño medium, apps, versión y roles en una sola línea, «Entrar» en medium y «Docs pendientes» en una línea. Las flechas se apagan en los extremos de la fila. Una copia solo necesita `update-motor`.
