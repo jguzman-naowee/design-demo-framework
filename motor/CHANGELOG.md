@@ -2,6 +2,10 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.15.1 · sin publicar
+
+- Portada más compacta: la página usa hasta 1440 px y las columnas se cuentan (4, 3, 2 o 1 según el ancho), así que las tarjetas que se ven entran completas y no queda una cortada en el borde. Tarjeta en tamaño medium, apps, versión y roles en una sola línea, «Entrar» en medium y «Docs pendientes» en una línea. Las flechas se apagan en los extremos de la fila. Una copia solo necesita `update-motor`.
+
 ## 1.15.0 · sin publicar
 
 - Portada: los proyectos van en una fila por fase con scroll horizontal (flechas solo si hay más de los que caben), en tarjetas de ancho fijo con la previa en 16:10. Con muchos proyectos la página crece a lo ancho y no se desarma.

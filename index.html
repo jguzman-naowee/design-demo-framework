@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Proyectos · Demo</title>
-<link rel="stylesheet" href="motor/vendor/foundations/styles.css?v=1.15.0">
-<link rel="stylesheet" href="motor/vendor/foundations/components.css?v=1.15.0">
-<link rel="stylesheet" href="motor/tokens.css?v=1.15.0">
-<link rel="stylesheet" href="motor/marco.css?v=1.15.0">
+<link rel="stylesheet" href="motor/vendor/foundations/styles.css?v=1.15.1">
+<link rel="stylesheet" href="motor/vendor/foundations/components.css?v=1.15.1">
+<link rel="stylesheet" href="motor/tokens.css?v=1.15.1">
+<link rel="stylesheet" href="motor/marco.css?v=1.15.1">
 </head>
 <body class="marco">
 <div id="root"></div>
-<script src="proyectos/index.js?v=1.15.0"></script>
-<script src="motor/marco.js?v=1.15.0"></script>
+<script src="proyectos/index.js?v=1.15.1"></script>
+<script src="motor/marco.js?v=1.15.1"></script>
 <script>
 (() => {
   "use strict";
@@ -41,9 +41,9 @@
     return ops.map((o) => ({ r: o.r, app: apps.length > 1 ? o.a.nombre || o.a.id : "", href: url + "&app=" + encodeURIComponent(o.a.id) + "&rol=" + encodeURIComponent(o.r.id) }));
   };
   const entrar = (p, url, ops) => {
-    if (ops.length < 2) return M.boton("Entrar", { href: ops.length ? ops[0].href : url, clase: "ent-btn" });
+    if (ops.length < 2) return M.boton("Entrar", { href: ops.length ? ops[0].href : url, clase: "ent-btn", attrs: { "nwt-size": "medium" } });
     const id = "ent-" + p.id;
-    return '<div class="ent">' + M.boton("Entrar" + M.ICON.chev, { clase: "ent-btn", attrs: { "aria-haspopup": "menu", "aria-expanded": "false", "aria-controls": id } }) +
+    return '<div class="ent">' + M.boton("Entrar" + M.ICON.chev, { clase: "ent-btn", attrs: { "nwt-size": "medium", "aria-haspopup": "menu", "aria-expanded": "false", "aria-controls": id } }) +
       '<div class="ent-lista" id="' + id + '" role="menu" aria-label="Entrar a ' + esc(p.nombre) + ' como" hidden><p class="ent-t">Entrar como</p>' +
       ops.map((o) => '<a class="ent-op" role="menuitem" href="' + esc(o.href) + '"><span class="ava" aria-hidden="true">' + esc(o.r.ini || String(o.r.etiqueta || "").slice(0, 2)) + '</span><span class="ent-tx"><b>' + esc(o.r.etiqueta) + "</b>" +
         (o.app || o.r.desc ? "<small>" + esc(o.app || o.r.desc) + "</small>" : "") + "</span></a>").join("") + "</div></div>";
@@ -57,11 +57,11 @@
     const ks = M.plataformas(p), n = (p.apps || []).length, docs = ((p.docs || {}).fases || []).length, v = (((p.cambios || {}).versiones || [])[0] || {}).version, url = "proyecto/?p=" + encodeURIComponent(p.id);
     const ops = opciones(p, url), rs = [...new Map(ops.map((o) => [o.r.id, o.r])).values()];
     const quien = rs.length > 1 ? rs.length + " roles" : rs.length ? rs[0].etiqueta : "";
-    return '<article class="nwt-card tile" nwt-variant="quiet" nwt-size="large"><div class="nwt-card__body"><div class="nwt-card__header">' + vista(p) +
+    return '<article class="nwt-card tile" nwt-variant="quiet" nwt-size="medium"><div class="nwt-card__body"><div class="nwt-card__header">' + vista(p) +
       '<h3 class="titulo">' + esc(p.nombre) + "</h3>" + (p.descripcion ? '<p class="mu desc" title="' + esc(p.descripcion) + '">' + esc(p.descripcion) + "</p>" : "") + "</div>" +
-      '<div class="nwt-card__content"><div class="fila-meta">' + M.badges(ks) + M.insignia(n + (n === 1 ? " app" : " apps"), "neutral") + (v ? M.insignia("v" + esc(v), "neutral") : "") + "</div>" +
-      (rs.length ? '<div class="quien">' + avatares(rs) + '<span class="mu">' + esc(quien) + "</span></div>" : "") + "</div>" +
-      '<div class="nwt-card__footer">' + (docs ? '<a class="doc-l" href="' + url + '&v=docs">Documentación</a>' : '<span class="doc-p">Documentación pendiente</span>') +
+      '<div class="nwt-card__content"><div class="fila-meta">' + M.badges(ks) + M.insignia(n + (n === 1 ? " app" : " apps"), "neutral") + (v ? M.insignia("v" + esc(v), "neutral") : "") +
+      (rs.length ? '<span class="quien" title="' + esc(rs.map((r) => r.etiqueta).join(", ")) + '">' + avatares(rs) + '<span class="mu">' + esc(quien) + "</span></span>" : "") + "</div></div>" +
+      '<div class="nwt-card__footer">' + (docs ? '<a class="doc-l" href="' + url + '&v=docs">Documentación</a>' : '<span class="doc-p">Docs pendientes</span>') +
       entrar(p, url, ops) + "</div></div></article>";
   };
   /* Una fila por fase, en el orden en que aparecen; crece a lo ancho con scroll, no a lo alto. */
@@ -73,7 +73,12 @@
       M.botonIcono(M.ICON.chevI, "Anteriores en " + fase, { attrs: { "data-mover": "-1" } }) + M.botonIcono(M.ICON.chevD, "Siguientes en " + fase, { attrs: { "data-mover": "1" } }) +
       '</div></div><div class="carril">' + ps.map(card).join("") + "</div></section>").join("");
   };
-  const flechas = () => document.querySelectorAll(".fila-p").forEach((s) => { const f = s.querySelector(".carril"); s.querySelector(".fila-fl").hidden = f.scrollWidth <= f.clientWidth + 1; });
+  const flechas = () => document.querySelectorAll(".fila-p").forEach((s) => {
+    const f = s.querySelector(".carril"), fl = s.querySelector(".fila-fl"), [a, b] = fl.querySelectorAll("button");
+    fl.hidden = f.scrollWidth <= f.clientWidth + 1;
+    a.disabled = f.scrollLeft <= 1; b.disabled = f.scrollLeft + f.clientWidth >= f.scrollWidth - 1;
+    if (!f.dataset.oye) { f.dataset.oye = "1"; f.addEventListener("scroll", flechas, { passive: true }); }
+  });
   addEventListener("resize", flechas);
   const cerrarMenus = (salvo) => document.querySelectorAll(".ent-lista:not([hidden])").forEach((l) => { if (l !== salvo) { l.hidden = true; l.previousElementSibling.setAttribute("aria-expanded", "false"); } });
   const FILTROS = [["todos", "Todos"], ["web", "Web"], ["mobile", "Móvil"]];
@@ -88,12 +93,12 @@
     M.indicadores(f);
   };
   root.innerHTML = M.header("", "") +
-    '<main class="vista"><div class="wrap"><h1>' + esc(M.DEMO.titulo || M.DEMO.nombre) + '</h1><div id="filtro" class="filtro">' + M.segmento("Filtrar por plataforma", FILTROS, filtro, (o) => ({ "data-f": o[0] })) + "</div>" +
+    '<main class="vista"><div class="wrap portada"><h1>' + esc(M.DEMO.titulo || M.DEMO.nombre) + '</h1><div id="filtro" class="filtro">' + M.segmento("Filtrar por plataforma", FILTROS, filtro, (o) => ({ "data-f": o[0] })) + "</div>" +
     '<div class="filas" id="grid"></div></div></main>';
   document.getElementById("filtro").addEventListener("click", (e) => { const b = e.target.closest("button[data-f]"); if (b) { filtro = b.dataset.f; pintar(); } });
   document.addEventListener("click", (e) => {
     const mv = e.target.closest("[data-mover]");
-    if (mv) { const f = mv.closest(".fila-p").querySelector(".carril"), t = f.querySelector(".tile"); f.scrollBy({ left: Number(mv.dataset.mover) * ((t ? t.offsetWidth : 360) + 20), behavior: "smooth" }); return; }
+    if (mv) { const f = mv.closest(".fila-p").querySelector(".carril"), t = f.querySelector(".tile"); f.scrollBy({ left: Number(mv.dataset.mover) * ((t ? t.offsetWidth : 300) + 16), behavior: "smooth" }); return; }
     const b = e.target.closest(".ent > .ent-btn"), l = b && b.nextElementSibling;
     cerrarMenus(l);
     if (!l) return;

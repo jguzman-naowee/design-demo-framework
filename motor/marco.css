@@ -396,22 +396,28 @@ body.con-pnl .pnl-velo { opacity: .32; visibility: visible; pointer-events: auto
 .fila-h h2 .mu { margin-left: 6px; font-size: 15px; font-weight: var(--w-med); }
 .fila-fl { display: flex; gap: 4px; }
 .fila-fl[hidden] { display: none; }
-.carril { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 16px; margin: 0 -4px; scrollbar-width: thin; }
-.carril > .tile { flex: none; width: min(360px, 85vw); scroll-snap-align: start; position: relative; }
+/* Columnas contadas: las tarjetas que se ven entran completas; el resto queda a un scroll. */
+.portada { max-width: 1440px; }
+.carril { --n: 4; display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--n) - 1) * 16px) / var(--n)); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 12px; margin: 0 -4px; scrollbar-width: thin; }
+@media (max-width: 1180px) { .carril { --n: 3; } }
+@media (max-width: 880px) { .carril { --n: 2; } }
+@media (max-width: 580px) { .carril { --n: 1.15; } }
+.carril > .tile { min-width: 0; scroll-snap-align: start; position: relative; }
 .tile .nwt-card__body { height: 100%; }
-.tile .pv { height: auto; aspect-ratio: 16 / 10; }
+.tile .nwt-card__header { gap: 4px; }
+.tile .pv { height: auto; aspect-ratio: 16 / 10; margin-bottom: 8px; }
 .tile .pv--movil iframe { height: 450px; }
-.tile .titulo { font-size: 19px; }
-.tile .desc { margin: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tile .nwt-card__content { display: flex; flex-direction: column; gap: 10px; flex: 1; }
-.fila-meta { display: flex; flex-wrap: wrap; gap: 6px; }
-.quien { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.tile .titulo { font-size: 17px; }
+.tile .desc { margin: 0; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile .nwt-card__content { justify-content: flex-start; padding-block: 12px; }
+.fila-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.quien { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 13px; }
 .avas { display: flex; padding-left: 6px; }
 .avas .ava { margin-left: -6px; border: 2px solid var(--card); }
-.ava { flex: none; width: 28px; height: 28px; border-radius: var(--r-circulo); display: grid; place-items: center; background: var(--tint); color: var(--v-fuerte); font-size: 11px; font-weight: var(--w-bold); }
-.tile .nwt-card__footer { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ava { flex: none; width: 26px; height: 26px; border-radius: var(--r-circulo); display: grid; place-items: center; background: var(--tint); color: var(--v-fuerte); font-size: 11px; font-weight: var(--w-bold); }
+.tile .nwt-card__footer { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px; }
 .doc-l { min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; font-weight: var(--w-semi); color: var(--v-fuerte); }
-.doc-p { font-size: 13px; color: var(--mut); }
+.doc-p { min-width: 0; font-size: 13px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ent-btn { --naotech-button-width: auto; flex: none; }
 .ent-btn .nwt-button__content { gap: 6px; }
 .ent-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
