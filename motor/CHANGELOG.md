@@ -2,6 +2,10 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.15.4 · sin publicar
+
+- Portada: cuando el contenido pasaba del alto de la ventana no se podía bajar. El `#root` de `index.html` rompía el layout de alto fijo (cabecera + vista con scroll); ahora usa `display:contents`, como `proyecto/index.html`, y la vista scrollea con la cabecera fija arriba. Una copia solo necesita `update-motor`.
+
 ## 1.15.3 · sin publicar
 
 - Portada: con uno o dos proyectos la tarjeta ya no se estira a media página o a todo el ancho; la fila nunca tiene menos de 3 columnas en escritorio. La previa de una app móvil se escala al alto de la tarjeta, así se ve la pantalla entera del teléfono. Una copia solo necesita `update-motor`.
