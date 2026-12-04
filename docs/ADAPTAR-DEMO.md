@@ -65,7 +65,7 @@ cd <repo>/marco && RAIZ=.. npm run dev
 
 ## 6. GitHub Pages
 
-Publicar el repo completo, no solo `marco/`: la app y el marco deben salir del mismo origen. Con `RAIZ` el origen es local; en Pages es el del sitio. La app sigue abriéndose sola en su ruta de siempre. Publicar es otra aprobación (`ship-gate`).
+Publicar el repo completo, no solo `marco/`: la app y el marco deben salir del mismo origen. Con `RAIZ` el origen es local; en Pages es el del sitio. Pages sirve bajo `/<repo>/`: una app que use rutas absolutas (un export de Next, p. ej.) se construye con ese prefijo, y `npm run dev` lo acepta igual, así que se prueba en local con la misma URL. La app sigue abriéndose sola en su ruta de siempre. Publicar es otra aprobación (`ship-gate`).
 
 ## 7. Qué NO hacer
 

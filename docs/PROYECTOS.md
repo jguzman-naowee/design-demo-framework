@@ -238,7 +238,7 @@ scripts/                 dev, estado, registrar, cambio, new-demo, new-proyecto,
 
 | Comando | Hace |
 |---|---|
-| `npm run dev` | Servidor en `:8770`. `RAIZ=<carpeta>` sirve otra carpeta (p. ej. el repo que contiene al marco). Las apps con `proxy` se enrutan a su dev server. |
+| `npm run dev` | Servidor en `:8770`; al arrancar imprime la URL del marco y de cada app. Acepta el prefijo de Pages (`/<repo>/`), así que las URLs locales son las de Pages. `RAIZ=<carpeta>` sirve otra carpeta (p. ej. el repo que contiene al marco). Las apps con `proxy` se enrutan a su dev server. |
 | `npm run registrar` | Regenera `proyectos/index.js` y los índices del marco anterior; avisa de rutas rotas. |
 | `npm run cambio` | Anota cambios del proyecto y corta su versión (ver «Versión y cambios»). |
 | `npm run new-demo` | Crea una demo (ver `CREAR-DEMO.md`). |

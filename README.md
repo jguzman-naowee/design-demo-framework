@@ -12,7 +12,7 @@ shared/         base.css, logos                 scripts/      dev, estado, regis
 web/  mobile/   marco anterior: demos sueltas (apps/<id>/app.json)
 ```
 
-- **Correr:** `npm run dev` → http://localhost:8770 (`RAIZ=<carpeta>` sirve otra carpeta; casos con `?dev=1`).
+- **Correr:** `npm run dev` → http://localhost:8770 (imprime la URL de cada app; acepta el prefijo de Pages `/<repo>/`; `RAIZ=<carpeta>` sirve otra carpeta; casos con `?dev=1`).
 - **Registrar:** `npm run registrar` regenera `proyectos/index.js` y los índices de `web/` y `mobile/`; avisa de rutas rotas.
 - **Crear una demo:** `npm run new-demo -- <id> --nombre "Texto" --sdk stencil` (copia limpia; no hace push ni commit).
 - **Agregar a una copia:** `npm run new-proyecto -- <id> --nombre "X"` · `npm run new-app -- <proyecto> <app> --web <build>`.

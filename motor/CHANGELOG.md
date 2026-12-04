@@ -2,6 +2,11 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.13.4 · sin publicar
+
+- Servidor local: `npm run dev` acepta el prefijo de Pages (`/<repo>/`, del remoto `origin` o del nombre de la carpeta) y lo quita, así que las URLs locales son las mismas que en Pages y una foto exportada con ese prefijo se ve con estilos sin `RAIZ`. Sin prefijo sigue respondiendo igual.
+- Servidor local: al arrancar imprime la URL del marco y la de cada app de cada proyecto (Web / Móvil).
+
 ## 1.13.3 · sin publicar
 
 - Portada: el título sale de `demo.json → titulo` (o del nombre de la demo) en vez de un texto fijo heredado de otra demo.
