@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Proyectos · Demo</title>
-<link rel="stylesheet" href="motor/vendor/foundations/styles.css?v=1.14.2">
-<link rel="stylesheet" href="motor/vendor/foundations/components.css?v=1.14.2">
-<link rel="stylesheet" href="motor/tokens.css?v=1.14.2">
-<link rel="stylesheet" href="motor/marco.css?v=1.14.2">
+<link rel="stylesheet" href="motor/vendor/foundations/styles.css?v=1.15.0">
+<link rel="stylesheet" href="motor/vendor/foundations/components.css?v=1.15.0">
+<link rel="stylesheet" href="motor/tokens.css?v=1.15.0">
+<link rel="stylesheet" href="motor/marco.css?v=1.15.0">
 </head>
 <body class="marco">
 <div id="root"></div>
-<script src="proyectos/index.js?v=1.14.2"></script>
-<script src="motor/marco.js?v=1.14.2"></script>
+<script src="proyectos/index.js?v=1.15.0"></script>
+<script src="motor/marco.js?v=1.15.0"></script>
 <script>
 (() => {
   "use strict";
@@ -34,29 +34,54 @@
   };
   function escalarVistas() { document.querySelectorAll(".pv").forEach((v) => v.style.setProperty("--pv-esc", String(v.clientWidth / 1280))); }
   addEventListener("resize", escalarVistas);
-  /* Un botón de entrada por rol: cada uno abre su app con ese rol (DC-091). */
-  const entrar = (p, url) => {
-    const rs = p.roles || [], ops = [];
-    (p.apps || []).forEach((a) => { const ids = (a.web && a.web.roles) || (a.mobile && a.mobile.roles) || rs.map((r) => r.id); rs.filter((r) => ids.includes(r.id)).forEach((r) => ops.push([a.id, r])); });
-    if (!ops.length) return M.boton("Entrar", { href: url });
-    return ops.map((o) => M.boton("Entrar como " + esc(o[1].etiqueta), { href: url + "&app=" + encodeURIComponent(o[0]) + "&rol=" + encodeURIComponent(o[1].id), attrs: { "nwt-size": "medium" } })).join("");
+  /* Entrar: con un rol va directo; con varios abre «Entrar como» sobre la tarjeta. El rol nunca va en el botón. */
+  const opciones = (p, url) => {
+    const rs = p.roles || [], apps = p.apps || [], ops = [];
+    apps.forEach((a) => { const ids = (a.web && a.web.roles) || (a.mobile && a.mobile.roles) || rs.map((r) => r.id); rs.filter((r) => ids.includes(r.id)).forEach((r) => ops.push({ a, r })); });
+    return ops.map((o) => ({ r: o.r, app: apps.length > 1 ? o.a.nombre || o.a.id : "", href: url + "&app=" + encodeURIComponent(o.a.id) + "&rol=" + encodeURIComponent(o.r.id) }));
+  };
+  const entrar = (p, url, ops) => {
+    if (ops.length < 2) return M.boton("Entrar", { href: ops.length ? ops[0].href : url, clase: "ent-btn" });
+    const id = "ent-" + p.id;
+    return '<div class="ent">' + M.boton("Entrar" + M.ICON.chev, { clase: "ent-btn", attrs: { "aria-haspopup": "menu", "aria-expanded": "false", "aria-controls": id } }) +
+      '<div class="ent-lista" id="' + id + '" role="menu" aria-label="Entrar a ' + esc(p.nombre) + ' como" hidden><p class="ent-t">Entrar como</p>' +
+      ops.map((o) => '<a class="ent-op" role="menuitem" href="' + esc(o.href) + '"><span class="ava" aria-hidden="true">' + esc(o.r.ini || String(o.r.etiqueta || "").slice(0, 2)) + '</span><span class="ent-tx"><b>' + esc(o.r.etiqueta) + "</b>" +
+        (o.app || o.r.desc ? "<small>" + esc(o.app || o.r.desc) + "</small>" : "") + "</span></a>").join("") + "</div></div>";
+  };
+  const avatares = (rs) => {
+    const vis = rs.slice(0, 3).map((r) => '<span class="ava" title="' + esc(r.etiqueta) + '">' + esc(r.ini || String(r.etiqueta || "").slice(0, 2)) + "</span>");
+    if (rs.length > 3) vis.push('<span class="ava">+' + (rs.length - 3) + "</span>");
+    return '<span class="avas" aria-hidden="true">' + vis.join("") + "</span>";
   };
   const card = (p) => {
     const ks = M.plataformas(p), n = (p.apps || []).length, docs = ((p.docs || {}).fases || []).length, v = (((p.cambios || {}).versiones || [])[0] || {}).version, url = "proyecto/?p=" + encodeURIComponent(p.id);
-    return '<article class="nwt-card" nwt-variant="quiet" nwt-size="large"><div class="nwt-card__body"><div class="nwt-card__header">' + vista(p) +
-      '<h3 class="titulo">' + esc(p.nombre) + (p.fase ? M.insignia(esc(p.fase), "neutral", { variante: "loud" }) : "") + "</h3></div>" +
-      '<div class="nwt-card__content">' + (p.descripcion ? '<p class="mu">' + esc(p.descripcion) + "</p>" : "") +
-      '<div class="fila">' + M.badges(ks) + M.insignia(n + (n === 1 ? " app" : " apps"), "neutral") + (v ? M.insignia("v" + esc(v), "neutral") : "") + "</div></div>" +
-      '<div class="nwt-card__footer"><div class="entrar">' + entrar(p, url) + "</div>" +
-      (docs ? M.boton("Documentación", { href: url + "&v=docs", variante: "quiet" }) : M.boton("Sin documentación", { variante: "quiet", disabled: true })) +
-      "</div></div></article>";
+    const ops = opciones(p, url), rs = [...new Map(ops.map((o) => [o.r.id, o.r])).values()];
+    const quien = rs.length > 1 ? rs.length + " roles" : rs.length ? rs[0].etiqueta : "";
+    return '<article class="nwt-card tile" nwt-variant="quiet" nwt-size="large"><div class="nwt-card__body"><div class="nwt-card__header">' + vista(p) +
+      '<h3 class="titulo">' + esc(p.nombre) + "</h3>" + (p.descripcion ? '<p class="mu desc" title="' + esc(p.descripcion) + '">' + esc(p.descripcion) + "</p>" : "") + "</div>" +
+      '<div class="nwt-card__content"><div class="fila-meta">' + M.badges(ks) + M.insignia(n + (n === 1 ? " app" : " apps"), "neutral") + (v ? M.insignia("v" + esc(v), "neutral") : "") + "</div>" +
+      (rs.length ? '<div class="quien">' + avatares(rs) + '<span class="mu">' + esc(quien) + "</span></div>" : "") + "</div>" +
+      '<div class="nwt-card__footer">' + (docs ? '<a class="doc-l" href="' + url + '&v=docs">Documentación</a>' : '<span class="doc-p">Documentación pendiente</span>') +
+      entrar(p, url, ops) + "</div></div></article>";
   };
+  /* Una fila por fase, en el orden en que aparecen; crece a lo ancho con scroll, no a lo alto. */
+  const filas = (lista) => {
+    const g = new Map();
+    lista.forEach((p) => { const k = p.fase || "Proyectos"; if (!g.has(k)) g.set(k, []); g.get(k).push(p); });
+    return [...g].map(([fase, ps], i) => '<section class="fila-p" aria-labelledby="fila-t' + i + '"><div class="fila-h"><h2 id="fila-t' + i + '">' + esc(fase) +
+      ' <span class="mu">' + ps.length + (ps.length === 1 ? " proyecto" : " proyectos") + '</span></h2><div class="fila-fl">' +
+      M.botonIcono(M.ICON.chevI, "Anteriores en " + fase, { attrs: { "data-mover": "-1" } }) + M.botonIcono(M.ICON.chevD, "Siguientes en " + fase, { attrs: { "data-mover": "1" } }) +
+      '</div></div><div class="carril">' + ps.map(card).join("") + "</div></section>").join("");
+  };
+  const flechas = () => document.querySelectorAll(".fila-p").forEach((s) => { const f = s.querySelector(".carril"); s.querySelector(".fila-fl").hidden = f.scrollWidth <= f.clientWidth + 1; });
+  addEventListener("resize", flechas);
+  const cerrarMenus = (salvo) => document.querySelectorAll(".ent-lista:not([hidden])").forEach((l) => { if (l !== salvo) { l.hidden = true; l.previousElementSibling.setAttribute("aria-expanded", "false"); } });
   const FILTROS = [["todos", "Todos"], ["web", "Web"], ["mobile", "Móvil"]];
   const pintar = () => {
     const lista = P.filter((p) => filtro === "todos" || M.plataformas(p).includes(filtro));
     // La vista previa (1280 px) se escala al ancho real de cada tarjeta.
-    requestAnimationFrame(escalarVistas);
-    document.getElementById("grid").innerHTML = lista.map(card).join("") ||
+    requestAnimationFrame(() => { escalarVistas(); flechas(); });
+    document.getElementById("grid").innerHTML = lista.length ? filas(lista) :
       '<div class="vacia">' + M.vacio("Sin proyectos", "Crea uno con <code>proyecto.json</code>") + "</div>";
     const f = document.getElementById("filtro");
     M.activarSegmento(f, (b) => b.dataset.f === filtro);
@@ -64,8 +89,23 @@
   };
   root.innerHTML = M.header("", "") +
     '<main class="vista"><div class="wrap"><h1>' + esc(M.DEMO.titulo || M.DEMO.nombre) + '</h1><div id="filtro" class="filtro">' + M.segmento("Filtrar por plataforma", FILTROS, filtro, (o) => ({ "data-f": o[0] })) + "</div>" +
-    '<div class="grid" id="grid"></div></div></main>';
+    '<div class="filas" id="grid"></div></div></main>';
   document.getElementById("filtro").addEventListener("click", (e) => { const b = e.target.closest("button[data-f]"); if (b) { filtro = b.dataset.f; pintar(); } });
+  document.addEventListener("click", (e) => {
+    const mv = e.target.closest("[data-mover]");
+    if (mv) { const f = mv.closest(".fila-p").querySelector(".carril"), t = f.querySelector(".tile"); f.scrollBy({ left: Number(mv.dataset.mover) * ((t ? t.offsetWidth : 360) + 20), behavior: "smooth" }); return; }
+    const b = e.target.closest(".ent > .ent-btn"), l = b && b.nextElementSibling;
+    cerrarMenus(l);
+    if (!l) return;
+    l.hidden = !l.hidden; b.setAttribute("aria-expanded", String(!l.hidden));
+    if (!l.hidden) l.querySelector(".ent-op").focus();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const l = e.target.closest && e.target.closest(".ent");
+    cerrarMenus(null);
+    if (l) l.querySelector(".ent-btn").focus();
+  });
   pintar();
 })();
 </script>

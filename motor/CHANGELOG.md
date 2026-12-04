@@ -2,6 +2,13 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.15.0 · sin publicar
+
+- Portada: los proyectos van en una fila por fase con scroll horizontal (flechas solo si hay más de los que caben), en tarjetas de ancho fijo con la previa en 16:10. Con muchos proyectos la página crece a lo ancho y no se desarma.
+- Portada: un solo botón «Entrar». Con un rol entra directo; con varios abre «Entrar como» sobre la tarjeta, con cada rol y su app. Antes salía un botón por rol con el nombre adentro, que no cabía y desalineaba los pies.
+- Portada: la tarjeta muestra los roles como avatares («4 roles»), y la documentación pasa a enlace o a «Documentación pendiente» en texto, en vez de un botón deshabilitado. Una copia solo necesita `update-motor`.
+- Accesibilidad: pestañas de la barra, botones de icono de la barra, migas y documento llegan a 44 px de área de clic sin cambiar su dibujo (subido desde una copia, donde se había hecho dentro del motor).
+
 ## 1.14.2 · sin publicar
 
 - Caché: el `?v=` de `index.html` y `proyecto/index.html` estaba fijo (1.4.4 y 1.8.0), así que en Pages un navegador seguía sirviendo el motor viejo tras `update-motor`. Ahora `npm run registrar` lo iguala a `motor.json → version` en todos los archivos de esas páginas, incluidos los de foundations, que no lo llevaban. `update-motor`, `new-demo` y `npm run dev` ya lo corren, así que una copia queda sellada sola. Qué tiene que hacer una copia: solo `update-motor`.
