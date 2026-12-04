@@ -56,7 +56,7 @@ npm run check-sdk             # tiene que dar 0 errores
 
 1. Subir `version` en `motor/motor.json` según la tabla de versionado. Si es major, también `contrato`.
 2. Escribir la entrada `## X.Y.Z · <fecha o «sin publicar»>` en `motor/CHANGELOG.md`: qué cambió y qué tiene que hacer una copia.
-3. `npm run check-sdk` en 0 errores y `npm run registrar` sin avisos.
+3. `npm run check-sdk` en 0 errores y `npm run registrar` sin avisos. `registrar` también iguala el `?v=` de las páginas a la versión nueva; ese cambio va en el mismo commit.
 4. Jorge aprueba. El commit se prepara y se espera el sí (`ship-gate`).
 
 ### 3 · motor → demo (en cada copia)

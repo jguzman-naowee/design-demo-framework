@@ -2,6 +2,10 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.14.2 · sin publicar
+
+- Caché: el `?v=` de `index.html` y `proyecto/index.html` estaba fijo (1.4.4 y 1.8.0), así que en Pages un navegador seguía sirviendo el motor viejo tras `update-motor`. Ahora `npm run registrar` lo iguala a `motor.json → version` en todos los archivos de esas páginas, incluidos los de foundations, que no lo llevaban. `update-motor`, `new-demo` y `npm run dev` ya lo corren, así que una copia queda sellada sola. Qué tiene que hacer una copia: solo `update-motor`.
+
 ## 1.14.1 · sin publicar
 
 - La plantilla no cita proyectos reales: `RULES.md`, los docs y los comentarios del motor usan nombres genéricos (el ejemplo trabajado de `ADAPTAR-DEMO.md` ahora es una demo ficticia). Sin cambio de contrato ni de comportamiento; una copia solo necesita `update-motor` para recibir los textos.

@@ -105,6 +105,23 @@ function avisosSecciones(p, carpeta) {
 }
 
 /* Devuelve { demo, proyectos, avisos }. Los avisos no frenan: el marco los muestra vacíos antes que romperse. */
+/* El ?v= de las páginas sigue a motor.json → version; sin eso el navegador sirve el motor viejo tras update-motor. */
+export function sellarVersion(dir = base) {
+  const mj = join(dir, "motor", "motor.json");
+  let v = null;
+  try { v = JSON.parse(readFileSync(mj, "utf8")).version; } catch { return []; }
+  if (!v) return [];
+  const re = /(<(?:script|link)\b[^>]*\b(?:src|href)="[^"?]+)\?v=[^"]*"/g;
+  const hechos = [];
+  for (const f of ["index.html", "proyecto/index.html"]) {
+    const ruta = join(dir, f);
+    if (!existsSync(ruta)) continue;
+    const antes = readFileSync(ruta, "utf8"), despues = antes.replace(re, "$1?v=" + v + '"');
+    if (despues !== antes) { writeFileSync(ruta, despues); hechos.push(f); }
+  }
+  return hechos;
+}
+
 export function registrarProyectos(dir = base, escribir = true) {
   const avisos = [];
   const archivoDemo = join(dir, "demo.json");
@@ -153,12 +170,14 @@ export function registrarProyectos(dir = base, escribir = true) {
   }
   if (escribir) mkdirSync(raiz, { recursive: true });
   if (escribir) writeFileSync(join(raiz, "index.js"), "/* Generado por scripts/registrar.mjs: no editar a mano. */\nwindow.DEMO = " + JSON.stringify(demo, null, 2) + ";\nwindow.PROYECTOS = " + JSON.stringify(proyectos, null, 2) + ";\n");
-  return { demo, proyectos, avisos };
+  const sellos = escribir ? sellarVersion(dir) : [];
+  return { demo, proyectos, avisos, sellos };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const sf of ["mobile", "web"]) console.log(sf + ": " + registrar(sf).map((a) => a.id).join(", "));
-  const { proyectos, avisos } = registrarProyectos();
+  const { proyectos, avisos, sellos } = registrarProyectos();
+  if (sellos.length) console.log("?v= actualizado: " + sellos.join(", "));
   console.log("proyectos: " + (proyectos.map((p) => p.id).join(", ") || "(ninguno)"));
   for (const a of avisos) console.log("  aviso · " + a);
 }
