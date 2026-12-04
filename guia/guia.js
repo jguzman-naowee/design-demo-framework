@@ -51,12 +51,18 @@
         '<li><a href="#/d/' + esc(d.id) + '"' + (d.id === actual ? ' aria-current="page"' : "") + ">" + esc(d.titulo) + "</a></li>").join("") + "</ul>" : "";
     }).join("") + "</nav></details>";
 
-  const marco = (actual, cuerpo) => {
-    root.innerHTML = cabecera() + '<main class="vista" id="vista" tabindex="-1"><div class="guia">' + lateral(actual) + '<div class="guia-main">' + cuerpo + "</div></div></main>";
-    const det = root.querySelector(".lat"), ancho = matchMedia("(min-width: 900px)");
+  const marco = (actual, cuerpo, o) => {
+    o = o || {};
+    const antes = root.querySelector(".col-lat"), st = antes ? antes.scrollTop : 0;
+    root.innerHTML = cabecera() + '<main class="vista guia sin-toc" id="vista"><aside class="col col-lat">' + lateral(actual) + '</aside>' +
+      '<div class="col col-main' + (o.ancho ? " col-main--ancho" : "") + '" id="cont" tabindex="-1">' + cuerpo + '</div><aside class="col col-toc" id="toc" aria-label="En esta página"></aside></main>';
+    const lat = root.querySelector(".col-lat"), det = root.querySelector(".lat"), ancho = matchMedia("(min-width: 900px)");
     const ajustar = () => { det.open = ancho.matches; };
     ajustar();
     ancho.addEventListener("change", ajustar);
+    lat.scrollTop = st;
+    const act = lat.querySelector('[aria-current="page"]');
+    if (act && ancho.matches) act.scrollIntoView({ block: "nearest" });
   };
 
   /* ── Inicio ── */
@@ -100,7 +106,7 @@
       '<div class="gb"><div class="nwt-searchbox" nwt-size="large"><div class="nwt-input-box"><div class="nwt-input-box__content"><div class="nwt-input-box__control"><div class="nwt-searchbox__container">' +
       '<input class="nwt-searchbox__input" id="q" type="search" placeholder="Buscar en toda la guía" aria-label="Buscar en toda la guía" autocomplete="off" value="' + esc(consulta) + '">' +
       '</div></div></div></div></div><div id="estados" class="filtro">' + M.segmento("Filtrar por estado", ESTADOS, filtro, (o) => ({ "data-e": o[0] })) + "</div></div>" +
-      '<div id="lista" aria-live="polite"></div>');
+      '<div id="lista" aria-live="polite"></div>', { ancho: true });
     const q = document.getElementById("q"), est = document.getElementById("estados");
     q.addEventListener("input", () => { consulta = q.value; clearTimeout(inicio.t); inicio.t = setTimeout(pintarLista, 150); });
     est.addEventListener("click", (e) => {
@@ -140,7 +146,104 @@
       c.replaceWith(a);
       a.appendChild(c);
     });
-    return t.innerHTML;
+    /* Las casillas de una lista de tareas se vuelven marcables y su texto es la etiqueta. */
+    t.content.querySelectorAll('li > input[type="checkbox"]').forEach((c, i) => {
+      const li = c.parentElement, lb = document.createElement("label"), tx = document.createElement("span");
+      c.removeAttribute("disabled");
+      c.dataset.i = String(i);
+      [].slice.call(li.childNodes).forEach((n) => { if (n !== c) tx.appendChild(n); });
+      lb.appendChild(c);
+      lb.appendChild(tx);
+      li.appendChild(lb);
+      li.classList.add("tarea");
+    });
+    return t.content;
+  };
+
+  /* Parte el documento en portada (título y primer párrafo) y secciones (una por «##»). */
+  const estructurar = (frag, d) => {
+    const ns = [].slice.call(frag.childNodes).filter((n) => n.nodeType === 1);
+    const i1 = ns.findIndex((n) => n.nodeName === "H1");
+    const titulo = i1 >= 0 ? ns[i1].textContent.trim() : d.titulo;
+    const secs = [];
+    let cur = { t: "", nodos: i1 > 0 ? ns.slice(0, i1) : [] };
+    const resto = i1 >= 0 ? ns.slice(i1 + 1) : ns;
+    const lead = resto.length && resto[0].nodeName === "P" ? resto.shift() : null;
+    resto.forEach((n) => {
+      if (n.nodeName === "H2") { if (cur.t || cur.nodos.length) secs.push(cur); cur = { t: n.textContent.trim(), nodos: [] }; } else cur.nodos.push(n);
+    });
+    if (cur.t || cur.nodos.length) secs.push(cur);
+    return { titulo, lead, secs };
+  };
+
+  const montar = (ST) => {
+    const art = document.createElement("article");
+    art.className = "prosa";
+    art.id = "art";
+    ST.secs.forEach((s, k) => {
+      const sec = document.createElement("section"), cuerpo = document.createElement("div");
+      sec.className = "sec" + (s.t ? "" : " sec--sinh");
+      sec.id = "s" + k;
+      if (s.t) { const h = document.createElement("h2"); h.textContent = s.t; sec.appendChild(h); }
+      cuerpo.className = "sec-b";
+      s.nodos.forEach((n) => cuerpo.appendChild(n));
+      sec.appendChild(cuerpo);
+      art.appendChild(sec);
+    });
+    art.querySelectorAll("h3").forEach((h, j) => { h.id = "h" + j; });
+    return art;
+  };
+
+  /* «En esta página»: títulos de sección y, si no son muchos, los «###». Marca el que se está leyendo. */
+  const indice = (art, d) => {
+    const toc = document.getElementById("toc"), cont = document.getElementById("cont"), vista = document.getElementById("vista");
+    const hs = [].slice.call(art.querySelectorAll(".sec > h2, h3"));
+    const h3s = hs.filter((h) => h.nodeName === "H3").length, lista = hs.filter((h) => h.nodeName === "H2" || h3s <= 20);
+    if (!toc || lista.length < 2) return;
+    vista.classList.remove("sin-toc");
+    toc.innerHTML = '<div class="toc"><p class="toc-t">En esta página</p><ul>' + lista.map((h) => {
+      const id = h.nodeName === "H2" ? h.parentNode.id : h.id;
+      return '<li class="' + (h.nodeName === "H3" ? "n2" : "n1") + '"><a href="#/d/' + esc(d.id) + '" data-ir="' + id + '">' + esc(h.textContent) + "</a></li>";
+    }).join("") + "</ul></div>";
+    const ancla = (a) => document.getElementById(a.dataset.ir), reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    toc.addEventListener("click", (e) => {
+      const a = e.target.closest("a[data-ir]");
+      if (!a) return;
+      e.preventDefault();
+      ancla(a).scrollIntoView({ block: "start", behavior: reducir ? "auto" : "smooth" });
+    });
+    const enlaces = [].slice.call(toc.querySelectorAll("a[data-ir]"));
+    let raf = 0;
+    const calcular = () => {
+      raf = 0;
+      const tope = cont.getBoundingClientRect().top + 96;
+      let act = enlaces[0];
+      enlaces.forEach((a) => { if (ancla(a).getBoundingClientRect().top <= tope) act = a; });
+      enlaces.forEach((a) => { if (a === act) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+    };
+    cont.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(calcular); }, { passive: true });
+    calcular();
+  };
+
+  /* Marcas por documento, solo en este navegador. El almacenamiento puede faltar: no es obligatorio. */
+  const clave = (d) => "guia:marcas:" + d.id;
+  const leerMarcas = (d) => { try { return JSON.parse(localStorage.getItem(clave(d)) || "[]"); } catch (e) { return []; } };
+  const guardarMarcas = (d, l) => { try { localStorage.setItem(clave(d), JSON.stringify(l)); } catch (e) { /* sin almacenamiento */ } };
+  const activarMarcas = (art, d) => {
+    const cs = [].slice.call(art.querySelectorAll('input[type="checkbox"][data-i]'));
+    if (!cs.length) return;
+    const barra = document.createElement("div");
+    barra.className = "prog";
+    art.parentNode.insertBefore(barra, art);
+    const pintar = () => {
+      const n = cs.filter((c) => c.checked).length;
+      barra.innerHTML = '<span aria-live="polite"><b>' + n + "</b> de " + cs.length + " marcados</span>" + M.boton("Reiniciar", { variante: "quiet", attrs: { "data-reiniciar": "1" } });
+    };
+    const ya = new Set(leerMarcas(d));
+    cs.forEach((c) => { c.checked = ya.has(c.dataset.i); });
+    art.addEventListener("change", (e) => { if (e.target.matches('input[data-i]')) { guardarMarcas(d, cs.filter((c) => c.checked).map((c) => c.dataset.i)); pintar(); } });
+    barra.addEventListener("click", (e) => { if (e.target.closest("[data-reiniciar]")) { cs.forEach((c) => { c.checked = false; }); guardarMarcas(d, []); pintar(); } });
+    pintar();
   };
 
   const vecinos = (d) => {
@@ -151,31 +254,31 @@
 
   const leer = async (d) => {
     document.title = d.titulo + " · " + CAT.titulo;
-    const g = grupoDe(d.grupo);
-    const encabezado = M.migas([["Guía", "#/"], [d.titulo, "#/d/" + d.id]]) +
-      '<p class="fila meta">' + M.insignia(esc(g.titulo), "secondary") + badgeEstado(d) + badgeViaja(d) + '<span class="mu">Fuente: <code>' + esc(rutaRepo(d)) + "</code></span></p>";
+    const g = grupoDe(d.grupo), migas = M.migas([["Guía", "#/"], [d.titulo, "#/d/" + d.id]]);
+    const meta = '<p class="fila meta">' + M.insignia(esc(g.titulo), "secondary") + badgeEstado(d) + badgeViaja(d) + '<span class="mu">Fuente: <code>' + esc(rutaRepo(d)) + "</code></span></p>";
+    const hero = (titulo, lead, extra) => '<header class="hero">' + meta + "<h1>" + esc(titulo) + "</h1>" + (lead || "") + (extra || "") + "</header>";
     if (d.tipo === "html") {
-      marco(d.id, encabezado + '<article class="prosa"><h1>' + esc(d.titulo) + "</h1><p>" + esc(d.resumen) + "</p>" +
-        M.boton("Abrir página ↗", { href: d.archivo, attrs: { target: "_blank", rel: "noopener" } }) + "</article>" + vecinos(d));
+      marco(d.id, migas + hero(d.titulo, '<p class="lead">' + esc(d.resumen) + "</p>", '<p class="cuenta">' + M.boton("Abrir página ↗", { href: d.archivo, attrs: { target: "_blank", rel: "noopener" } }) + "</p>") + vecinos(d));
       return;
     }
-    marco(d.id, encabezado + '<article class="prosa" id="art" aria-busy="true"></article>' + vecinos(d));
+    marco(d.id, migas + '<div id="hero"></div><div id="art" aria-busy="true"></div>' + vecinos(d));
     try {
-      const html = procesar(await texto(d), d);
-      const art = document.getElementById("art");
-      if (art) { art.innerHTML = html; art.removeAttribute("aria-busy"); }
+      const ST = estructurar(procesar(await texto(d), d), d), art = montar(ST), ph = document.getElementById("art");
+      if (!ph) return;
+      const n = ST.secs.filter((s) => s.t).length;
+      document.getElementById("hero").outerHTML = hero(ST.titulo || d.titulo, ST.lead ? '<p class="lead">' + ST.lead.innerHTML + "</p>" : "", n > 1 ? '<p class="cuenta">' + n + " secciones</p>" : "");
+      ph.replaceWith(art);
+      activarMarcas(art, d);
+      indice(art, d);
     } catch (e) {
-      const art = document.getElementById("art");
-      if (art) art.innerHTML = M.vacio("No se pudo leer el documento", "<code>" + esc(d.archivo) + "</code> no respondió.");
+      const ph = document.getElementById("art");
+      if (ph) ph.innerHTML = M.vacio("No se pudo leer el documento", "<code>" + esc(d.archivo) + "</code> no respondió.");
     }
   };
 
   const ruta = () => {
     const m = /^#\/d\/([^/]+)/.exec(location.hash), d = m && docDe(decodeURIComponent(m[1]));
     if (d) leer(d); else if (m) { marco("", M.vacio("Página no encontrada", "No hay un documento con ese id. Vuelve al <a href=\"#/\">inicio</a>.")); } else inicio();
-    window.scrollTo(0, 0);
-    const v = document.getElementById("vista");
-    if (v) v.scrollTop = 0;
   };
 
   Promise.all([traer(new URL("catalogo.json", BASE), "json"), traer(new URL("../motor/motor.json", BASE), "json").catch(() => null)])

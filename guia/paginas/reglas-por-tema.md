@@ -53,22 +53,6 @@ Tres formas de cumplimiento:
 | 21 | Solo foundations y clases `nwt-*` | Script: `check-sdk` (0 errores). No escanea `guia/`: se revisa a mano |
 | 25 | El panel de la demo es el único centralizador | Marco; que la app oculte su panel con `?marco=1`: Revisión |
 
-## Checklist de cierre de una copia
+## Antes de cerrar
 
-Es el que usa la skill `montar-demo`. Lo que no es de script se comprueba a ojo.
-
-| Verificar | Cómo |
-|---|---|
-| `registrar` sin avisos | `npm run registrar` |
-| `check-sdk` en 0 errores | `npm run check-sdk` |
-| Motor al día | `npm run estado` → `motor: … al día` |
-| Las vistas abren | Portada, Demo, Casos, Roles, Documentación, Cambios |
-| Versión inicial | `npm run cambio -- <id> nuevo "…"` y `cerrar` → v0.1.0 |
-| SDK decidido | Cada app con `sdk`; `registrar` sin «falta sdk» |
-| Selector de plataforma correcto | Solo con web y móvil; insignia fija si no |
-| Público visible | Aparece en «Ver como» aunque no esté en `roles` |
-| Barra de una línea | Sin saltos a 1280 ni a 768 |
-| Casos con `falta` | Cada caso la declara; el paso fallido da mensaje claro |
-| Docs con fases | Las pestañas abren y `actual` está marcada |
-| Datos y tenant | Datos ficticios; nada hardcodeado a un tenant |
-| Accesibilidad | Objetivos ≥ 44 px, foco visible, `aria-live` en el paso |
+La lista para marcar punto por punto, con qué correr y qué mirar a mano, está en el [Checklist de corrida](#/d/checklist).

@@ -19,6 +19,7 @@
 
     { "id": "reglas", "grupo": "reglas", "titulo": "Reglas del marco", "resumen": "Las 25 reglas, con su texto completo.", "archivo": "../RULES.md", "estado": "vigente" },
     { "id": "reglas-por-tema", "grupo": "reglas", "titulo": "Reglas por tema y verificación", "resumen": "Las reglas agrupadas y qué las comprueba: un script, el propio marco o la revisión de quien cierra.", "archivo": "paginas/reglas-por-tema.md", "estado": "vigente" },
+    { "id": "checklist", "grupo": "reglas", "titulo": "Checklist de corrida", "resumen": "Lista para marcar antes de cerrar o adaptar: qué correr, qué revisar a mano y qué suele escaparse.", "archivo": "paginas/checklist.md", "estado": "vigente" },
     { "id": "sdk", "grupo": "reglas", "titulo": "Estilo estricto con foundations", "resumen": "Cada pieza del marco frente a su clase o token del SDK, y cómo se sincroniza y verifica.", "archivo": "../docs/SDK.md", "estado": "vigente" },
 
     { "id": "proyectos", "grupo": "referencia", "titulo": "Contrato de proyecto.json", "resumen": "Todos los campos, las vistas, el panel, los casos, la documentación y los cambios.", "archivo": "../docs/PROYECTOS.md", "estado": "vigente" },
