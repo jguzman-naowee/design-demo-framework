@@ -205,7 +205,7 @@
       let h = "";
       if (v.web) h += '<div class="surf" data-surf="web">' + cap(cmp ? "Escritorio" : "Web", "web") + ifr("web") + "</div>";
       if (cmp) h += '<div class="surf" data-surf="web" data-sec style="width:375px">' + cap("375", "web") + ifr("web", "375") + "</div>";
-      if (v.mobile) h += '<div class="phone"><div class="surf" data-surf="mobile">' + cap("Móvil", "mobile") + ifr("mobile") + "</div></div>";
+      if (v.mobile) h += '<div class="phone"><div class="surf" data-surf="mobile">' + cap("Móvil", "mobile") + M.TEL.sup + '<div class="tel-vp">' + ifr("mobile") + "</div>" + M.TEL.inf + "</div></div>";
       st.innerHTML = h || M.vacio("Sin pantallas");
       frames().forEach((fr) => fr.addEventListener("load", () => {
         try { fr.contentDocument.addEventListener("keydown", atajo); } catch (e) { /* otro origen */ }

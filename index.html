@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Proyectos · Demo</title>
-<link rel="stylesheet" href="motor/vendor/foundations/styles.css?v=1.16.1">
-<link rel="stylesheet" href="motor/vendor/foundations/components.css?v=1.16.1">
-<link rel="stylesheet" href="motor/tokens.css?v=1.16.1">
-<link rel="stylesheet" href="motor/marco.css?v=1.16.1">
+<link rel="stylesheet" href="motor/vendor/foundations/styles.css?v=1.17.1">
+<link rel="stylesheet" href="motor/vendor/foundations/components.css?v=1.17.1">
+<link rel="stylesheet" href="motor/tokens.css?v=1.17.1">
+<link rel="stylesheet" href="motor/marco.css?v=1.17.1">
 </head>
 <body class="marco">
 <div id="root" style="display:contents"></div>
-<script src="proyectos/index.js?v=1.16.1"></script>
-<script src="motor/marco.js?v=1.16.1"></script>
+<script src="proyectos/index.js?v=1.17.1"></script>
+<script src="motor/marco.js?v=1.17.1"></script>
 <script>
 (() => {
   "use strict";
@@ -33,12 +33,8 @@
     const ifr = '<iframe src="' + esc(u.href) + '" title="Vista previa de ' + esc(p.nombre) + '" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>';
     return '<a class="pv' + (movil ? " pv--movil" : "") + '" href="proyecto/?p=' + encodeURIComponent(p.id) + '" aria-label="Entrar a ' + esc(p.nombre) + '">' + (movil ? telefono(ifr) : ifr) + "</a>";
   };
-  /* El mismo teléfono del visor móvil (isla, barra de estado e indicador de inicio), a 390×844. */
-  const telefono = (ifr) => '<span class="tel" aria-hidden="true"><span class="tel-pant"><span class="tel-sbar"><span>9:30</span><span class="tel-isla"></span><span class="tel-ind">' +
-    '<svg viewBox="0 0 18 12" width="18" height="12"><path d="M1 9h2.4v2H1zM5.2 6.5h2.4V11H5.2zM9.4 4h2.4v7H9.4zM13.6 1h2.4v10h-2.4z" fill="currentColor"/></svg>' +
-    '<svg viewBox="0 0 16 12" width="16" height="12"><path d="M8 11.2 5.6 8.6a3.4 3.4 0 0 1 4.8 0L8 11.2zM3.7 6.3a6.1 6.1 0 0 1 8.6 0l-1.2 1.3a4.3 4.3 0 0 0-6.2 0L3.7 6.3zM1.3 3.8a9.5 9.5 0 0 1 13.4 0l-1.2 1.3a7.7 7.7 0 0 0-11 0L1.3 3.8z" fill="currentColor"/></svg>' +
-    '<svg viewBox="0 0 26 12" width="26" height="12"><rect x=".6" y=".6" width="21.8" height="10.8" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2.2" y="2.2" width="16" height="7.6" rx="1.6" fill="currentColor"/></svg>' +
-    '</span></span><span class="tel-vp">' + ifr + '</span><span class="tel-hbar"><span></span></span></span></span>';
+  /* El mismo teléfono del visor móvil (barras de Marco.TEL), a 390×844. */
+  const telefono = (ifr) => '<span class="tel" aria-hidden="true"><span class="tel-pant">' + M.TEL.sup + '<span class="tel-vp">' + ifr + "</span>" + M.TEL.inf + "</span></span>";
   /* Web: al ancho de la tarjeta. Móvil: el teléfono entero (414×868 con marco) al alto de la previa. */
   function escalarVistas() { document.querySelectorAll(".pv").forEach((v) => v.style.setProperty("--pv-esc", String(v.classList.contains("pv--movil") ? (v.clientHeight - 16) / 868 : v.clientWidth / 1280))); }
   addEventListener("resize", escalarVistas);

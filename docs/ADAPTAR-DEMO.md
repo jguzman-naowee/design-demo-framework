@@ -53,6 +53,7 @@ Todos son opcionales. Sin ellos el marco funciona con menos comodidad.
 | Ocultar el panel propio si llega `?marco=1` | Que el panel del marco sea el único (regla 25). «Abrir en pestaña nueva» no manda el parámetro: la app sola sigue con su panel. |
 | `parent.postMessage({ type: "demo-sim", grupos: [{ id, etiqueta, valor, opciones: [{ valor, etiqueta }] }] }, "*")` | Controles de simulación de la pantalla en el panel. El marco responde `{ type: "demo-sim-set", id, valor }` y pide el estado con `{ type: "demo-sim-get" }`; una pantalla sin simulación manda `grupos: []`. |
 | `parent.postMessage({ demo: "abrir-panel" }, "*")` | Que la app abra Configuraciones. |
+| `data-barra-estado="claro"` en `<html>` o `<body>` | Iconos y hora blancos en la barra de estado del teléfono (por defecto, oscuros). La barra toma el fondo del `<body>` de la app. La app no dibuja su propia barra: el marco ya la trae. |
 
 ## 5. Correr
 

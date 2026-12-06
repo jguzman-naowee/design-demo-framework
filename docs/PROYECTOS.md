@@ -65,6 +65,7 @@ Es la única fuente del proyecto. El marco no lee nada más.
 | `nombre` | sí | Título del proyecto. |
 | `fase` | no | Píldora en la tarjeta. |
 | `etiqueta` | no | Cliente o vertical. |
+| `orden` | no | Entero: lugar en la portada (1 primero). Sin él, el proyecto va después de los que lo traen, por nombre de carpeta. |
 | `descripcion` | no | Texto corto de la tarjeta. |
 | `roles[]` | no | Catálogo único. Cada uno: `id`, `etiqueta`, `ini?` (iniciales), `desc?`, `puede?` (ids de `capacidades`). |
 | `capacidades[]` | no | Catálogo de lo que un rol puede: `id`, `etiqueta`. |

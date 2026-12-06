@@ -2,6 +2,18 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.17.1 · sin publicar
+
+- Portada: `proyecto.json → orden` (entero) fija el lugar de cada tarjeta; sin él, el proyecto va después, por nombre de carpeta, como hasta ahora. Opcional y sin cambio de contrato. Viene de una copia que lo había hecho dentro de su motor como 1.17.0; por eso la plantilla salta a 1.17.1, para que esa copia reciba también 1.16.2 y 1.16.3. Qué tiene que hacer una copia: solo `update-motor`, y después `orden` en los `proyecto.json` que quiera ordenar.
+
+## 1.16.3 · sin publicar
+
+- Demo: la barra de estado del teléfono respeta lo que pide la app. Con `data-barra-estado="claro"` en su `<html>` o `<body>` (se observa y puede cambiar por pantalla), la hora y los iconos pasan a blanco; sin él, oscuros. La barra toma el fondo del `<body>` (o `<html>`) de la app para verse continua con ella; con iconos claros y sin fondo legible, usa el chasis. Funciona en el visor y en la previa de la portada. Qué tiene que hacer una copia: solo `update-motor`; una app que antes pintaba su propia barra la quita (el marco ya la trae) y, si tiene portada oscura, declara `data-barra-estado="claro"` y fondo en `<body>`.
+
+## 1.16.2 · sin publicar
+
+- Demo: el teléfono de la vista del proyecto lleva las barras del visor móvil (estado con isla arriba, indicador de inicio abajo) y la app ocupa el alto entre ellas, como en un teléfono real. Al presentar se ocultan. Las barras viven en `Marco.TEL` y la portada usa las mismas. Una copia solo necesita `update-motor`.
+
 ## 1.16.1 · sin publicar
 
 - Portada: la previa de una app móvil va dentro del mismo teléfono del visor (isla, barra de estado e indicador de inicio), entero y escalado al alto de la tarjeta. Una copia solo necesita `update-motor`.

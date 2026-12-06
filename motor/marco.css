@@ -92,6 +92,9 @@ code { padding: 1px 6px; border-radius: var(--r-sm); background: var(--bg); font
 .surf iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--card); }
 .phone { flex: 0 0 auto; align-self: center; height: min(100%, 868px); aspect-ratio: 414/868; padding: 12px; border-radius: calc(var(--r-xl) * 2.2); background: var(--chasis); box-shadow: var(--sombra-3); }
 .phone .surf { width: 100%; height: 100%; border: 0; border-radius: calc(var(--r-xl) * 1.7); box-shadow: none; }
+/* Con barras de estado e inicio, el iframe ocupa solo el alto que queda entre ellas. */
+.phone .surf { display: flex; flex-direction: column; }
+.phone .surf .tel-vp { flex: 1; min-height: 0; }
 .cap { position: absolute; top: 6px; left: 8px; z-index: 1; pointer-events: none; }
 
 /* Foco y cursor del recorrido (propios) */
@@ -300,6 +303,7 @@ body.presentando .stage { padding: 0; gap: 0; background: none; }
 body.presentando .stage > :not(:first-child) { display: none; }
 body.presentando .stage > :first-child { flex: 1 1 0; width: auto !important; height: auto; max-width: none; align-self: stretch; aspect-ratio: auto; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; }
 body.presentando .phone .surf { border-radius: 0; }
+body.presentando .phone .tel-sbar, body.presentando .phone .tel-hbar { display: none; }
 body.presentando .cap { display: none; }
 .presentar-ctl { position: fixed; right: 16px; bottom: 16px; z-index: calc(var(--naotech-z-drawer) - 1); display: flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); box-shadow: var(--sombra-3); opacity: .4; transition: opacity .2s ease; }
 .presentar-ctl:hover, .presentar-ctl:focus-within { opacity: 1; }
@@ -409,9 +413,13 @@ body.con-pnl .pnl-velo { opacity: .32; visibility: visible; pointer-events: auto
 .pv .tel { position: absolute; top: 8px; left: 50%; width: 414px; height: 868px; padding: 12px; box-sizing: border-box; border-radius: var(--r-xl); background: var(--ink); box-shadow: var(--sombra-2); transform: translateX(-50%) scale(var(--pv-esc, .2)); transform-origin: 50% 0; }
 .tel-pant { display: flex; flex-direction: column; width: 100%; height: 100%; border-radius: var(--r-lg); overflow: hidden; background: var(--card); }
 .tel-sbar { position: relative; flex: none; height: 44px; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; color: var(--ink); font-size: 16px; font-weight: var(--w-semi); }
+/* Barra del teléfono continua con la app: toma su fondo (--tel-fondo); con iconos claros y sin fondo legible, el chasis. */
+.tel-sbar { background: var(--tel-fondo, transparent); }
+[data-estado="claro"] > .tel-sbar { color: var(--blanco); background: var(--tel-fondo, var(--chasis)); }
 .tel-isla { position: absolute; top: 9px; left: 50%; width: 112px; height: 32px; transform: translateX(-50%); border-radius: var(--r-pill); background: var(--ink); }
 .tel-ind { display: flex; align-items: center; gap: 5px; }
 .tel-vp { position: relative; flex: 1; min-height: 0; }
+.tel-vp iframe { display: block; width: 100%; height: 100%; border: 0; }
 .pv .tel-vp iframe { position: static; width: 100%; height: 100%; transform: none; }
 .tel-hbar { flex: none; height: 26px; display: flex; align-items: center; justify-content: center; }
 .tel-hbar span { width: 134px; height: 5px; border-radius: var(--r-pill); background: var(--ink); }

@@ -168,6 +168,8 @@ export function registrarProyectos(dir = base, escribir = true) {
       proyectos.push(p);
     }
   }
+  /* Portada: primero los que traen «orden» (de menor a mayor); el resto, por carpeta (Array.sort es estable). */
+  proyectos.sort((x, y) => (Number.isFinite(x.orden) ? x.orden : Infinity) - (Number.isFinite(y.orden) ? y.orden : Infinity) || 0);
   if (escribir) mkdirSync(raiz, { recursive: true });
   if (escribir) writeFileSync(join(raiz, "index.js"), "/* Generado por scripts/registrar.mjs: no editar a mano. */\nwindow.DEMO = " + JSON.stringify(demo, null, 2) + ";\nwindow.PROYECTOS = " + JSON.stringify(proyectos, null, 2) + ";\n");
   const sellos = escribir ? sellarVersion(dir) : [];

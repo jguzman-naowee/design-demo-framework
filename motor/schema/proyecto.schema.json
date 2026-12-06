@@ -30,6 +30,7 @@
       "type": "string",
       "description": "Cliente o vertical."
     },
+    "orden": { "type": "integer", "description": "Lugar en la portada (1 primero). Sin él, va después de los que lo traen, por nombre de carpeta." },
     "descripcion": {
       "type": "string",
       "description": "Texto corto de la tarjeta."

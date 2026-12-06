@@ -151,9 +151,39 @@
     (tabs ? '<div class="nwt-toolbar__actions">' + tabs + "</div>" : "") + ((o && o.acciones) ? '<div class="top-acc">' + o.acciones + "</div>" : "") +
     '<img class="logo-nao" src="' + raiz + 'motor/img/naowee-logo.svg" alt="Naowee" width="106" height="20">' + "</div></header>";
 
+  /* Barras del teléfono (las del visor móvil): estado con isla arriba e indicador de inicio abajo. La app no sabe que existen. */
+  const TEL = {
+    sup: '<span class="tel-sbar" aria-hidden="true"><span>9:30</span><span class="tel-isla"></span><span class="tel-ind">' +
+      '<svg viewBox="0 0 18 12" width="18" height="12"><path d="M1 9h2.4v2H1zM5.2 6.5h2.4V11H5.2zM9.4 4h2.4v7H9.4zM13.6 1h2.4v10h-2.4z" fill="currentColor"/></svg>' +
+      '<svg viewBox="0 0 16 12" width="16" height="12"><path d="M8 11.2 5.6 8.6a3.4 3.4 0 0 1 4.8 0L8 11.2zM3.7 6.3a6.1 6.1 0 0 1 8.6 0l-1.2 1.3a4.3 4.3 0 0 0-6.2 0L3.7 6.3zM1.3 3.8a9.5 9.5 0 0 1 13.4 0l-1.2 1.3a7.7 7.7 0 0 0-11 0L1.3 3.8z" fill="currentColor"/></svg>' +
+      '<svg viewBox="0 0 26 12" width="26" height="12"><rect x=".6" y=".6" width="21.8" height="10.8" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2.2" y="2.2" width="16" height="7.6" rx="1.6" fill="currentColor"/></svg></span></span>',
+    inf: '<span class="tel-hbar" aria-hidden="true"><span></span></span>'
+  };
+
+  /* La app pide iconos claros con data-barra-estado="claro" en su <html> o <body>; por defecto, oscuros. La barra toma el fondo de la app. */
+  function barraEstado(fr) {
+    const caja = fr.parentElement && fr.parentElement.classList.contains("tel-vp") ? fr.parentElement.parentElement : null;
+    if (!caja) return;
+    try {
+      const doc = fr.contentDocument, raiz = doc.documentElement, vista = doc.defaultView;
+      const opaco = (c) => c && c !== "transparent" && !/(?:,|\/)\s*0\)$/.test(c);
+      const leer = () => {
+        const v = raiz.getAttribute("data-barra-estado") || (doc.body && doc.body.getAttribute("data-barra-estado"));
+        caja.dataset.estado = v === "claro" ? "claro" : "oscuro";
+        const fondo = [doc.body, raiz].map((el) => el && vista.getComputedStyle(el).backgroundColor).find(opaco);
+        if (fondo) caja.style.setProperty("--tel-fondo", fondo); else caja.style.removeProperty("--tel-fondo");
+      };
+      leer();
+      const mo = new MutationObserver(leer), op = { attributes: true, attributeFilter: ["data-barra-estado", "class", "style"] };
+      mo.observe(raiz, op);
+      if (doc.body) mo.observe(doc.body, op);
+    } catch (e) { /* otro origen */ }
+  }
+  document.addEventListener("load", (e) => { if (e.target.tagName === "IFRAME") barraEstado(e.target); }, true);
+
   const plataformas = (p) => ["web", "mobile"].filter((k) => (p.apps || []).some((a) => a[k]));
   const insigniaPlat = (k) => (k === "web" ? insignia("Web", "informative") : insignia("Móvil", "secondary"));
   const badges = (ks) => (ks.length ? '<span class="fila">' + ks.map(insigniaPlat).join("") + "</span>" : "");
 
-  window.Marco = { esc, ICON, DEMO, PROYECTOS: window.PROYECTOS || [], header, plataformas, badges, boton, botonIcono, insignia, segmento, activarSegmento, selector, menu, pestanas, activarPestana, vacio, pendiente, tarjeta, divisor, migas, indicadores };
+  window.Marco = { esc, ICON, TEL, DEMO, PROYECTOS: window.PROYECTOS || [], header, plataformas, badges, boton, botonIcono, insignia, segmento, activarSegmento, selector, menu, pestanas, activarPestana, vacio, pendiente, tarjeta, divisor, migas, indicadores };
 })();
