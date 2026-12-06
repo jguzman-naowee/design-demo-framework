@@ -230,7 +230,7 @@
     const cmpOn = S.w === "cmp", cmpOk = ver().web && S.plat !== "ambos";
     /* Enlaces de texto con ícono, no botones, para tenerlos juntos (DC-094); «Full page view» (DC-095). */
     const acc = (cmpOk ? '<button type="button" class="acc-l" id="comparar" aria-pressed="' + cmpOn + '" title="Ver escritorio y 375 px lado a lado">' + IC_CMP + "Comparar</button>" : "") +
-      '<button type="button" class="acc-l" id="presentar" title="Llenar la ventana con la app (Esc para volver)">' + IC_PRESENTAR + "Full page view</button>";
+      '<button type="button" class="acc-l" id="presentar" title="Llenar la ventana con la app (Esc tres veces para volver)">' + IC_PRESENTAR + "Full page view</button>";
     /* Plegador a la izquierda; plegada, solo asoma una franja con un botón de 16 px para volver a abrirla (DC-059). */
     const ICP = (d) => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
     const plegar = M.botonIcono(ICP("M6 15l6-6 6 6"), "Ocultar la barra de la demo", { attrs: { id: "plegar", title: "Ocultar la barra de la demo" } });
@@ -238,7 +238,35 @@
       '<div class="nwt-subheader__content"><div class="nwt-subheader__body">' + plegar + h + "</div>" + '<div class="nwt-subheader__actions">' + acc + "</div></div>";
   }
   /* Con qué rol se está viendo la demo: en la cabecera, a la derecha de la plataforma (DC-068, DC-080). */
-  const viendo = () => { const r = roles.find((x) => x.id === S.rol); return r ? '<span class="viendo" aria-live="polite">Viendo como <b>' + esc(r.etiqueta) + "</b></span>" : ""; };
+  /* DC-187: un chevrón junto al rol abre un menú para cambiarlo sin ir al panel. */
+  const viendo = () => {
+    const r = roles.find((x) => x.id === S.rol);
+    if (!r) return "";
+    const ops = opcionesRol(), cur = S.app + "|" + S.rol;
+    const menu = ops.length > 1 ? '<button type="button" class="viendo-chev" id="viendoBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Cambiar de rol">' + M.ICON.chev + "</button>" +
+      '<div class="nwt-button-dropdown__menu viendo-menu" id="viendoMenu" role="menu" hidden>' +
+      ops.map((o) => '<button type="button" class="nwt-button-dropdown__option" role="menuitemradio" aria-checked="' + (o.v === cur) + '" data-viendo="' + esc(o.v) + '">' + esc(o.t) + "</button>").join("") + "</div>" : "";
+    return '<span class="viendo"><span aria-live="polite">Viendo como <b>' + esc(r.etiqueta) + "</b></span>" + menu + "</span>";
+  };
+  const viendoAbrir = (on) => {
+    const b = document.getElementById("viendoBtn"), m = document.getElementById("viendoMenu");
+    if (!b || !m) return;
+    m.hidden = !on; b.setAttribute("aria-expanded", String(on));
+    if (on) (m.querySelector('[aria-checked="true"]') || m.querySelector("button")).focus();
+  };
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#viendoBtn")) return viendoAbrir(document.getElementById("viendoMenu").hidden);
+    const op = e.target.closest("[data-viendo]");
+    if (op) { viendoAbrir(false); return elegirRol(op.dataset.viendo); }
+    if (!e.target.closest("#viendoMenu")) viendoAbrir(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    const m = document.getElementById("viendoMenu");
+    if (!m || m.hidden || !m.contains(document.activeElement)) return;
+    const ops = Array.from(m.querySelectorAll("button")), i = ops.indexOf(document.activeElement);
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); viendoAbrir(false); document.getElementById("viendoBtn").focus(); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); ops[(i + (e.key === "ArrowDown" ? 1 : -1) + ops.length) % ops.length].focus(); }
+  });
   const pintarBarra = () => { conFoco(() => { tool.innerHTML = barra(); }); M.indicadores(tool); actualizarSolo(); platHdr(); };
   const platHdr = () => { const el = $("#platHdr"), a = appActual(); if (el) el.innerHTML = S.v === "demo" ? (a ? M.badges(platsApp(a)) + viendo() : "") : M.badges(M.plataformas(P)); };
 
@@ -553,7 +581,7 @@
   const IC_ASA = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
   ctl.innerHTML = '<button type="button" class="asa" id="ctlAsa" aria-label="Mover el control: arrástrelo o use las flechas" title="Arrastre para moverlo">' + IC_ASA + "</button>" +
     M.botonIcono(M.ICON.sliders, "Configuraciones", { attrs: { id: "ctlCfg", title: "Configuraciones (⌘⇧L)" } }) +
-    M.botonIcono(IC_SALIR, "Salir de la presentación", { attrs: { id: "ctlSalir", title: "Salir de la presentación (Esc)" } });
+    M.botonIcono(IC_SALIR, "Salir de la presentación", { attrs: { id: "ctlSalir", title: "Salir de la presentación (Esc tres veces)" } });
   root.appendChild(ctl);
   /* El control flota pegado a cualquier borde y se arrastra libremente; al soltarlo se imanta al borde más cercano (DC-063). */
   const POS_KEY = "marco-ctl-pos", MARGEN = 16;
@@ -614,11 +642,16 @@
     if (f) f.focus();
   }
   /* El marco es otro documento: el atajo también se engancha dentro de cada iframe. */
+  /* DC-188: salir pide Esc tres veces seguidas; un Esc suelto en la app no rompe la presentación. */
+  let escs = 0, escT = 0;
   function atajo(e) {
     if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.code === "KeyL") { e.preventDefault(); abrir(!pnl.classList.contains("open")); }
     else if (e.key === "Escape" && pnl.classList.contains("open")) abrir(false);
     // Si la app ya usó el Esc (cerrar su modal), no saca de la presentación.
-    else if (e.key === "Escape" && S.modo && !e.defaultPrevented) presentar(false);
+    else if (e.key === "Escape" && S.modo && !e.defaultPrevented) {
+      const t = Date.now(); escs = t - escT < 800 ? escs + 1 : 1; escT = t;
+      if (escs >= 3) { escs = 0; presentar(false); }
+    }
   }
   document.addEventListener("keydown", atajo);
   window.addEventListener("message", (e) => {

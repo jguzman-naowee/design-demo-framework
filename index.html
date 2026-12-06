@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Proyectos · Demo</title>
-<link rel="stylesheet" href="motor/vendor/foundations/styles.css?v=1.17.1">
-<link rel="stylesheet" href="motor/vendor/foundations/components.css?v=1.17.1">
-<link rel="stylesheet" href="motor/tokens.css?v=1.17.1">
-<link rel="stylesheet" href="motor/marco.css?v=1.17.1">
+<link rel="stylesheet" href="motor/vendor/foundations/styles.css?v=1.18.0">
+<link rel="stylesheet" href="motor/vendor/foundations/components.css?v=1.18.0">
+<link rel="stylesheet" href="motor/tokens.css?v=1.18.0">
+<link rel="stylesheet" href="motor/marco.css?v=1.18.0">
 </head>
 <body class="marco">
 <div id="root" style="display:contents"></div>
-<script src="proyectos/index.js?v=1.17.1"></script>
-<script src="motor/marco.js?v=1.17.1"></script>
+<script src="proyectos/index.js?v=1.18.0"></script>
+<script src="motor/marco.js?v=1.18.0"></script>
 <script>
 (() => {
   "use strict";
@@ -44,12 +44,14 @@
     apps.forEach((a) => { const ids = (a.web && a.web.roles) || (a.mobile && a.mobile.roles) || rs.map((r) => r.id); rs.filter((r) => ids.includes(r.id)).forEach((r) => ops.push({ a, r })); });
     return ops.map((o) => ({ r: o.r, app: apps.length > 1 ? o.a.nombre || o.a.id : "", href: url + "&app=" + encodeURIComponent(o.a.id) + "&rol=" + encodeURIComponent(o.r.id) }));
   };
+  /* DC-172: con varios roles el botón se parte: el cuerpo entra con el primer rol y el chevrón lista los demás. */
   const entrar = (p, url, ops) => {
     if (ops.length < 2) return M.boton("Entrar", { href: ops.length ? ops[0].href : url, clase: "ent-btn", attrs: { "nwt-size": "medium" } });
-    const id = "ent-" + p.id;
-    return '<div class="ent">' + M.boton("Entrar" + M.ICON.chev, { clase: "ent-btn", attrs: { "nwt-size": "medium", "aria-haspopup": "menu", "aria-expanded": "false", "aria-controls": id } }) +
-      '<div class="ent-lista" id="' + id + '" role="menu" aria-label="Entrar a ' + esc(p.nombre) + ' como" hidden><p class="ent-t">Entrar como</p>' +
-      ops.map((o) => '<a class="ent-op" role="menuitem" href="' + esc(o.href) + '"><span class="ava" aria-hidden="true">' + esc(o.r.ini || String(o.r.etiqueta || "").slice(0, 2)) + '</span><span class="ent-tx"><b>' + esc(o.r.etiqueta) + "</b>" +
+    const id = "ent-" + p.id, op0 = ops[0], rol = (o) => esc(o.r.etiqueta) + (o.app ? " · " + esc(o.app) : "");
+    return '<div class="ent ent--split">' + M.boton("Entrar", { href: op0.href, clase: "ent-btn ent-cuerpo", attrs: { "nwt-size": "medium", "aria-label": "Entrar como " + rol(op0) } }) +
+      M.boton(M.ICON.chev, { clase: "ent-chev", attrs: { "nwt-size": "medium", "aria-label": "Entrar con otro rol", "aria-haspopup": "menu", "aria-expanded": "false", "aria-controls": id } }) +
+      '<div class="ent-lista" id="' + id + '" role="menu" aria-label="Entrar a ' + esc(p.nombre) + ' como" hidden><p class="ent-t">Otros roles</p>' +
+      ops.slice(1).map((o) => '<a class="ent-op" role="menuitem" href="' + esc(o.href) + '"><span class="ava" aria-hidden="true">' + esc(o.r.ini || String(o.r.etiqueta || "").slice(0, 2)) + '</span><span class="ent-tx"><b>' + esc(o.r.etiqueta) + "</b>" +
         (o.app || o.r.desc ? "<small>" + esc(o.app || o.r.desc) + "</small>" : "") + "</span></a>").join("") + "</div></div>";
   };
   const avatares = (rs) => {
@@ -79,7 +81,7 @@
     if (!f.dataset.oye) { f.dataset.oye = "1"; f.addEventListener("scroll", flechas, { passive: true }); }
   };
   addEventListener("resize", flechas);
-  const cerrarMenus = (salvo) => document.querySelectorAll(".ent-lista:not([hidden])").forEach((l) => { if (l !== salvo) { l.hidden = true; l.previousElementSibling.setAttribute("aria-expanded", "false"); } });
+  const cerrarMenus = (salvo) => document.querySelectorAll(".ent-lista:not([hidden])").forEach((l) => { if (l !== salvo) { l.hidden = true; l.parentNode.querySelector(".ent-chev").setAttribute("aria-expanded", "false"); } });
   const FILTROS = [["todos", "Todos"], ["web", "Web"], ["mobile", "Móvil"]];
   const pintar = () => {
     const lista = P.filter((p) => filtro === "todos" || M.plataformas(p).includes(filtro));
@@ -99,7 +101,7 @@
   document.addEventListener("click", (e) => {
     const mv = e.target.closest("[data-mover]");
     if (mv) { const f = document.querySelector(".carril"), t = f.querySelector(".tile"); f.scrollBy({ left: Number(mv.dataset.mover) * ((t ? t.offsetWidth : 300) + 16), behavior: "smooth" }); return; }
-    const b = e.target.closest(".ent > .ent-btn"), l = b && b.nextElementSibling;
+    const b = e.target.closest(".ent-chev"), l = b && b.nextElementSibling;
     cerrarMenus(l);
     if (!l) return;
     l.hidden = !l.hidden; b.setAttribute("aria-expanded", String(!l.hidden));
@@ -109,7 +111,7 @@
     if (e.key !== "Escape") return;
     const l = e.target.closest && e.target.closest(".ent");
     cerrarMenus(null);
-    if (l) l.querySelector(".ent-btn").focus();
+    if (l && l.querySelector(".ent-chev")) l.querySelector(".ent-chev").focus();
   });
   pintar();
 })();
