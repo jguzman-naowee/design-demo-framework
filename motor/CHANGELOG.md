@@ -2,6 +2,23 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.20.0 · sin publicar
+
+- Panel: la pestaña «Pantallas» se llama «Vistas» y sus elementos van numerados (DC-230, DC-231 de Juegos Nacionales).
+- Demo: Full page view ya no llena el ancho de la ventana con el celular ni con un ancho fijo: conservan el del dispositivo elegido (celular: 390 px), centrados. Solo «Ajustar» ocupa toda la ventana (DC-232).
+
+## 1.19.2 · sin publicar
+
+- Demo: el indicador de inicio del teléfono flota sobre la app en vez de ocupar su propia franja blanca. Le dice a la app su alto con `--marco-zona-inferior` y la barra de pestañas de la app se extiende bajo él, con su mismo fondo (DC-186 de Juegos Nacionales).
+
+## 1.19.1 · sin publicar
+
+- Demo: una línea clara de 1 px aparecía a la derecha de la app dentro del teléfono cuando el ancho no era entero; el iframe ahora desborda 1 px bajo el recorte del chasis (DC-143).
+
+## 1.19.0 · sin publicar
+
+- Demo: la barra de estado del teléfono flota transparente sobre la app en vez de ocupar su propia franja. Le dice a la app su alto con `--marco-zona-superior` (la app ya lo recoge) y el color de la hora y los iconos sigue al fondo que queda debajo; `data-barra-estado="claro"|"oscuro"` en el `<html>` o `<body>` de la app manda si existe. Reemplaza el `--tel-fondo` de 1.16.3 (DC-105 de Juegos Nacionales).
+
 ## 1.18.0 · sin publicar
 
 - Demo: junto a «Viendo como <rol>» hay un chevrón que abre un menú para cambiar de rol sin ir al panel (solo si hay más de una opción; Esc, clic afuera o elegir lo cierran; las flechas mueven el foco) (DC-187).

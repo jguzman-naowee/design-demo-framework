@@ -138,6 +138,7 @@ code { padding: 1px 6px; border-radius: var(--r-sm); background: var(--bg); font
 .pnl .lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .pnl .item, .pnl .hu summary { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border: 1px solid transparent; border-radius: var(--r-lg); background: none; text-align: left; font-size: 14px; color: var(--ink); cursor: pointer; }
 .pnl .item:hover, .pnl .hu summary:hover { background: var(--bg); }
+.pnl .item .n { flex: none; min-width: 20px; color: var(--mut); font-size: 12px; font-weight: var(--w-semi); font-variant-numeric: tabular-nums; text-align: right; }
 .pnl .item[aria-pressed="true"] { border-color: var(--v); background: var(--tint); font-weight: var(--w-semi); }
 .pnl .hu summary { list-style: none; }
 .pnl .hu summary::-webkit-details-marker { display: none; }
@@ -298,10 +299,13 @@ ol.pasos { margin: 0; padding-left: 20px; display: flex; flex-direction: column;
 
 /* Presentar: la app llena la ventana; quedan el panel y un control flotante para salir. */
 body.presentando .top, body.presentando .tool { display: none; }
-/* Sea cual sea el ancho elegido, la primera superficie se adueña de la ventana. */
+/* «Ajustar» llena la ventana; el celular y los anchos fijos conservan el ancho de su dispositivo, centrado (DC-232). */
 body.presentando .stage { padding: 0; gap: 0; background: none; }
 body.presentando .stage > :not(:first-child) { display: none; }
-body.presentando .stage > :first-child { flex: 1 1 0; width: auto !important; height: auto; max-width: none; align-self: stretch; aspect-ratio: auto; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; }
+body.presentando .stage > :first-child { flex: 1 1 0; height: auto; max-width: none; align-self: stretch; aspect-ratio: auto; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; }
+body.presentando .stage > .fill { width: auto !important; }
+body.presentando .stage > :first-child:not(.fill) { flex: 0 1 auto; margin-inline: auto; max-width: 100%; }
+body.presentando .stage > .phone { width: min(390px, 100%) !important; }
 body.presentando .phone .surf { border-radius: 0; }
 body.presentando .phone .tel-sbar, body.presentando .phone .tel-hbar { display: none; }
 body.presentando .cap { display: none; }
@@ -420,20 +424,20 @@ body.con-pnl .pnl-velo { opacity: .32; visibility: visible; pointer-events: auto
 .tile .pv { height: 200px; margin-bottom: 8px; }
 /* Teléfono de la previa móvil: el del visor (390×844 + marco), escalado al alto de la caja. */
 .pv .tel { position: absolute; top: 8px; left: 50%; width: 414px; height: 868px; padding: 12px; box-sizing: border-box; border-radius: var(--r-xl); background: var(--ink); box-shadow: var(--sombra-2); transform: translateX(-50%) scale(var(--pv-esc, .2)); transform-origin: 50% 0; }
-.tel-pant { display: flex; flex-direction: column; width: 100%; height: 100%; border-radius: var(--r-lg); overflow: hidden; background: var(--card); }
+.tel-pant { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; border-radius: var(--r-lg); overflow: hidden; background: var(--card); }
 /* Medidas en cqw sobre 390 (el ancho del iPhone): las barras escalan con el teléfono y la isla no tapa la hora. */
 .phone .surf, .tel-pant { container-type: inline-size; }
-.tel-sbar { position: relative; flex: none; height: calc(44 * 100cqw / 390); padding: 0 calc(32 * 100cqw / 390); display: flex; align-items: center; justify-content: space-between; color: var(--ink); font-size: calc(16 * 100cqw / 390); font-weight: var(--w-semi); }
-/* Barra del teléfono continua con la app: toma su fondo (--tel-fondo); con iconos claros y sin fondo legible, el chasis. */
-.tel-sbar { background: var(--tel-fondo, transparent); }
-[data-estado="claro"] > .tel-sbar { color: var(--blanco); background: var(--tel-fondo, var(--chasis)); }
+.tel-sbar { position: absolute; z-index: 3; inset: 0 0 auto 0; pointer-events: none; height: calc(44 * 100cqw / 390); padding: 0 calc(32 * 100cqw / 390); display: flex; align-items: center; justify-content: space-between; color: var(--ink); font-size: calc(16 * 100cqw / 390); font-weight: var(--w-semi); }
+/* La barra flota transparente sobre la app: la app deja su espacio (--marco-zona-superior) y el color sigue al fondo de debajo. */
+[data-estado="claro"] > .tel-sbar { color: var(--blanco); }
 .tel-isla { position: absolute; top: calc(9 * 100cqw / 390); left: 50%; width: calc(112 * 100cqw / 390); height: calc(32 * 100cqw / 390); transform: translateX(-50%); border-radius: var(--r-pill); background: var(--ink); }
 .tel-ind { display: flex; align-items: center; gap: calc(5 * 100cqw / 390); }
 .tel-ind svg { width: auto; height: calc(12 * 100cqw / 390); }
 .tel-vp { position: relative; flex: 1; min-height: 0; }
-.tel-vp iframe { display: block; width: 100%; height: 100%; border: 0; }
+.tel-vp iframe { display: block; width: calc(100% + 1px); height: 100%; border: 0; } /* +1px: con ancho fraccionario quedaba una línea clara a la derecha */
 .pv .tel-vp iframe { position: static; width: 100%; height: 100%; transform: none; }
-.tel-hbar { flex: none; height: calc(26 * 100cqw / 390); display: flex; align-items: center; justify-content: center; }
+/* Flota sobre la app, como la barra de estado: la barra de pestañas de la app se extiende bajo el indicador (--marco-zona-inferior). */
+.tel-hbar { position: absolute; z-index: 3; inset: auto 0 0 0; pointer-events: none; height: calc(26 * 100cqw / 390); display: flex; align-items: center; justify-content: center; }
 .tel-hbar span { width: calc(134 * 100cqw / 390); height: calc(5 * 100cqw / 390); border-radius: var(--r-pill); background: var(--ink); }
 .tile .titulo { font-size: 17px; }
 .tile .desc { margin: 0; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

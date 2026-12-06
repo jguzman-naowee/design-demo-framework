@@ -160,23 +160,40 @@
     inf: '<span class="tel-hbar" aria-hidden="true"><span></span></span>'
   };
 
-  /* La app pide iconos claros con data-barra-estado="claro" en su <html> o <body>; por defecto, oscuros. La barra toma el fondo de la app. */
+  /* La barra de estado flota sobre la app. A la app le dice su alto con --marco-zona-superior y el color de hora e iconos sigue al fondo
+     que queda debajo (o a data-barra-estado="claro"|"oscuro" en su <html> o <body>, que manda si existe). */
   function barraEstado(fr) {
     const caja = fr.parentElement && fr.parentElement.classList.contains("tel-vp") ? fr.parentElement.parentElement : null;
-    if (!caja) return;
+    const barra = caja && caja.querySelector(".tel-sbar");
+    if (!barra) return;
     try {
       const doc = fr.contentDocument, raiz = doc.documentElement, vista = doc.defaultView;
-      const opaco = (c) => c && c !== "transparent" && !/(?:,|\/)\s*0\)$/.test(c);
+      const oscuroPorFondo = () => {
+        for (let n = doc.elementFromPoint(Math.floor(vista.innerWidth / 2), 2); n; n = n.parentElement) {
+          const c = vista.getComputedStyle(n).backgroundColor;
+          const m = c.match(/rgba?\(([^)]+)\)/) || c.match(/color\(srgb ([^)]+)\)/);
+          if (!m) continue;
+          const [r, g, b, a = 1] = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+          const k = c.startsWith("color(") ? 255 : 1;
+          if (a > 0.5) return (0.2126 * r + 0.7152 * g + 0.0722 * b) * k < 140;
+        }
+        return false;
+      };
       const leer = () => {
+        raiz.style.setProperty("--marco-zona-superior", barra.offsetHeight + "px");
+        const inf = caja.querySelector(".tel-hbar");
+        if (inf) raiz.style.setProperty("--marco-zona-inferior", inf.offsetHeight + "px");
         const v = raiz.getAttribute("data-barra-estado") || (doc.body && doc.body.getAttribute("data-barra-estado"));
-        caja.dataset.estado = v === "claro" ? "claro" : "oscuro";
-        const fondo = [doc.body, raiz].map((el) => el && vista.getComputedStyle(el).backgroundColor).find(opaco);
-        if (fondo) caja.style.setProperty("--tel-fondo", fondo); else caja.style.removeProperty("--tel-fondo");
+        caja.dataset.estado = v === "claro" || (v !== "oscuro" && oscuroPorFondo()) ? "claro" : "oscuro";
       };
       leer();
       const mo = new MutationObserver(leer), op = { attributes: true, attributeFilter: ["data-barra-estado", "class", "style"] };
       mo.observe(raiz, op);
       if (doc.body) mo.observe(doc.body, op);
+      vista.addEventListener("scroll", leer, { passive: true });
+      vista.addEventListener("hashchange", () => setTimeout(leer, 150));
+      new ResizeObserver(leer).observe(caja);
+      new MutationObserver(leer).observe(document.body, { attributes: true, attributeFilter: ["class"] });
     } catch (e) { /* otro origen */ }
   }
   document.addEventListener("load", (e) => { if (e.target.tagName === "IFRAME") barraEstado(e.target); }, true);

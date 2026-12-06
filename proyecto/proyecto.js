@@ -376,7 +376,7 @@
 
   function seccTabs() {
     const np = pantallasDe(appActual()).length, nh = hayHist() ? (hist && !hist.cargando && !hist.error ? histRol().length : "") : null;
-    const ts = [["sim", "Simular", null], nh !== null && ["hist", "Historias", nh], np && ["pant", "Pantallas", np]].filter(Boolean);
+    const ts = [["sim", "Simular", null], nh !== null && ["hist", "Historias", nh], np && ["pant", "Vistas", np]].filter(Boolean);
     if (!ts.some((t) => t[0] === S.tab)) S.tab = "sim";
     return '<div class="ptabs" role="tablist" aria-label="Contenido del panel">' + ts.map((t) => '<button type="button" role="tab" id="tb-' + t[0] + '" aria-controls="tp-' + t[0] + '" aria-selected="' + (S.tab === t[0]) + '" tabindex="' + (S.tab === t[0] ? 0 : -1) + '" data-tab="' + t[0] + '" data-foco="tab:' + t[0] + '">' + t[1] +
       (t[2] !== null && t[2] !== "" ? '<span class="cnt">' + t[2] + "</span>" : "") + "</button>").join("") + "</div>";
@@ -389,7 +389,7 @@
   function seccPant() {
     const ps = pantallasDe(appActual());
     if (!ps.length) return "";
-    return sinTitulo("pant", '<ul class="lista">' + ps.map((x) => '<li><button type="button" class="item" data-pant="' + esc(x.id) + '" aria-pressed="' + (x.id === S.pant) + '">' +
+    return sinTitulo("pant", '<ul class="lista">' + ps.map((x, i) => '<li><button type="button" class="item" data-pant="' + esc(x.id) + '" aria-pressed="' + (x.id === S.pant) + '"><span class="n" aria-hidden="true">' + (i + 1) + "</span>" +
       (x.codigo ? M.insignia(esc(x.codigo), x.id === S.pant ? "primary" : "neutral", { variante: "loud", clase: "num" }) : "") + "<span>" + esc(x.titulo) + "</span></button></li>").join("") + "</ul>");
   }
   /* Los casos se reproducen desde su historia: mismo id, o la historia en «hu» del caso (una sola forma de animar). */
