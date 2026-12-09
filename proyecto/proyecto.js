@@ -32,6 +32,12 @@
   const S = { v: "demo", app: "", plat: "", w: "fit", rol: "", esc: "", pant: "", f: Q.get("f") || "", d: Q.get("d") || "", caso: "", dev: Q.get("dev") === "1", modo: Q.get("modo") === "presentar" ? "presentar" : "", lentes: {} };
   if (["casos", "roles", "cambios"].includes(Q.get("v"))) { S.d = Q.get("v"); Q.set("v", "docs"); }
   const hashes = { web: "", mobile: "" };
+  const rutaDe = (v) => (v ? String(v).replace(/^#?/, "#").slice(0, 500) : "");
+  /* Dónde quedó cada app (ruta relativa al proyecto, con ? y #): F5 y recargar vuelven ahí. */
+  const rutas = { web: "", mobile: "" };
+  const olvidar = () => { hashes.web = hashes.mobile = rutas.web = rutas.mobile = ""; };
+  const leerRuta = (k) => { const v = String(Q.get("ruta-" + k) || "").slice(0, 1000);
+    if (v.charAt(0) === "#") hashes[k] = rutaDe(v); else rutas[k] = v; };
   const appActual = () => apps.find((a) => a.id === S.app) || null;
   const pantallasDe = (a) => (a && a.pantallas || []).filter((x) => !x.roles || x.roles.includes(S.rol));
   const pantallaActual = () => pantallasDe(appActual()).find((x) => x.id === S.pant) || null;
@@ -55,11 +61,12 @@
     const c = url ? (Q.has("rol") ? Q.get("rol") : ini) : (S.rol && ok(S.rol) ? S.rol : ini);
     S.rol = ok(c) ? c : ini;
     const es = a.escenarios || [], e = url ? Q.get("esc") : "";
-    S.esc = es.some((x) => x.valor === e) ? e : (es[0] ? es[0].valor : "");
+    const ini0 = es.some((x) => x.valor === a.escenarioInicial) ? a.escenarioInicial : (es[0] ? es[0].valor : "");
+    S.esc = es.some((x) => x.valor === e) ? e : ini0; // ?esc= manda; luego escenarioInicial; luego el primero
     S.caso = url ? Q.get("caso") || "" : "";
     S.pant = url ? Q.get("pant") || "" : "";
     if (!pantallaActual()) S.pant = "";
-    hashes.web = hashes.mobile = "";
+    olvidar(); if (url) { leerRuta("web"); leerRuta("mobile"); }
     sim.grupos = []; sim.visto = false;
   }
 
@@ -74,6 +81,8 @@
       if (S.esc) q.set("esc", S.esc);
       if (S.pant) q.set("pant", S.pant);
       if (S.caso) q.set("caso", S.caso);
+      /* La ruta de cada app va en la URL: recargar el navegador vuelve a la misma pantalla. */
+      if (S.v === "demo" && !S.caso) ["web", "mobile"].forEach((k) => { const v = rutas[k] || (hashes[k].length > 1 ? hashes[k] : ""); if (ver()[k] && v) q.set("ruta-" + k, v); });
     }
     if (S.f) q.set("f", S.f);
     if (S.d) q.set("d", S.d);
@@ -96,7 +105,7 @@
   const IC_SALIR = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
   const atras = '<span class="nwt-icon-button atras" nwt-variant="mute"><a class="nwt-icon-button__content" href="../index.html?todos" aria-label="Volver a proyectos" title="Volver a proyectos">' + IC_ATRAS + "</a></span>";
   const crumb = () => '<span class="crumb">' + M.migas([[P.nombre]]) + '<span class="crumb-plat" id="platHdr"></span></span>';
-  root.innerHTML = M.header("../", crumb(), M.pestanas("Vistas", VISTAS, "", "v"), { antes: atras,
+  root.innerHTML = M.header("../", crumb(), M.pestanas("Vistas", VISTAS, "", "v"), { antes: atras, compacta: true,
     acciones: "" }) +
     '<div class="nwt-subheader tool" id="tool" role="toolbar" aria-label="Demo" hidden></div><main class="vista" id="vista"></main>' +
     '<aside class="pnl" id="pnl" aria-label="Configuraciones"></aside>';
@@ -154,17 +163,19 @@
     o = o || {};
     const a = appActual(), c = a[k];
     let u;
-    try { u = new URL(o.rel != null ? o.rel : c.inicio, base); } catch (e) { return "about:blank"; }
+    const r = o.rel == null && rutas[k] ? rutas[k] : "";
+    try { u = new URL(o.rel != null ? o.rel : r || c.inicio, base); } catch (e) { return "about:blank"; }
+    if (r && u.origin !== base.origin) { rutas[k] = ""; return urlSup(k, o); }
     if (!/^https?:$/.test(u.protocol)) return "about:blank";
     const rp = c.rolParam || "rol", ep = c.escenarioParam || a.escenarioParam || "hoy";
     if (S.rol && rolesDe(a, k).some((r) => r.id === S.rol)) u.searchParams.set(rp, S.rol); else u.searchParams.delete(rp);
     if (S.esc) u.searchParams.set(ep, S.esc);
-    const pa = o.rel == null ? pantallaActual() : null;
+    const pa = o.rel == null && !r ? pantallaActual() : null;
     if (pa) Object.keys(pa.query || {}).forEach((x) => u.searchParams.set(x, pa.query[x]));
     if (o.rel == null && S.qx) Object.keys(S.qx).forEach((x) => u.searchParams.set(x, S.qx[x]));
     /* Con el marco, la app oculta su panel propio; «Abrir en pestaña nueva» la deja como viene. */
     if (!o.solo) u.searchParams.set(c.marcoParam || "marco", "1");
-    if (!o.sinHash && (hashes[k] || (pa && pa.hash))) u.hash = hashes[k] || pa.hash;
+    if (!o.sinHash && !r && (hashes[k] || (pa && pa.hash))) u.hash = hashes[k] || pa.hash;
     return u.href;
   }
   const frames = () => $$(".stage iframe, iframe.docframe", vista);
@@ -172,6 +183,19 @@
   const primera = () => (ver().web ? "web" : ver().mobile ? "mobile" : "");
   const actualizarSolo = () => { const l = $("#solo"), k = primera(); if (l && k) l.href = urlSup(k, { solo: true }); };
 
+  /* Recarga cada app donde está; con «nueva», va a su URL del marco y fuerza la recarga aunque solo cambie el #. */
+  function recargarAqui(nueva) {
+    frames().forEach((fr) => {
+      const u = nueva ? urlSup(claveDe(fr)) : "";
+      try {
+        const w = fr.contentWindow;
+        if (!nueva) return w.location.reload();
+        if (w.location.href.split("#")[0] === u.split("#")[0] && u.indexOf("#") > -1) { w.location.replace(u); return w.location.reload(); }
+      } catch (e) { /* otro origen */ }
+      fr.src = u || urlSup(claveDe(fr));
+    });
+    actualizarSolo();
+  }
   function recargar() {
     frames().forEach((fr) => {
       const u = urlSup(claveDe(fr));
@@ -191,6 +215,11 @@
     w.title = z === 1 ? "" : "Escalado al " + Math.round(z * 100) + " %";
   }
   addEventListener("resize", escalar);
+  /* DC-205: el teléfono se achica con la ventana, pero la app se maqueta a 390 px y se escala (zoom); nunca al revés. */
+  const TEL_W = 390;
+  const escalarTel = (vp) => { const fr = vp.querySelector("iframe"), z = vp.clientWidth / TEL_W; if (!fr || !z) return;
+    fr.style.width = TEL_W + "px"; fr.style.height = vp.clientHeight / z + "px"; fr.style.zoom = String(z); };
+  const telRO = window.ResizeObserver ? new ResizeObserver((es) => es.forEach((e) => escalarTel(e.target))) : null;
   let sig = "";
   function escena(forzar) {
     const st = $("#stage"), a = appActual(), v = ver(), cmp = v.web && S.w === "cmp";
@@ -207,6 +236,7 @@
       if (cmp) h += '<div class="surf" data-surf="web" data-sec style="width:375px">' + cap("375", "web") + ifr("web", "375") + "</div>";
       if (v.mobile) h += '<div class="phone"><div class="surf" data-surf="mobile">' + cap("Móvil", "mobile") + M.TEL.sup + '<div class="tel-vp">' + ifr("mobile") + "</div>" + M.TEL.inf + "</div></div>";
       st.innerHTML = h || M.vacio("Sin pantallas");
+      $$(".phone .tel-vp", st).forEach((vp) => { escalarTel(vp); if (telRO) telRO.observe(vp); });
       frames().forEach((fr) => fr.addEventListener("load", () => {
         try { fr.contentDocument.addEventListener("keydown", atajo); } catch (e) { /* otro origen */ }
         if (S.dev && R && target() && target().frame === fr) R.arm();
@@ -319,7 +349,7 @@
     const caja = (ss) => ss.map((s) => '<div data-secc="' + s + '"></div>').join("");
     pnl.innerHTML = '<div class="ctx"><div class="h"><span class="ttl">Configuraciones<span class="ttl-2">Demo</span></span><div class="acts">' +
       M.botonIcono(IC_INICIO, "Ir al inicio de la app", { attrs: { id: "inicio", title: "Ir al inicio de la app" } }) +
-      M.botonIcono(IC_RESET, "Reiniciar la demo: borra los datos guardados", { attrs: { id: "reset", title: "Reiniciar la demo: borra los datos guardados" } }) + modoBtn() +
+      M.botonIcono(IC_RESET, "Recargar la app donde está", { attrs: { id: "reset", title: "Recargar la app donde está (Mayús + clic: borra también los datos guardados)" } }) + modoBtn() +
       M.botonIcono(M.ICON.x, "Cerrar", { attrs: { id: "cerrar", title: "Cerrar" } }) + '</div></div><span class="ok-reset mu" id="okReset" role="status" aria-live="polite"></span>' +
       caja(["perfil", "vercomo"]) + "</div>" + caja(["tabs"]) +
       ["sim", "hist", "pant"].map((t) => '<div class="tabp" role="tabpanel" id="tp-' + t + '" aria-labelledby="tb-' + t + '"' + (S.tab === t ? "" : " hidden") + ">" +
@@ -357,6 +387,8 @@
     const ops = opcionesRol(), cur = ops.find((o) => o.v === S.app + "|" + S.rol) || ops[0];
     if (!ops.length) return "";
     const curTx = cur;
+    // Con un solo rol no hay nada que elegir: etiqueta fija, sin chevron ni menú (DC-259).
+    if (ops.length === 1) return sinTitulo("perfil", '<div class="rol-fijo" id="rolFijo" role="group" aria-label="Rol">' + filaRol(curTx) + "</div>");
     return sinTitulo("perfil", '<div class="nwt-dropdown rol-dd" nwt-size="large"><div class="nwt-input-box"><div class="nwt-input-box__content"><div class="nwt-input-box__control">' +
       '<button type="button" class="nwt-dropdown__content rol-btn" id="rolBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="rolLista" aria-label="Rol: ' + esc(curTx.t) + '" data-foco="rol">' + filaRol(curTx) +
       '<span class="rol-chev" aria-hidden="true">' + M.ICON.chev + "</span></button></div></div></div>" +
@@ -480,6 +512,11 @@
   function seccEsc() {
     const es = appActual().escenarios || [];
     if (!es.length) return "";
+    if (es.length > 3) {
+      // Radiogroup con tabindex rotativo (solo el elegido entra con Tab; las flechas mueven, ver abajo).
+      const on = (x) => String(S.esc) === String(x.valor), cur = Math.max(0, es.findIndex(on));
+      return bloque("esc", "Escenario", '<div class="opts" role="radiogroup" aria-label="Escenario">' + es.map((x, i) => '<button type="button" class="opt opt--fila" role="radio" aria-checked="' + on(x) + '" tabindex="' + (i === cur ? 0 : -1) + '" data-esc="' + esc(x.valor) + '" data-foco="esc:' + esc(x.valor) + '"><span class="dot" aria-hidden="true"></span>' + (M.ICON[x.icono] ? '<span class="ico">' + M.ICON[x.icono] + "</span>" : "") + '<span class="ot"><b>' + esc(x.etiqueta) + "</b></span></button>").join("") + "</div>");
+    }
     return bloque("esc", "Escenario", M.segmento("Escenario", es.map((x) => [x.valor, esc(x.etiqueta)]), S.esc, (o) => ({ "data-esc": o[0], "data-foco": "esc:" + o[0] })));
   }
 
@@ -494,7 +531,7 @@
     S.qx = null;
     if (ap !== S.app) { S.app = ap; ajustarApp(false); S.pant = id; pintarDemo(); abrir(true); sync(); return; }
     S.pant = S.pant === id ? "" : id;
-    hashes.web = hashes.mobile = "";
+    olvidar();
     reiniciarCaso(); repintar("pant"); recargar(); sync();
   }
 
@@ -515,6 +552,13 @@
     else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); ops[(i + (e.key === "ArrowDown" ? 1 : -1) + ops.length) % ops.length].focus(); }
     else if ((e.key === "Enter" || e.key === "Spacebar" || e.code === "Space") && i > -1) { e.preventDefault(); cerrar(false); esRol ? elegirRol(ops[i].dataset.rolv) : elegirVc(ops[i].dataset.vcv); }
   }, true);
+  /* Flechas en el radiogroup de escenarios: mueven el foco y eligen, como un radio nativo. */
+  pnl.addEventListener("keydown", (e) => {
+    const r = e.target.closest('[role="radio"][data-esc]'), d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    if (!r || !d) return;
+    const rs = $$('[role="radio"][data-esc]', pnl), n = rs[(rs.indexOf(r) + d + rs.length) % rs.length];
+    e.preventDefault(); n.focus(); n.click();
+  });
   /* Flechas entre pestañas, como pide el patrón ARIA de tablist. */
   pnl.addEventListener("keydown", (e) => {
     const t = e.target.closest('[role="tab"]');
@@ -549,13 +593,15 @@
       if (on) b.removeAttribute("nwt-variant"); else b.setAttribute("nwt-variant", "quiet"); R.picker(on); if (on) R.arm(); }
     else if (b.id === "recarga") recargar();
     else if (b.id === "verMapa") { S.f = b.dataset.fase; S.d = "flujos"; S.fxC = S.rol; S.docHash = S.rol; mostrar("docs"); }
-    else if (b.id === "inicio") { S.qx = null; S.pant = ""; hashes.web = hashes.mobile = ""; reiniciarCaso(); repintar("pant"); recargar(); sync(); }
+    else if (b.id === "inicio") { S.qx = null; S.pant = ""; olvidar(); reiniciarCaso(); repintar("pant"); recargarAqui(true); sync(); }
     else if (b.dataset.esc) { S.esc = b.dataset.esc; reiniciarCaso(); repintar("esc"); recargar(); sync(); }
+    else if (b.id === "reset" && !e.shiftKey) { $("#okReset").textContent = ""; recargarAqui(false); }
     else if (b.id === "reset") {
       frames().forEach((fr) => { try { restablecer(fr); } catch (x) { /* otro origen */ } });
-      hashes.web = hashes.mobile = "";
+      olvidar();
       reiniciarCaso();
       recargar();
+      sync();
       $("#okReset").textContent = "Datos de la demo reiniciados";
     }
   });
@@ -654,6 +700,26 @@
     }
   }
   document.addEventListener("keydown", atajo);
+  /* Las apps del mismo origen no avisan su ruta: se lee de su hash al cargar y al cambiar. */
+  vista.addEventListener("load", (e) => {
+    const fr = e.target, s = fr.tagName === "IFRAME" && fr.closest("[data-surf]");
+    if (!s || s.hasAttribute("data-sec") || !s.dataset.surf) return;
+    try {
+      const w = fr.contentWindow, k = s.dataset.surf;
+      if (w.location.href === "about:blank") return;
+      const a = appActual(), c = a && a[k];
+      const quitar = c ? [c.rolParam || "rol", c.escenarioParam || a.escenarioParam || "hoy", c.marcoParam || "marco"] : [];
+      const leer = () => {
+        const u = new URL(w.location.href);
+        if (u.href.indexOf(base.href) !== 0) return;
+        quitar.forEach((x) => u.searchParams.delete(x));
+        rutas[k] = u.href.slice(base.href.length); hashes[k] = ""; actualizarSolo(); sync();
+      };
+      ["pushState", "replaceState"].forEach((m) => { const f = w.history[m];
+        w.history[m] = function () { const v = f.apply(this, arguments); leer(); return v; }; });
+      leer(); w.addEventListener("hashchange", leer); w.addEventListener("popstate", leer);
+    } catch (x) { /* otro origen: avisa con demo-ruta */ }
+  }, true);
   window.addEventListener("message", (e) => {
     const fr = frames().find((f) => f.contentWindow === e.source);
     if (!fr || !e.data) return;
@@ -681,7 +747,7 @@
   }
   function goto(st) {
     const T = target(), k = T.wrap.dataset.surf;
-    hashes[k] = "";
+    hashes[k] = rutas[k] = "";
     return new Promise((ok) => { T.frame.addEventListener("load", () => ok(), { once: true }); T.frame.src = urlSup(k, { rel: st.url, sinHash: true }); });
   }
   /* Desde about:blank el goto siempre es una navegación completa, nunca solo de #ancla. */
@@ -728,7 +794,7 @@
     document.body.classList.add("con-caso");
     S.pant = ""; S.huAb = S.huAb || id; R.state.caso = c; repintar("pant", "hist");
     const T = superficieDe(c);
-    hashes[T.dataset.surf] = "";
+    hashes[T.dataset.surf] = rutas[T.dataset.surf] = "";
     await blanquear($("iframe", T));
     if (S.caso !== id || !R) return;
     R.pick(c);
@@ -912,7 +978,7 @@
     if (o.plataforma && platsApp(appActual()).includes(o.plataforma)) S.plat = o.plataforma;
     if (o.rol && rolesApp(appActual()).some((r) => r.id === o.rol)) S.rol = o.rol;
     S.pant = o.pantalla && pantallasDe(appActual()).some((x) => x.id === o.pantalla) ? o.pantalla : "";
-    hashes.web = hashes.mobile = o.ruta ? String(o.ruta).replace(/^#?/, "#") : "";
+    olvidar(); hashes.web = hashes.mobile = o.ruta ? String(o.ruta).replace(/^#?/, "#") : "";
     /* La variante (query propia del nodo o la vista) acompaña a la pantalla hasta que se cambie de pantalla. */
     S.qx = o.query && Object.keys(o.query).length ? o.query : null;
     mostrar("demo"); sync();

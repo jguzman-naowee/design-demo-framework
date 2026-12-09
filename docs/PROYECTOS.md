@@ -30,6 +30,7 @@ Raíz de la copia. Lo escribe `new-demo`; sin archivo, la cabecera dice «Demo»
 | `nombre` | Texto de la marca en la cabecera. |
 | `cliente` | Etiqueta junto a la marca. |
 | `iniciales?` | Logo de 2 letras; por defecto, las iniciales del nombre. |
+| `icono?` | Ruta (desde la raíz del marco) a la imagen de la demo. Se pinta como icono tipo app con bisel (`.brand-app`) y manda sobre `logo` e `iniciales`. Dentro de un proyecto la cabecera deja solo el icono. |
 | `sdk` | SDK con el que sigue la demo (regla 24); `new-app` lo hereda. Lo escribe `new-demo --sdk`. |
 
 ## `proyecto.json`
@@ -74,6 +75,7 @@ Es la única fuente del proyecto. El marco no lee nada más.
 | `apps[].sdk` | **sí** (regla 24) | `original` (como viene) · `react` · `stencil`. Lo nuevo, `stencil`. `registrar` avisa si falta. |
 | `apps[].rolInicial` | no | Rol con el que abre la app. Sin él, **Público**. |
 | `apps[].escenarioParam` | no | Parámetro de query del escenario. Por defecto `hoy`. |
+| `apps[].escenarioInicial` | no | `valor` del escenario con el que abre la app (`?esc=` manda). Sin él, o si no está en la lista, abre el primero. |
 | `apps[].escenarios[]` | no | Opciones del drawer: `valor`, `etiqueta`. |
 | `apps[].casos` | no | `"casos/<app>.js"` o el arreglo de casos inline. |
 | `apps[].pantallas[]` | no | Lo que el panel lista para saltar: `id`, `titulo`, `codigo?`, `roles?` (solo con esos roles), `hash?`, `query?` (se suman al `inicio`). |

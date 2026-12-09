@@ -9,6 +9,7 @@
     "cambio": "node scripts/cambio.mjs",
     "capturas": "node scripts/capturas.mjs",
     "check-sdk": "node scripts/check-sdk.mjs",
+    "check-telefono": "node scripts/check-telefono.mjs",
     "sync-foundations": "node scripts/sync-foundations.mjs",
     "new-demo": "node scripts/new-demo.mjs",
     "new-proyecto": "node scripts/new-proyecto.mjs",

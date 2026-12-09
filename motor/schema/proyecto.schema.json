@@ -146,6 +146,10 @@
             "type": "string",
             "default": "hoy"
           },
+          "escenarioInicial": {
+            "type": "string",
+            "description": "Valor del escenario con el que abre la app. Sin él (o si no está en la lista), el primero."
+          },
           "escenarios": {
             "type": "array",
             "items": {
@@ -160,6 +164,10 @@
                 },
                 "etiqueta": {
                   "type": "string"
+                },
+                "icono": {
+                  "description": "Icono de calendario que acompaña al escenario en la lista del panel.",
+                  "enum": ["calendario", "calendario-reloj", "calendario-dia", "calendario-check"]
                 }
               },
               "additionalProperties": false

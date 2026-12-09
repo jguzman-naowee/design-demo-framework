@@ -2,6 +2,30 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.20.4 · sin publicar
+
+- Panel: el botón de recarga ahora recarga la app donde está, sin moverla de pantalla; con Mayús + clic además borra los datos guardados, como hacía antes.
+- Panel: «Inicio» lleva la app a su inicio con recarga completa, aunque solo cambie el `#`.
+- Demo: dónde quedó cada app (ruta, `?` y `#`, sin los parámetros del marco) va en la URL del marco (`ruta-web`, `ruta-mobile`), así que recargar el navegador vuelve a la misma pantalla, en web y en móvil, naveguen por `#` o por rutas (`pushState`). Cambiar de rol o escenario también conserva la pantalla. Para apps del mismo origen el marco la lee solo; las de otro origen siguen avisando con `demo-ruta`. Una copia solo necesita `update-motor`.
+
+## 1.20.3 · sin publicar
+
+- Panel: «Escenario» con más de tres opciones es una lista de botones de radio (`role="radiogroup"`, flechas para moverse y elegir) y conserva el icono; antes era una lista de botones con `aria-pressed` (DC-256, DC-258 de Juegos Nacionales).
+- Panel: con un solo rol, el perfil es una etiqueta fija (sin chevron, sin menú) en vez de un desplegable; con varios queda igual (DC-259).
+- Portada: el teléfono de la previa móvil usa los mismos radios y color de chasis que el del visor, con variables compartidas `--tel-r` y `--tel-r-pant` (DC-257). Una copia solo necesita `update-motor`.
+- Panel: con un solo rol, el perfil es un banner de texto fijo, sin borde, fondo ni sombra (DC-001 de Juegos Nacionales).
+- Esquema y panel: `apps[].escenarioInicial` (opcional) fija el escenario con el que abre la app; `?esc=` sigue mandando y, sin el campo, abre el primero. Así la lista del panel puede ir en orden cronológico sin cambiar el escenario de arranque (DC-002).
+
+## 1.20.2 · sin publicar
+
+- Portada: con varios roles, «Entrar» vuelve a ser un solo botón que abre «Entrar como» con todos los roles; ya no entra por defecto con el primero (el botón dividido de 1.18.0 hacía que Admin fuera el rol por defecto). Con un solo rol sigue el botón normal. Una copia solo necesita `update-motor`.
+
+## 1.20.1 · sin publicar
+
+- Demo: con la ventana baja el teléfono se dibujaba más chico y la app móvil se maquetaba a ~300 px en vez de 390, así que splash, login y todo se veían ~20 % más grandes que la app sola. Ahora la app se maqueta siempre a 390 px y se escala al tamaño del teléfono (DC-205 de demo-coc). Regla 26 y `npm run check-telefono`, que mide `innerWidth` del iframe móvil en ventana baja y alta.
+- Cabecera: `demo.json → icono` pinta la marca como icono tipo app con bisel (DC-196), y dentro de un proyecto la cabecera deja solo el icono (DC-201). Vienen de demo-coc; sin `icono` todo queda como antes.
+- Qué tiene que hacer una copia: solo `update-motor`.
+
 ## 1.20.0 · sin publicar
 
 - Panel: la pestaña «Pantallas» se llama «Vistas» y sus elementos van numerados (DC-230, DC-231 de Juegos Nacionales).
