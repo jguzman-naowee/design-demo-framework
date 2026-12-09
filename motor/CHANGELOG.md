@@ -2,6 +2,10 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.21.0 · sin publicar
+
+- Portada: `demo.json → portada: "siempre"` muestra la portada de proyectos al entrar por la raíz aunque haya un solo proyecto visible; sin el campo sigue la regla 8 (entrar directo). Una copia hace `update-motor`, agrega el campo y corre `registrar`.
+
 ## 1.20.4 · sin publicar
 
 - Panel: el botón de recarga ahora recarga la app donde está, sin moverla de pantalla; con Mayús + clic además borra los datos guardados, como hacía antes.

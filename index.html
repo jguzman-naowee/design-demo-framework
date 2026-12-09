@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Proyectos · Demo</title>
-<link rel="stylesheet" href="motor/vendor/foundations/styles.css?v=1.20.4">
-<link rel="stylesheet" href="motor/vendor/foundations/components.css?v=1.20.4">
-<link rel="stylesheet" href="motor/tokens.css?v=1.20.4">
-<link rel="stylesheet" href="motor/marco.css?v=1.20.4">
+<link rel="stylesheet" href="motor/vendor/foundations/styles.css?v=1.21.0">
+<link rel="stylesheet" href="motor/vendor/foundations/components.css?v=1.21.0">
+<link rel="stylesheet" href="motor/tokens.css?v=1.21.0">
+<link rel="stylesheet" href="motor/marco.css?v=1.21.0">
 </head>
 <body class="marco">
 <div id="root" style="display:contents"></div>
-<script src="proyectos/index.js?v=1.20.4"></script>
-<script src="motor/marco.js?v=1.20.4"></script>
+<script src="proyectos/index.js?v=1.21.0"></script>
+<script src="motor/marco.js?v=1.21.0"></script>
 <script>
 (() => {
   "use strict";
   const M = window.Marco, { esc } = M, P = M.PROYECTOS, qs = new URLSearchParams(location.search);
   document.title = M.DEMO.nombre + " · Proyectos";
-  /* Regla 8: con un solo proyecto no hay portada, se entra directo. */
-  if (P.length === 1 && !qs.has("todos")) { location.replace("proyecto/?p=" + encodeURIComponent(P[0].id)); return; }
+  /* Regla 8: con un solo proyecto no hay portada, se entra directo, salvo `demo.json → portada: "siempre"`. */
+  if (P.length === 1 && !qs.has("todos") && M.DEMO.portada !== "siempre") { location.replace("proyecto/?p=" + encodeURIComponent(P[0].id)); return; }
 
   const root = document.getElementById("root");
   let filtro = "todos";

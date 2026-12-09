@@ -11,7 +11,7 @@ Heredadas de una capa Demo anterior.
 5. **Paso a paso por defecto**; «Automático» es opcional. «Reiniciar» siempre disponible.
 6. **Cada caso declara lo que aún no hace** (`falta`, «Pendiente»). Se muestra al terminar.
 7. **Accesible**: objetivos táctiles ≥ 44px, foco visible, `aria-live` en el texto del paso, `prefers-reduced-motion` respetado.
-8. **Sin pantalla de inicio propia.** La entrada del repo es la portada de proyectos; la app arranca en su primera pantalla útil.
+8. **Sin pantalla de inicio propia.** La entrada del repo es la portada de proyectos; la app arranca en su primera pantalla útil. Con un solo proyecto se entra directo, salvo que `demo.json` diga `"portada": "siempre"`.
 9. **Estático**: sin servicios; los datos son una foto congelada.
 
 ## Proyectos, apps y plataformas

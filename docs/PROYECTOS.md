@@ -31,6 +31,7 @@ Raíz de la copia. Lo escribe `new-demo`; sin archivo, la cabecera dice «Demo»
 | `cliente` | Etiqueta junto a la marca. |
 | `iniciales?` | Logo de 2 letras; por defecto, las iniciales del nombre. |
 | `icono?` | Ruta (desde la raíz del marco) a la imagen de la demo. Se pinta como icono tipo app con bisel (`.brand-app`) y manda sobre `logo` e `iniciales`. Dentro de un proyecto la cabecera deja solo el icono. |
+| `portada?` | `"siempre"` muestra la portada de proyectos al entrar aunque haya uno solo; sin el campo se entra directo (regla 8). |
 | `sdk` | SDK con el que sigue la demo (regla 24); `new-app` lo hereda. Lo escribe `new-demo --sdk`. |
 
 ## `proyecto.json`
