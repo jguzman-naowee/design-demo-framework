@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Proyectos · Demo</title>
-<link rel="stylesheet" href="motor/vendor/foundations/styles.css?v=1.21.0">
-<link rel="stylesheet" href="motor/vendor/foundations/components.css?v=1.21.0">
-<link rel="stylesheet" href="motor/tokens.css?v=1.21.0">
-<link rel="stylesheet" href="motor/marco.css?v=1.21.0">
+<link rel="stylesheet" href="motor/vendor/foundations/styles.css?v=1.21.3">
+<link rel="stylesheet" href="motor/vendor/foundations/components.css?v=1.21.3">
+<link rel="stylesheet" href="motor/tokens.css?v=1.21.3">
+<link rel="stylesheet" href="motor/marco.css?v=1.21.3">
 </head>
 <body class="marco">
 <div id="root" style="display:contents"></div>
-<script src="proyectos/index.js?v=1.21.0"></script>
-<script src="motor/marco.js?v=1.21.0"></script>
+<script src="proyectos/index.js?v=1.21.3"></script>
+<script src="motor/marco.js?v=1.21.3"></script>
 <script>
 (() => {
   "use strict";
@@ -82,6 +82,8 @@
   addEventListener("resize", flechas);
   const cerrarMenus = (salvo) => document.querySelectorAll(".ent-lista:not([hidden])").forEach((l) => { if (l !== salvo) { l.hidden = true; l.parentNode.querySelector(".ent-abre").setAttribute("aria-expanded", "false"); } });
   const FILTROS = [["todos", "Todos"], ["web", "Web"], ["mobile", "Móvil"]];
+  // El filtro solo tiene sentido si los proyectos cubren más de una plataforma.
+  const VARIAS = new Set(P.flatMap((p) => M.plataformas(p))).size > 1;
   const pintar = () => {
     const lista = P.filter((p) => filtro === "todos" || M.plataformas(p).includes(filtro));
     // La vista previa (1280 px) se escala al ancho real de cada tarjeta.
@@ -89,11 +91,10 @@
     document.getElementById("grid").innerHTML = lista.length ? fila(lista) :
       '<div class="vacia">' + M.vacio("Sin proyectos", "Crea uno con <code>proyecto.json</code>") + "</div>";
     const f = document.getElementById("filtro");
-    M.activarSegmento(f, (b) => b.dataset.f === filtro);
-    M.indicadores(f);
+    if (VARIAS) { M.activarSegmento(f, (b) => b.dataset.f === filtro); M.indicadores(f); }
   };
   root.innerHTML = M.header("", "") +
-    '<main class="vista"><div class="wrap portada"><h1>' + esc(M.DEMO.titulo || M.DEMO.nombre) + '</h1><div class="fila-h"><div id="filtro" class="filtro">' + M.segmento("Filtrar por plataforma", FILTROS, filtro, (o) => ({ "data-f": o[0] })) + "</div>" +
+    '<main class="vista"><div class="wrap portada"><h1>' + esc(M.DEMO.titulo || M.DEMO.nombre) + '</h1><div class="fila-h"><div id="filtro" class="filtro"' + (VARIAS ? "" : " hidden") + '>' + (VARIAS ? M.segmento("Filtrar por plataforma", FILTROS, filtro, (o) => ({ "data-f": o[0] })) : "") + "</div>" +
     '<div class="fila-fl" id="flechas" hidden>' + M.botonIcono(M.ICON.chevI, "Proyectos anteriores", { attrs: { "data-mover": "-1" } }) + M.botonIcono(M.ICON.chevD, "Proyectos siguientes", { attrs: { "data-mover": "1" } }) + "</div></div>" +
     '<div class="filas" id="grid"></div></div></main>';
   document.getElementById("filtro").addEventListener("click", (e) => { const b = e.target.closest("button[data-f]"); if (b) { filtro = b.dataset.f; pintar(); } });

@@ -67,6 +67,9 @@ createServer((req, res) => {
   let f = normalize(join(raiz, decodeURIComponent(url.pathname)));
   if (!f.startsWith(raiz)) { res.writeHead(403); return res.end(); }
   if (existsSync(f) && statSync(f).isDirectory()) f = join(f, "index.html");
+  /* SPA: una ruta interna de una app (sin extensión) que no existe sirve el index.html de la app, como el 404.html de Pages. */
+  const sp = !existsSync(f) && !extname(url.pathname) && /^(\/(?:mobile|web)\/apps\/[^/]+)\/./.exec(url.pathname);
+  if (sp && existsSync(join(raiz, sp[1], "index.html"))) f = normalize(join(raiz, sp[1], "index.html"));
   if (!existsSync(f)) { res.writeHead(404); return res.end("404"); }
   res.writeHead(200, { "content-type": MIME[extname(f)] || "application/octet-stream", "cache-control": "no-store" });
   res.end(readFileSync(f));

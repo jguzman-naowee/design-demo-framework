@@ -181,7 +181,8 @@
   const frames = () => $$(".stage iframe, iframe.docframe", vista);
   const claveDe = (fr) => fr.closest("[data-surf]").dataset.surf;
   const primera = () => (ver().web ? "web" : ver().mobile ? "mobile" : "");
-  const actualizarSolo = () => { const l = $("#solo"), k = primera(); if (l && k) l.href = urlSup(k, { solo: true }); };
+  /* «Abrir en pestaña nueva» abre este mismo marco en Full page view (DC-331), con la ruta, el rol y el escenario de ahora. */
+  const actualizarSolo = () => { const l = $("#solo"); if (!l || !primera()) return; const u = new URL(location.href); u.searchParams.set("modo", "presentar"); l.href = u.href; };
 
   /* Recarga cada app donde está; con «nueva», va a su URL del marco y fuerza la recarga aunque solo cambie el #. */
   function recargarAqui(nueva) {
@@ -304,6 +305,7 @@
     if (e.target.closest("#plegar")) { tool.classList.add("plegada"); $("#desplegar").focus(); return; }
     if (e.target.closest("#desplegar")) { tool.classList.remove("plegada"); $("#plegar").focus(); return; }
     if (e.target.closest("#presentar")) return presentar(true);
+    if (e.target.closest("#solo")) { actualizarSolo(); return; }
     if (e.target.closest("#comparar")) { S.w = S.w === "cmp" ? "fit" : "cmp"; pintarBarra(); escena(); sync(); return; }
     const b = e.target.closest("button[data-k]");
     if (b) {
@@ -887,7 +889,7 @@
       /* Las filas siguen el orden de capacidades[] para que cada grupo quede junto. */
       if (caps.some((c) => c.grupo)) ids.sort((a, b) => caps.indexOf(cap(a)) - caps.indexOf(cap(b)));
       const et = (id) => cap(id).etiqueta || id;
-      h += M.tarjeta('<div class="tw"><table><thead><tr><th scope="col">Capacidad</th>' + roles.map((r) => '<th scope="col">' + esc(r.etiqueta) + "</th>").join("") + "</tr></thead><tbody>" +
+      h += M.tarjeta('<div class="tw"><table><thead><tr><th scope="col">Capacidad</th>' + roles.map((r) => '<th scope="col"><span class="cap-rol"><span class="nwt-avatar rol-av" nwt-size="small"><span class="nwt-avatar__content">' + IC_PERSONA + "</span></span>" + esc(r.etiqueta) + "</span></th>").join("") + "</tr></thead><tbody>" +
         (ids.length ? ids.map((id, i) => (cap(id).grupo && cap(id).grupo !== (cap(ids[i - 1]) || {}).grupo ? '<tr class="sub"><th scope="rowgroup" colspan="' + (roles.length + 1) + '">' + esc(cap(id).grupo) + "</th></tr>" : "") + '<tr><th scope="row">' + esc(et(id)) + "</th>" + roles.map((r) => ((r.puede || []).includes(id) ? "<td><b>Sí</b></td>" : '<td class="mu">No</td>')).join("") + "</tr>").join("") : '<tr><td colspan="' + (roles.length + 1) + '" class="mu">Sin capacidades</td></tr>') +
         "</tbody></table></div>", { tag: "section", cabeza: "<h2>Capacidades</h2>" });
     }

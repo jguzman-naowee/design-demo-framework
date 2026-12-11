@@ -2,6 +2,25 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.21.4 · sin publicar
+
+- Demo: «Abrir en pestaña nueva» abre el marco en Full page view (`?modo=presentar`), con la ruta, el rol y el escenario del momento, y ya no la app suelta (DC-331 de Juegos Nacionales). La app suelta sigue en los enlaces de Anexos.
+
+## 1.21.3 · sin publicar
+
+- dev.mjs: una ruta interna de una app (`/web|mobile/apps/<app>/…`, sin extensión y que no existe) sirve el `index.html` de la app, como el `404.html` de Pages. Recargar el iframe en una ruta profunda ya no da 404. Lo traía una copia (Acreditaciones, `bd27c70`) y `update-motor` lo pisó.
+
+## 1.21.2 · sin publicar
+
+- Roles: cada columna de la matriz de capacidades lleva el avatar del rol, el mismo del panel, sobre su nombre (DC-021).
+
+## 1.21.1 · sin publicar
+
+- Panel: el de Configuraciones mide 480 px (antes 360), en una sola variable `--pnl-w` que usan el panel y el corrimiento de la demo (DC-016 de Acreditaciones).
+- Panel: «Ver como» muestra todos los roles al expandirse, sin el tope de alto de foundations ni scroll interno (DC-018).
+- Portada: la lista «Entrar como» es alta, sin scroll interno (DC-020).
+- Portada: el filtro por plataforma solo sale si los proyectos cubren más de una. Una copia solo necesita `update-motor`.
+
 ## 1.21.0 · sin publicar
 
 - Portada: `demo.json → portada: "siempre"` muestra la portada de proyectos al entrar por la raíz aunque haya un solo proyecto visible; sin el campo sigue la regla 8 (entrar directo). Una copia hace `update-motor`, agrega el campo y corre `registrar`.
