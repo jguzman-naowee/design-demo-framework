@@ -73,6 +73,7 @@ Es la única fuente del proyecto. El marco no lee nada más.
 | `capacidades[]` | no | Catálogo de lo que un rol puede: `id`, `etiqueta`. |
 | `apps[].id` | sí | Kebab-case, único en el proyecto. |
 | `apps[].nombre` | no | Texto en el selector de app. |
+| `apps[].estado` | no | Estado en la portada (catálogo `Marco.ESTADOS`). `revision`: «En revisión de producto + QA», previa en grises y píldora que late. |
 | `apps[].sdk` | **sí** (regla 24) | `original` (como viene) · `react` · `stencil`. Lo nuevo, `stencil`. `registrar` avisa si falta. |
 | `apps[].rolInicial` | no | Rol con el que abre la app. Sin él, **Público**. |
 | `apps[].escenarioParam` | no | Parámetro de query del escenario. Por defecto `hoy`. |

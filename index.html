@@ -31,7 +31,8 @@
     let u = "";
     try { u = new URL((movil ? a.mobile : a.web).inicio, new URL("proyectos/" + encodeURIComponent(p.id) + "/", location.href)); u.searchParams.set("marco", "1"); } catch (e) { return '<div class="ph">Vista previa</div>'; }
     const ifr = '<iframe src="' + esc(u.href) + '" title="Vista previa de ' + esc(p.nombre) + '" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>';
-    return '<a class="pv' + (movil ? " pv--movil" : "") + '" href="proyecto/?p=' + encodeURIComponent(p.id) + '" aria-label="Entrar a ' + esc(p.nombre) + '">' + (movil ? telefono(ifr) : ifr) + "</a>";
+    const est = M.ESTADOS[a.estado], tag = est ? '<span class="pv-estado" aria-hidden="true"><span class="pv-estado__punto"></span>' + esc(est.etiqueta) + "</span>" : "";
+    return '<a class="pv' + (movil ? " pv--movil" : "") + (est && est.gris ? " pv--gris" : "") + '" href="proyecto/?p=' + encodeURIComponent(p.id) + '" aria-label="Entrar a ' + esc(p.nombre) + (est ? " · " + esc(est.etiqueta) : "") + '">' + (movil ? telefono(ifr) : ifr) + tag + "</a>";
   };
   /* El mismo teléfono del visor móvil (barras de Marco.TEL), a 390×844. */
   const telefono = (ifr) => '<span class="tel" aria-hidden="true"><span class="tel-pant">' + M.TEL.sup + '<span class="tel-vp">' + ifr + "</span>" + M.TEL.inf + "</span></span>";

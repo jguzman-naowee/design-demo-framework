@@ -2,6 +2,10 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.23.0 · sin publicar
+
+- Portada: las apps pueden declarar `estado` en `proyecto.json` (catálogo en `Marco.ESTADOS`). El primero es `revision`: la previa de la tarjeta pasa a grises y lleva la píldora «En revisión de producto + QA», que late (quieta con reducir movimiento). DC-340 de Juegos Nacionales.
+
 ## 1.22.2 · sin publicar
 
 - Panel: se quita el botón «Mapa de flujos del rol» (DC-333 de Juegos Nacionales). El mapa sigue en Documentación › Flujos.

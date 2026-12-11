@@ -138,6 +138,12 @@
             ],
             "description": "Con qué sigue la app (regla 24): original = como viene; lo nuevo, stencil."
           },
+          "estado": {
+            "enum": [
+              "revision"
+            ],
+            "description": "Estado de la app en la portada. revision = en revisión de producto + QA: previa en grises con píldora que late."
+          },
           "rolInicial": {
             "type": "string",
             "description": "Sin él abre como Público."

@@ -464,6 +464,11 @@ body.con-pnl .pnl-velo { opacity: .32; visibility: visible; pointer-events: auto
 .tel-hbar { position: absolute; z-index: 3; inset: auto 0 0 0; pointer-events: none; height: calc(26 * 100cqw / 390); display: flex; align-items: center; justify-content: center; }
 .tel-hbar span { width: calc(134 * 100cqw / 390); height: calc(5 * 100cqw / 390); border-radius: var(--r-pill); background: var(--ink); }
 .tile .titulo { font-size: 17px; }
+/* Estado de la app (apps[].estado): la previa en grises y una píldora que late para que se note en la portada. */
+.pv--gris iframe, .pv--gris .tel { filter: grayscale(1); }
+.pv-estado { position: absolute; top: 8px; left: 8px; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: var(--r-pill); background: var(--warn-bg); color: var(--warn); font-size: 12px; font-weight: var(--w-bold); box-shadow: var(--sombra-2); }
+.pv-estado__punto { width: 8px; height: 8px; border-radius: var(--r-pill); background: currentColor; }
+@media (prefers-reduced-motion: no-preference) { .pv-estado__punto { animation: pv-late 1.2s ease-in-out infinite; } @keyframes pv-late { 50% { opacity: .2; } } }
 .tile .desc { margin: 0; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tile .nwt-card__content { justify-content: flex-start; padding-block: 12px; }
 .fila-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
