@@ -491,10 +491,8 @@
     const g = sim.grupos.find((x) => x.id === "perfil"); if (g) g.valor = v;
     aFrames({ type: "demo-sim-set", id: "perfil", valor: v }); repintar("vercomo"); $("#vcBtn") && $("#vcBtn").focus();
   }
-  function seccMapa() {
-    const f = ((P.docs && P.docs.fases) || []).find((x) => (x.pestanas || []).some((t) => t.id === "flujos"));
-    return S.v === "demo" && f ? sinTitulo("mapa", '<button type="button" class="ir-mapa" id="verMapa" data-fase="' + esc(f.id) + '">' + IC_MAPA + "<span>Mapa de flujos del rol</span>" + M.ICON.chev + "</button>") : "";
-  }
+  /* El botón «Mapa de flujos del rol» ya no sale en el panel (DC-333 de Juegos Nacionales); el mapa sigue en Documentación › Flujos. */
+  function seccMapa() { return ""; }
   /* Opciones con detalle van como tarjetas; sin detalle, segmento; más de tres, lista. */
   const bloque = (id, titulo, cuerpo) => '<section class="b" id="p-' + id + '" aria-label="' + esc(titulo) + '"><h3>' + esc(titulo) + "</h3>" + cuerpo + "</section>";
   function opcionesSim(g) {
@@ -1188,6 +1186,10 @@
 
   /* Superficie: el catálogo de vistas, agrupado, con miniatura de cada una. */
   const MINI = { ancho: 1280, alto: 800 };
+  /* Una vista móvil se previsualiza a tamaño de teléfono, el ancho del marco (TEL_W). */
+  const TEL_PREV = { ancho: TEL_W, alto: 844 };
+  const esMovil = (v) => !!v && v.plataforma === "mobile";
+  const tamMini = (v) => (esMovil(v) ? TEL_PREV : MINI);
   /* Un color de insignia por rol para que se distinga de quién es cada vista (DC-155). */
   const TEMAS_ROL = ["informative", "positive", "secondary", "caution", "primary", "warning"];
   function secSuperficie(d, dst) {
@@ -1197,7 +1199,8 @@
     const card = (id) => { const v = vs[id], a = apps.find((x) => x.id === v.app), p = v.pantalla && a && (a.pantallas || []).find((x) => x.id === v.pantalla);
       const ri = roles.findIndex((r) => r.id === v.rol), rb = v.rol ? '<span class="sup-rol">' + M.insignia(esc(nomRol(v.rol)), TEMAS_ROL[ri % TEMAS_ROL.length] || "neutral", { variante: "loud" }) + "</span>" : "";
       const meta = [nomApp(v.app) !== (v.rol && nomRol(v.rol)) ? nomApp(v.app) : "", v.plataforma].filter(Boolean);
-      return '<article class="sup-v" id="v-' + esc(id) + '"><div class="sup-mini" data-src="' + esc(srcVista(v, d.previewQuery)) + '" data-w="' + MINI.ancho + '" data-h="' + MINI.alto + '">' + rb + '</div><div class="sup-tx"><header>' +
+      const tm = tamMini(v);
+      return '<article class="sup-v' + (esMovil(v) ? " sup-v--movil" : "") + '" id="v-' + esc(id) + '"><div class="sup-mini" data-src="' + esc(srcVista(v, d.previewQuery)) + '" data-w="' + tm.ancho + '" data-h="' + tm.alto + '">' + rb + '</div><div class="sup-tx"><header>' +
         (p && p.codigo ? M.insignia(esc(p.codigo), "neutral", { variante: "loud", clase: "num" }) : "") + "<h3>" + esc(v.titulo || id) + "</h3></header>" +
         (meta.length ? '<p class="mu">' + meta.map(esc).join(" · ") + "</p>" : "") +
         (v.para ? "<p>" + esc(v.para) + "</p>" : "") + lista("Contiene", v.contiene) + lista("Acciones", v.acciones) + lista("Estados", v.estados) +
@@ -1206,27 +1209,33 @@
     const orden = gs.map((g) => g.id).concat([...new Set(ids.map((i) => vs[i].grupo || ""))].filter((g) => !gs.some((x) => x.id === g)));
     dst.innerHTML = '<div class="wrap sec-doc"><div class="sec-cab"><h1 class="titulo">Superficie</h1><p class="mu">' + ids.length + " vistas. Cada miniatura muestra la app tal como se ve en la demo.</p></div>" +
       orden.map((g) => { const xs = ids.filter((i) => (vs[i].grupo || "") === g); if (!xs.length) return "";
-        return '<section class="sup-g"><h2>' + esc((gs.find((x) => x.id === g) || {}).titulo || g || "Sin grupo") + ' <span class="mu">· ' + xs.length + '</span></h2><div class="sup-grid">' + xs.map(card).join("") + "</div></section>"; }).join("") + "</div>";
+        return '<section class="sup-g"><h2>' + esc((gs.find((x) => x.id === g) || {}).titulo || g || "Sin grupo") + ' <span class="mu">· ' + xs.length + '</span></h2><div class="sup-grid' + (xs.every((i) => esMovil(vs[i])) ? " sup-grid--movil" : "") + '">' + xs.map(card).join("") + "</div></section>"; }).join("") + "</div>";
     M.indicadores(dst);
     dst.onclick = (e) => { const b = e.target.closest("button[data-vista]"); if (b) abrirEnDemo(vs[b.dataset.vista]); };
     miniaturas(dst);
   }
   function miniaturas(dst) {
     const cajas = $$(".sup-mini", dst);
-    const escala = (m) => m.style.setProperty("--k", String(m.clientWidth / MINI.ancho));
-    previasLista(dst, cajas, (m) => { escala(m); const fr = document.createElement("iframe"); fr.title = "Miniatura"; fr.width = MINI.ancho; fr.height = MINI.alto; return fr; });
+    const escala = (m) => m.style.setProperty("--k", String(m.clientWidth / +m.dataset.w));
+    previasLista(dst, cajas, (m) => { escala(m); const fr = document.createElement("iframe"); fr.title = "Miniatura"; fr.width = m.dataset.w; fr.height = m.dataset.h; return fr; });
     const rs = new ResizeObserver(() => cajas.forEach(escala));
     cajas.forEach((m) => rs.observe(m));
   }
 
   /* Flujos: lienzo con las vistas (miniaturas), ramas y cruces entre carriles (PLAN-DOCUMENTACION, fase 1). */
-  const FX = { W: 340, SHOT: 212.5, ANCHO: 1440, ALTO: 900 };
-  FX.H = 38 + 22 + FX.SHOT + 96; FX.SX = FX.W + 130; FX.SY = FX.H + 80; FX.MIDY = 38 + 22 + FX.SHOT / 2;
+/* Un flujo de solo vistas móviles usa nodos verticales a tamaño de teléfono. */
+  function geoFx(movil) {
+    const g = movil ? { W: 220, SHOT: 476, ANCHO: TEL_PREV.ancho, ALTO: TEL_PREV.alto } : { W: 340, SHOT: 212.5, ANCHO: 1440, ALTO: 900 };
+    g.H = 38 + 22 + g.SHOT + 96; g.SX = g.W + 130; g.SY = g.H + 80; g.MIDY = 38 + 22 + g.SHOT / 2;
+    return g;
+  }
+  /* Un nodo sin plataforma (solo ruta) sigue al resto del flujo. */
+  const flujoMovil = (f, vs) => { const ps = (f.nodos || []).map((n) => vistaNodo(vs, n).plataforma); return ps.includes("mobile") && !ps.includes("web"); };
   function secFlujos(d, dst, cat) {
     const fl = d.flujos || [], vs = (cat && cat.vistas) || {};
     if (!fl.length) { dst.innerHTML = M.vacio("Sin flujos"); return; }
     if (!fl.some((f) => f.id === S.fxF)) S.fxF = fl[0].id;
-    const f = fl.find((x) => x.id === S.fxF), cs = f.carriles || [];
+    const f = fl.find((x) => x.id === S.fxF), cs = f.carriles || [], movil = flujoMovil(f, (cat && cat.vistas) || {}), FX = geoFx(movil);
     if (S.fxC !== "todos" && !cs.some((c) => c.id === S.fxC)) S.fxC = cs.length > 1 ? "todos" : (cs[0] || {}).id;
     if (S.fxL !== "tecnica") S.fxL = "producto";
     const barra = '<div class="fx-barra">' + (fl.length > 1 ? M.menu("fxFlujo", "Flujo", fl.map((x) => [x.id, x.titulo || x.id]), f.id, "fxf") : "") +
@@ -1234,7 +1243,7 @@
       /* Lente y zoom juntos a la derecha: son controles del lienzo (DC-186). */
       '<div class="fx-der">' + M.segmento("Lente", [["producto", "Producto"], ["tecnica", "Técnica"]], S.fxL, (x) => ({ "data-fxl": x[0] })) +
       '<div class="fx-zoom" role="group" aria-label="Zoom"><button type="button" data-z="-1" aria-label="Alejar">−</button><output>100%</output><button type="button" data-z="1" aria-label="Acercar">+</button><button type="button" class="fx-fit" data-z="0">Ajustar</button></div></div></div>';
-    dst.innerHTML = '<div class="fx-sec">' + barra + '<div class="fx-vp" tabindex="-1" aria-label="Lienzo del flujo"><div class="fx-world"></div></div>' +
+    dst.innerHTML = '<div class="fx-sec' + (movil ? " fx-sec--movil" : "") + '">' + barra + '<div class="fx-vp" tabindex="-1" aria-label="Lienzo del flujo"><div class="fx-world"></div></div>' +
       '<p class="fx-st mu" role="status"></p><p class="fx-ayuda mu">Arrastra para moverte · ⌘/Ctrl + rueda para zoom · clic en una vista para abrirla en la demo</p></div>';
     M.indicadores(dst);
     const vp = $(".fx-vp", dst), world = $(".fx-world", dst), st = $(".fx-st", dst), zv = $(".fx-zoom output", dst);
@@ -1651,9 +1660,9 @@
       for (const t of ts) {
         const ruta = ["flujos", "responsive", "superficie"].includes(t.seccion) && fuenteDe(t), d = ruta && (await cargarJSON(ruta).catch(() => null));
         if (!d) continue;
-        if (t.seccion === "flujos") (d.flujos || []).forEach((f) => (f.nodos || []).forEach((n) => add(srcVista(vistaNodo(vs, n), d.previewQuery), FX.ANCHO, FX.ALTO)));
+        if (t.seccion === "flujos") (d.flujos || []).forEach((f) => { const g = geoFx(flujoMovil(f, vs)); (f.nodos || []).forEach((n) => add(srcVista(vistaNodo(vs, n), d.previewQuery), g.ANCHO, g.ALTO)); });
         else if (t.seccion === "responsive") { if (d.previas !== false) Object.keys(d.vistas || {}).forEach((id) => (d.anchos || RSP.anchos).forEach((w) => add(srcVista(vs[id], d.previewQuery), w, RSP.h))); }
-        else Object.values(d.vistas || {}).forEach((v) => add(srcVista(v, d.previewQuery), MINI.ancho, MINI.alto));
+        else Object.values(d.vistas || {}).forEach((v) => { const tm = tamMini(v); add(srcVista(v, d.previewQuery), tm.ancho, tm.alto); });
       }
       return [...out.values()];
     }

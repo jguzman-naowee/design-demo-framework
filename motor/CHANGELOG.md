@@ -2,6 +2,18 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.22.2 · sin publicar
+
+- Panel: se quita el botón «Mapa de flujos del rol» (DC-333 de Juegos Nacionales). El mapa sigue en Documentación › Flujos.
+
+## 1.22.1 · sin publicar
+
+- Flujos: un nodo sin plataforma (solo ruta) sigue al resto del flujo y ya no lo devuelve a escritorio; el flujo es móvil si tiene vistas móviles y ninguna web.
+
+## 1.22.0 · sin publicar
+
+- Documentación: una vista con `plataforma: "mobile"` se previsualiza a tamaño de teléfono (390 × 844, el ancho del marco) en Superficie y en Flujos, y no estirada a 1280 × 800 o 1440 × 900. Superficie la muestra en tarjeta vertical; un flujo de solo vistas móviles usa nodos verticales de 220 px. `npm run capturas` toma esos mismos tamaños: una copia hace `update-motor` y vuelve a correr las capturas.
+
 ## 1.21.4 · sin publicar
 
 - Demo: «Abrir en pestaña nueva» abre el marco en Full page view (`?modo=presentar`), con la ruta, el rol y el escenario del momento, y ya no la app suelta (DC-331 de Juegos Nacionales). La app suelta sigue en los enlaces de Anexos.

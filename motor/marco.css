@@ -527,6 +527,8 @@ body.con-pnl .pnl-velo { opacity: .32; visibility: visible; pointer-events: auto
 .sup-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
 .sup-v { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); overflow: hidden; }
 .sup-mini { --k: .25; position: relative; aspect-ratio: 16 / 10; overflow: hidden; contain: layout paint; background: var(--bg); border-bottom: 1px solid var(--line); }
+.sup-grid--movil { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.sup-v--movil .sup-mini { aspect-ratio: 390 / 844; }
 .sup-mini iframe { position: absolute; top: 0; left: 0; border: 0; transform: scale(var(--k)); transform-origin: 0 0; pointer-events: none; }
 /* Captura de la previa (npm run capturas): tapa el marcador; sin ella, la caja carga la vista en vivo. */
 .prev-img { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; pointer-events: none; }
@@ -579,6 +581,10 @@ body.con-pnl .pnl-velo { opacity: .32; visibility: visible; pointer-events: auto
 .nd-bar span { margin-left: 6px; flex: 1; height: 14px; border-radius: var(--r-pill); background: var(--card); font-size: 10px; line-height: 14px; color: var(--mut); padding: 0 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nd-shot { position: relative; display: block; width: 340px; height: 212.5px; overflow: hidden; contain: strict; background: var(--hundido); }
 .nd-shot iframe { position: absolute; left: 0; top: 0; border: 0; transform: scale(.23611); transform-origin: 0 0; pointer-events: none; background: var(--card); }
+/* Flujo móvil: nodo vertical de 220 px con la vista a 390 × 844 (220 / 390 = .5641). */
+.fx-sec--movil .nd { width: 220px; }
+.fx-sec--movil .nd-shot { width: 220px; height: 476px; }
+.fx-sec--movil .nd-shot iframe { transform: scale(.5641); }
 .nd-ph { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 4px; padding: 16px; color: var(--mut); font-size: 13px; text-align: center; }
 .nd-ph b { font-size: 34px; color: var(--v); }
 .nd-info { display: block; height: 96px; padding: 9px 11px; overflow: hidden; font-size: 12.5px; line-height: 1.4; color: var(--ink); }
