@@ -185,9 +185,10 @@
         return false;
       };
       const leer = () => {
-        raiz.style.setProperty("--marco-zona-superior", barra.offsetHeight + "px");
+        const z = parseFloat(fr.style.zoom) || 1; // la barra se mide fuera del zoom; la app la necesita en sus px
+        raiz.style.setProperty("--marco-zona-superior", Math.round(barra.offsetHeight / z) + "px");
         const inf = caja.querySelector(".tel-hbar");
-        if (inf) raiz.style.setProperty("--marco-zona-inferior", inf.offsetHeight + "px");
+        if (inf) raiz.style.setProperty("--marco-zona-inferior", Math.round(inf.offsetHeight / z) + "px");
         const v = raiz.getAttribute("data-barra-estado") || (doc.body && doc.body.getAttribute("data-barra-estado"));
         caja.dataset.estado = v === "claro" || (v !== "oscuro" && oscuroPorFondo()) ? "claro" : "oscuro";
       };

@@ -1,4 +1,4 @@
-/* Regla 26: la app móvil dentro del teléfono se maqueta a 390 px, con la ventana baja o alta (DC-205).
+/* Regla 26: la app móvil dentro del teléfono se maqueta a 375 px, con la ventana baja o alta (DC-205).
    Mide innerWidth del iframe en headless, sin capturas. Uso: npm run check-telefono -- [--proyecto <id>] [--url <marco servido>].
    Playwright: PLAYWRIGHT=<carpeta del paquete>, el del proyecto o el global (npm i -g playwright). */
 import { readdirSync, readFileSync, existsSync } from "node:fs";
@@ -9,7 +9,7 @@ import { spawn, execSync } from "node:child_process";
 const marco = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
 const fallar = (m) => { console.error(m); process.exit(1); };
-const TEL_W = 390;
+const TEL_W = 375;
 const VENTANAS = [["baja", 1280, 700], ["alta", 1280, 1100]];
 
 async function playwright() {

@@ -1,5 +1,5 @@
 {
-  "version": "1.23.0",
+  "version": "1.25.0",
   "contrato": 1,
   "foundations": "4.7.0",
   "fuente": "google-sans",
@@ -25,5 +25,11 @@
     "mobile/mobile.js",
     "mobile/mobile.css"
   ],
-  "contenido": ["demo.json", "proyectos/", "web/apps/", "mobile/apps/", "README.md"]
+  "contenido": [
+    "demo.json",
+    "proyectos/",
+    "web/apps/",
+    "mobile/apps/",
+    "README.md"
+  ]
 }

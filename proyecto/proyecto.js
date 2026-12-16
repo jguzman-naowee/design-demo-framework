@@ -29,7 +29,7 @@
   const lista = (v) => [].concat(v == null ? [] : v);
 
   /* ── Estado ── */
-  const S = { v: "demo", app: "", plat: "", w: "fit", rol: "", esc: "", pant: "", f: Q.get("f") || "", d: Q.get("d") || "", caso: "", dev: Q.get("dev") === "1", modo: Q.get("modo") === "presentar" ? "presentar" : "", lentes: {} };
+  const S = { v: "demo", app: "", plat: "", w: "fit", rol: "", esc: "", pant: "", f: Q.get("f") || "", d: Q.get("d") || "", caso: "", dev: Q.get("dev") === "1", real: Q.get("real") === "1", modo: Q.get("modo") === "presentar" ? "presentar" : "", lentes: {} };
   if (["casos", "roles", "cambios"].includes(Q.get("v"))) { S.d = Q.get("v"); Q.set("v", "docs"); }
   const hashes = { web: "", mobile: "" };
   const rutaDe = (v) => (v ? String(v).replace(/^#?/, "#").slice(0, 500) : "");
@@ -77,6 +77,7 @@
       q.set("app", a.id);
       if (platsApp(a).length > 1) q.set("plat", S.plat);
       if (ver().web && S.w !== "fit") q.set("w", S.w);
+      if (ver().mobile && S.real) q.set("real", "1");
       if (S.rol || rolInicial(a)) q.set("rol", S.rol);
       if (S.esc) q.set("esc", S.esc);
       if (S.pant) q.set("pant", S.pant);
@@ -216,8 +217,8 @@
     w.title = z === 1 ? "" : "Escalado al " + Math.round(z * 100) + " %";
   }
   addEventListener("resize", escalar);
-  /* DC-205: el teléfono se achica con la ventana, pero la app se maqueta a 390 px y se escala (zoom); nunca al revés. */
-  const TEL_W = 390;
+  /* DC-205: el teléfono se achica con la ventana, pero la app se maqueta a 375 × 812 y se escala (zoom); nunca al revés. */
+  const TEL_W = 375;
   const escalarTel = (vp) => { const fr = vp.querySelector("iframe"), z = vp.clientWidth / TEL_W; if (!fr || !z) return;
     fr.style.width = TEL_W + "px"; fr.style.height = vp.clientHeight / z + "px"; fr.style.zoom = String(z); };
   const telRO = window.ResizeObserver ? new ResizeObserver((es) => es.forEach((e) => escalarTel(e.target))) : null;
@@ -243,6 +244,7 @@
         if (S.dev && R && target() && target().frame === fr) R.arm();
       }));
     }
+    st.classList.toggle("stage--real", S.real && v.mobile);
     const w = $('[data-surf="web"]:not([data-sec])', st);
     if (w) { const fit = S.w === "fit" || S.w === "cmp"; w.classList.toggle("fill", fit); w.style.width = fit ? "" : S.w + "px"; escalar(); }
     actualizarSolo();
@@ -260,7 +262,13 @@
     const IC_CMP = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="13" height="12" rx="1.5"/><rect x="17" y="8" width="5" height="11" rx="1"/><path d="M6 21h5"/></svg>';
     const cmpOn = S.w === "cmp", cmpOk = ver().web && S.plat !== "ambos";
     /* Enlaces de texto con ícono, no botones, para tenerlos juntos (DC-094); «Full page view» (DC-095). */
-    const acc = (cmpOk ? '<button type="button" class="acc-l" id="comparar" aria-pressed="' + cmpOn + '" title="Ver escritorio y 375 px lado a lado">' + IC_CMP + "Comparar</button>" : "") +
+    const IC_REAL = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>';
+    const IC_AJUSTAR = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+    // En tamaño real el mismo botón ofrece volver a ajustar el teléfono a la ventana.
+    const real = !ver().mobile ? "" : S.real
+      ? '<button type="button" class="acc-l" id="real" title="Ajustar el teléfono al alto de la ventana">' + IC_AJUSTAR + "Ajustar</button>"
+      : '<button type="button" class="acc-l" id="real" title="Ver el teléfono a 1:1, 375 × 812 px, para juzgar tamaños de letra">' + IC_REAL + "Tamaño real</button>";
+    const acc = real + (cmpOk ? '<button type="button" class="acc-l" id="comparar" aria-pressed="' + cmpOn + '" title="Ver escritorio y 375 px lado a lado">' + IC_CMP + "Comparar</button>" : "") +
       '<button type="button" class="acc-l" id="presentar" title="Llenar la ventana con la app (Esc tres veces para volver)">' + IC_PRESENTAR + "Full page view</button>";
     /* Plegador a la izquierda; plegada, solo asoma una franja con un botón de 16 px para volver a abrirla (DC-059). */
     const ICP = (d) => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
@@ -306,6 +314,7 @@
     if (e.target.closest("#desplegar")) { tool.classList.remove("plegada"); $("#plegar").focus(); return; }
     if (e.target.closest("#presentar")) return presentar(true);
     if (e.target.closest("#solo")) { actualizarSolo(); return; }
+    if (e.target.closest("#real")) { S.real = !S.real; pintarBarra(); escena(); sync(); return; }
     if (e.target.closest("#comparar")) { S.w = S.w === "cmp" ? "fit" : "cmp"; pintarBarra(); escena(); sync(); return; }
     const b = e.target.closest("button[data-k]");
     if (b) {
@@ -711,9 +720,11 @@
       const quitar = c ? [c.rolParam || "rol", c.escenarioParam || a.escenarioParam || "hoy", c.marcoParam || "marco"] : [];
       const leer = () => {
         const u = new URL(w.location.href);
-        if (u.href.indexOf(base.href) !== 0) return;
+        if (u.origin !== base.origin) return;
         quitar.forEach((x) => u.searchParams.delete(x));
-        rutas[k] = u.href.slice(base.href.length); hashes[k] = ""; actualizarSolo(); sync();
+        // Las apps suelen vivir fuera de proyectos/<id>/: ahí va la ruta absoluta, que urlSup resuelve igual.
+        rutas[k] = u.href.indexOf(base.href) === 0 ? u.href.slice(base.href.length) : u.pathname + u.search + u.hash;
+        hashes[k] = ""; actualizarSolo(); sync();
       };
       ["pushState", "replaceState"].forEach((m) => { const f = w.history[m];
         w.history[m] = function () { const v = f.apply(this, arguments); leer(); return v; }; });
@@ -724,7 +735,7 @@
     const fr = frames().find((f) => f.contentWindow === e.source);
     if (!fr || !e.data) return;
     const s = fr.closest("[data-surf]") || fr;
-    if (e.data.type === "demo-ruta" && s.dataset.surf && !s.hasAttribute("data-sec")) { hashes[s.dataset.surf] = String(e.data.hash || "").slice(0, 500); actualizarSolo(); }
+    if (e.data.type === "demo-ruta" && s.dataset.surf && !s.hasAttribute("data-sec")) { hashes[s.dataset.surf] = String(e.data.hash || "").slice(0, 500); actualizarSolo(); sync(); }
     if (e.data.type === "demo-sim" && !s.hasAttribute("data-sec")) {
       sim.visto = true;
       sim.grupos = (Array.isArray(e.data.grupos) ? e.data.grupos : []).filter((g) => g && g.id && Array.isArray(g.opciones)).slice(0, 12);
@@ -834,8 +845,27 @@
   }
 
   /* ── Vista Casos ── */
+  /* Agrupa por rol (o por app), filtra, enlaza a su HU y su flujo, y al correr pone el rol del caso. */
   let sel = 0;
-  /* t.grupos (sección de una fase): solo los casos con ese «grupo»; los que no lo traen salen en todas. */
+  const TIPO_PASO = { goto: "Abre", click: "Pulsa", note: "Mira" };
+  /* Pone el rol del caso en «Ver como» si la app lo tiene; si no, queda el actual. */
+  function correrCaso(c) {
+    if (c.app !== S.app) { S.app = c.app; ajustarApp(false); }
+    if (c.rol && rolesApp(appActual()).some((r) => r.id === c.rol)) S.rol = c.rol;
+    S.caso = c.id;
+    mostrar("demo");
+  }
+  /* Abre la pestaña de Documentación que pinta esa sección; con flujo, la que lo contiene. */
+  async function irDocDe(seccion, o) {
+    const f = ((P.docs && P.docs.fases) || []).find((x) => x.id === S.f) || ((P.docs && P.docs.fases) || []).find((x) => x.actual) || ((P.docs && P.docs.fases) || [])[0];
+    const ts = ((f && f.pestanas) || []).filter((t) => t.seccion === seccion);
+    let t = ts[0];
+    if (seccion === "flujos" && o.flujo) for (const x of ts) { const d = await cargarJSON(fuenteDe(x)).catch(() => null); if (d && (d.flujos || []).some((y) => y.id === o.flujo)) { t = x; break; } }
+    if (!t) return;
+    if (o.flujo) { S.fxF = o.flujo; S.fxC = ""; }
+    if (o.hu) S.irHU = o.hu;
+    S.d = t.id; conFoco(pintarDocs); sync();
+  }
   function pintarCasos(destino, t) {
     const dst = destino || vista;
     dst.innerHTML = '<div class="wrap"><p class="mu">Cargando…</p></div>';
@@ -844,35 +874,63 @@
       const gs = t && t.grupos && t.grupos.length ? t.grupos : null;
       const todos = [].concat.apply([], arr).filter((c) => !gs || !c.grupo || gs.includes(c.grupo));
       if (!todos.length) { dst.innerHTML = M.vacio("Sin casos"); return; }
-      const i0 = todos.findIndex((c) => c.app === S.app && c.id === S.caso);
-      if (i0 > -1) sel = i0;
-      if (sel >= todos.length) sel = 0;
       const nomApp = (id) => { const a = apps.find((x) => x.id === id); return a ? a.nombre || a.id : id; };
-      const plats = (c) => { const a = apps.find((x) => x.id === c.app), ps = platsApp(a), ks = lista(c.plataforma).filter((k) => ps.includes(k)); return M.badges(ks.length ? ks : ps) || '<span class="mu">—</span>'; };
-      const filas = todos.map((c, i) => '<tr class="clic' + (i === sel ? " sel" : "") + '" data-i="' + i + '"><th scope="row"><button type="button" class="lnk" aria-pressed="' + (i === sel) + '">' + esc(c.id) + " · " + esc(c.titulo) + "</button></th><td>" + esc(nomApp(c.app)) + "</td><td>" + plats(c) + '</td><td>' + (c.falta ? '<span class="cut" title="' + esc(c.falta) + '">' + esc(c.falta) + "</span>" : '<span class="mu">—</span>') + "</td></tr>").join("");
-      dst.innerHTML = '<div class="wrap"><div class="split"><div class="main">' +
-        M.tarjeta('<div class="tw"><table><thead><tr><th scope="col">Caso</th><th scope="col">App</th><th scope="col">Plataforma</th><th scope="col">Pendiente</th></tr></thead><tbody id="filas">' + filas + "</tbody></table></div>") +
-        "</div>" + M.tarjeta("", { tag: "aside", attrs: { id: "detalle" }, attrsContenido: { id: "detalleIn", "aria-live": "polite" } }) + "</div></div>";
+      /* Rol del caso: el suyo; si su app tiene un solo rol, ese. */
+      const rolDe = (c) => c.rol || ((r) => (r.length === 1 ? r[0].id : ""))(rolesApp(apps.find((a) => a.id === c.app)));
+      const pasos = (c) => (c.steps || []).filter((s) => s.body);
+      const plats = (c) => { const a = apps.find((x) => x.id === c.app), ps = platsApp(a), ks = lista(c.plataforma).filter((k) => ps.includes(k)); return M.badges(ks.length ? ks : ps); };
+      const rsC = roles.filter((r) => todos.some((c) => rolDe(c) === r.id));
+      const appsC = [...new Set(todos.map((c) => c.app))];
+      if (S.cRol && !rsC.some((r) => r.id === S.cRol)) S.cRol = "";
+      if (S.cApp && !appsC.includes(S.cApp)) S.cApp = "";
+      const vis = todos.filter((c) => (!S.cRol || rolDe(c) === S.cRol) && (!S.cApp || c.app === S.cApp));
+      const i0 = vis.findIndex((c) => c.app === S.app && c.id === S.caso);
+      if (i0 > -1) sel = i0;
+      if (sel >= vis.length) sel = 0;
+      /* Bloques: por rol cuando los casos lo traen; si no, por app. */
+      const porRol = rsC.length > 0;
+      const claves = porRol ? rsC.map((r) => [r.id, r.etiqueta]).concat(vis.some((c) => !rolDe(c)) ? [["", "Sin rol"]] : []) : appsC.map((a) => [a, nomApp(a)]);
+      const item = (c) => { const i = vis.indexOf(c), n = pasos(c).length;
+        return '<li><button type="button" class="caso-it' + (i === sel ? " sel" : "") + '" data-i="' + i + '" aria-pressed="' + (i === sel) + '">' +
+          '<span class="caso-it__cab">' + M.insignia(esc(c.id), "neutral", { variante: "quiet", clase: "num" }) + "<b>" + esc(c.titulo) + "</b></span>" +
+          (c.resumen ? '<span class="caso-it__res">' + esc(c.resumen) + "</span>" : "") +
+          '<span class="caso-it__meta">' + esc(nomApp(c.app)) + " · " + n + (n === 1 ? " paso" : " pasos") + (plats(c) || "") + (c.falta ? M.insignia("Con pendiente", "warning", { variante: "quiet" }) : "") + "</span></button></li>"; };
+      const bloques = claves.map(([k, et]) => { const xs = vis.filter((c) => (porRol ? rolDe(c) : c.app) === k); if (!xs.length) return "";
+        return M.tarjeta('<ul class="caso-lista">' + xs.map(item).join("") + "</ul>", { tag: "section", cabeza: "<h2>" + esc(et) + ' <span class="mu">· ' + xs.length + "</span></h2>" }); }).join("") || M.vacio("Sin casos con estos filtros");
+      const filtros = (rsC.length > 1 ? M.segmento("Rol", [["", "Todos"]].concat(rsC.map((r) => [r.id, esc(r.etiqueta)])), S.cRol || "", (x) => ({ "data-crol": x[0] })) : "") +
+        (appsC.length > 1 ? M.segmento("App", [["", "Todas"]].concat(appsC.map((a) => [a, esc(nomApp(a))])), S.cApp || "", (x) => ({ "data-capp": x[0] })) : "");
+      dst.innerHTML = '<div class="wrap sec-doc"><div class="sec-cab"><h1 class="titulo">Casos</h1><p class="mu">' + todos.length + (todos.length === 1 ? " recorrido guiado" : " recorridos guiados") +
+        ": cada uno corre paso a paso en la demo con su rol.</p>" + (filtros ? '<div class="caso-filtros">' + filtros + "</div>" : "") + "</div>" +
+        '<div class="split"><div class="main">' + bloques + "</div>" + (vis.length ? M.tarjeta("", { tag: "aside", attrs: { id: "detalle", class: "caso-det" }, attrsContenido: { id: "detalleIn", "aria-live": "polite" } }) : "") + "</div></div>";
+      M.indicadores(dst);
       const detalle = () => {
-        const c = todos[sel];
-        $("#detalleIn").innerHTML = "<h3>" + esc(c.titulo) + '</h3><span class="mu">' + esc(nomApp(c.app)) + '</span><ol class="pasos">' + (c.steps || []).filter((s) => s.body).map((s) => "<li>" + esc(s.body) + "</li>").join("") + "</ol>" +
-          (c.falta ? M.pendiente(c.falta) : "") + '<div class="acts">' + M.boton("Correr en la demo", { attrs: { id: "correr" } }) + "</div>";
+        const c = vis[sel]; if (!c) return;
+        const r = rolDe(c), ps = pasos(c);
+        const hus = lista(c.hu).map((h) => M.boton(esc(h), { variante: "quiet", attrs: { "data-hu": h, "nwt-size": "small" } })).join("");
+        $("#detalleIn").innerHTML = '<div class="caso-det__cab">' + M.insignia(esc(c.id), "neutral", { variante: "quiet", clase: "num" }) + "<h3>" + esc(c.titulo) + "</h3></div>" +
+          (c.resumen ? "<p>" + esc(c.resumen) + "</p>" : "") +
+          '<p class="caso-det__meta">' + (r ? "<span><b>Rol</b> " + esc(nomRol(r)) + "</span>" : "") + "<span><b>App</b> " + esc(nomApp(c.app)) + "</span>" + (plats(c) || "") + "</p>" +
+          "<h4>Qué recorre · " + ps.length + (ps.length === 1 ? " paso" : " pasos") + '</h4><ol class="pasos caso-pasos">' + ps.map((s) => '<li><span class="caso-paso__t">' + esc(TIPO_PASO[s.t] || "Paso") + "</span> " + esc(s.body) + "</li>").join("") + "</ol>" +
+          (c.falta ? M.pendiente(c.falta) : "") +
+          (hus || c.flujo ? '<div class="caso-det__rel">' + (hus ? "<span><b>Historias</b>" + hus + "</span>" : "") + (c.flujo ? "<span><b>Flujo</b>" + M.boton("Ver el flujo", { variante: "quiet", attrs: { "data-flujo": c.flujo, "nwt-size": "small" } }) + "</span>" : "") + "</div>" : "") +
+          '<div class="acts">' + M.boton("▶ Correr en la demo" + (r ? " como " + esc(nomRol(r)) : ""), { attrs: { id: "correr" } }) + "</div>";
       };
       detalle();
-      $("#filas").addEventListener("click", (e) => {
-        const tr = e.target.closest("tr[data-i]");
-        if (!tr) return;
-        sel = +tr.dataset.i;
-        $$("#filas tr").forEach((r) => { const on = r === tr; r.classList.toggle("sel", on); $("button", r).setAttribute("aria-pressed", String(on)); });
-        detalle();
-      });
-      $("#detalle").addEventListener("click", (e) => {
-        if (!e.target.closest("#correr")) return;
-        const c = todos[sel];
-        if (c.app !== S.app) { S.app = c.app; ajustarApp(false); }
-        S.caso = c.id;
-        mostrar("demo");
-      });
+      dst.onclick = (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.dataset.crol != null) { S.cRol = b.dataset.crol; sel = 0; pintarCasos(destino, t); }
+        else if (b.dataset.capp != null) { S.cApp = b.dataset.capp; sel = 0; pintarCasos(destino, t); }
+        else if (b.dataset.i != null) {
+          sel = +b.dataset.i;
+          $$(".caso-it", dst).forEach((x) => { const on = x === b; x.classList.toggle("sel", on); x.setAttribute("aria-pressed", String(on)); });
+          detalle();
+          if (window.matchMedia("(max-width: 900px)").matches) $("#detalle").scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+        }
+        else if (b.id === "correr") correrCaso(vis[sel]);
+        else if (b.dataset.hu) irDocDe("historias", { hu: b.dataset.hu });
+        else if (b.dataset.flujo) irDocDe("flujos", { flujo: b.dataset.flujo });
+      };
     });
   }
 
@@ -933,10 +991,16 @@
     const app = (id) => { const a = apps.find((x) => x.id === id); return a ? a.nombre || a.id : id; };
     const enl = (href, txt) => '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + txt + "</a>";
     const sitio = (r) => (/^https?:/.test(r) ? r : new URL(r, base).href);
+    // «ver» apunta al inicio de una app: se abre en el marco (teléfono, rol, escenario), no suelta en otra pestaña.
+    const dests = [], sinHash = (u) => { const v = new URL(u, base); return v.origin + v.pathname; };
+    const aDemo = (ver, appId) => { const u = new URL(ver, base), q = Object.fromEntries(u.searchParams), cands = apps.filter((a) => !appId || a.id === appId).concat(appId ? apps : []);
+      for (const a of cands) for (const k of platsApp(a)) if (a[k].inicio && sinHash(a[k].inicio) === sinHash(ver)) return { app: a.id, plataforma: k, ruta: u.hash, query: q };
+      return null; };
     const codigo = (x) => { const cs = c.repo ? x.commits || [] : [], u = (h) => c.repo + "/commit/" + h;
       return !cs.length ? "" : cs.length === 1 ? enl(u(cs[0]), "Ver el código en GitHub ↗") : "Código en GitHub: " + cs.map((h, i) => enl(u(h), "parte " + (i + 1) + " ↗")).join(" · "); };
     const fila = (x) => { const t = TIPO[x.tipo] || [x.tipo, "neutral"];
-      const links = [x.ver && enl(sitio(x.ver), "Abrir en la demo ↗"), x.doc && enl(sitio(x.doc), "Abrir .md de contexto ↗").replace("<a ", '<a data-md="' + esc((x.id ? x.id + " · " : "") + x.texto) + '" '), codigo(x)].filter(Boolean);
+      const d = x.ver && aDemo(x.ver, x.app), ir = d ? '<a href="' + esc(sitio(x.ver)) + '" data-cambio="' + (dests.push(d) - 1) + '">Abrir en la demo →</a>' : "";
+      const links = [x.ver && (ir || enl(sitio(x.ver), "Abrir en la demo ↗")), x.doc && enl(sitio(x.doc), "Abrir .md de contexto ↗").replace("<a ", '<a data-md="' + esc((x.id ? x.id + " · " : "") + x.texto) + '" '), codigo(x)].filter(Boolean);
       return "<li>" + M.insignia(esc(t[0]), t[1]) + '<span class="cuerpo"><span class="tt">' + (x.id ? "<code>" + esc(x.id) + "</code> " : "") + esc(x.texto) + (x.app ? ' <span class="mu">· ' + esc(app(x.app)) + "</span>" : "") + "</span>" +
         (x.detalle ? '<span class="detalle mu">' + esc(x.detalle) + "</span>" : "") +
         (x.donde ? '<span class="donde"><b>Dónde:</b> ' + esc(x.donde) + "</span>" : "") +
@@ -955,6 +1019,9 @@
       h += M.tarjeta(grupos(v.cambios || []), { tag: "section", cabeza: '<h2 class="titulo">v' + esc(v.version) + '<span class="mu fecha">' + esc(v.fecha) + " · " + n + (n === 1 ? " cambio" : " cambios") + (rg ? " · " + enl(rg, "Ver en GitHub ↗") : "") + "</span></h2>" }); });
     vista.innerHTML = h + "</div>";
     M.indicadores(vista);
+    if (!vista.dataset.cambios) vista.dataset.cambios = "1", vista.addEventListener("click", (e) => { const a = e.target.closest("a[data-cambio]");
+      if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) { e.preventDefault(); abrirEnDemo(vista.dests[+a.dataset.cambio]); } });
+    vista.dests = dests;
   }
 
   /* ── Secciones de Documentación pintadas desde JSON (PLAN-DOCUMENTACION, fase 2) ── */
@@ -1072,6 +1139,7 @@
     if (!hs.length) { dst.innerHTML = M.vacio("Sin historias"); return; }
     const rs = roles.filter((r) => hs.some((h) => h.rol === r.id));
     if (S.hRol && !rs.some((r) => r.id === S.hRol)) S.hRol = "";
+    if (S.irHU) S.hRol = ""; /* llegar a una HU desde Casos: sin filtro que la esconda */
     const vis = hs.filter((h) => !S.hRol || !h.rol || h.rol === S.hRol);
     const gT = t && t.grupos && t.grupos.length ? t.grupos : null;
     const casos = cs ? cs.filter((c) => !gT || !c.grupo || gT.includes(c.grupo)) : [];
@@ -1103,11 +1171,12 @@
       (rs.length > 1 ? '<div class="ancho">' + M.segmento("Rol", [["", "Todos"]].concat(rs.map((r) => [r.id, esc(r.etiqueta)])), S.hRol || "", (x) => ({ "data-hrol": x[0] })) + "</div>" : "") +
       "</div>" + bloques + "</div>";
     M.indicadores(dst);
+    if (S.irHU) { const el = document.getElementById("hu-" + S.irHU); S.irHU = ""; if (el) { el.setAttribute("tabindex", "-1"); el.scrollIntoView({ block: "start" }); el.focus({ preventScroll: true }); } }
     dst.onclick = (e) => {
       const b = e.target.closest("button");
       if (!b) return;
       if (b.dataset.hrol != null) { S.hRol = b.dataset.hrol; secHistorias(d, dst, cat, t, cs); }
-      else if (b.dataset.correr) { const [ap, id] = b.dataset.correr.split("|"); if (ap !== S.app) { S.app = ap; ajustarApp(false); } S.caso = id; mostrar("demo"); }
+      else if (b.dataset.correr) { const [ap, id] = b.dataset.correr.split("|"); const c = casos.find((x) => x.app === ap && x.id === id) || { app: ap, id }; correrCaso(c); }
       else if (b.dataset.vista) abrirEnDemo(vs[b.dataset.vista]);
       else if (b.dataset.ir) { const [ap, ps, r] = b.dataset.ir.split(":"); abrirEnDemo({ app: ap, pantalla: ps, rol: r }); }
     };
@@ -1187,7 +1256,7 @@
   /* Superficie: el catálogo de vistas, agrupado, con miniatura de cada una. */
   const MINI = { ancho: 1280, alto: 800 };
   /* Una vista móvil se previsualiza a tamaño de teléfono, el ancho del marco (TEL_W). */
-  const TEL_PREV = { ancho: TEL_W, alto: 844 };
+  const TEL_PREV = { ancho: TEL_W, alto: 812 };
   const esMovil = (v) => !!v && v.plataforma === "mobile";
   const tamMini = (v) => (esMovil(v) ? TEL_PREV : MINI);
   /* Un color de insignia por rol para que se distinga de quién es cada vista (DC-155). */

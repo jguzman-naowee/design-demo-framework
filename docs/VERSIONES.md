@@ -1,200 +1,258 @@
 # Versiones navegables
 
-> **Estado:** especificación propuesta (11-dic-2026). No hay código todavía. Las decisiones abiertas están al final; mientras no se tomen, vale lo marcado como *por defecto*.
+> **Estado:** especificación lista para implementar (14-dic-2026). No hay código todavía. Corregida tras auditarla contra tres demos reales montadas con `--sobre` (inscripción numérica, acreditaciones, COC); lo que cambió está en §14.
 
 ## 1. Qué es
 
-Cada versión cerrada del changelog de un proyecto queda **congelada completa** y se puede **recorrer** como si fuera la actual: pantallas, navegación, menú, roles, casos, datos y documentación tal como estaban el día en que se cerró.
+Cada versión cerrada del changelog de un proyecto queda **congelada completa** y se puede **recorrer** como si fuera la actual: pantallas, navegación, menú, roles, casos, datos y documentación tal como estaban al cerrarla.
 
 - En **Cambios**, cada versión tiene "Recorrer esta versión".
-- Mientras se recorre una versión pasada, un **banner** arriba dice cuál es y de qué fecha, con "Volver a la actual".
+- Mientras se recorre una versión pasada, un **banner** arriba dice cuál es y de qué fecha, con "Volver a la actual" y "Copiar enlace".
 - En el Cambios de una versión pasada, un **interruptor** muestra u oculta lo que vino después (atenuado y marcado como posterior).
 - Comparar dos versiones dice **qué archivos y qué pantallas cambiaron**, aunque nadie lo haya anotado.
 
-Para quien mira la demo (cliente, equipo, revisión), sirve para mostrar la evolución de un flujo, recuperar cómo se veía algo que ya cambió y auditar decisiones: el cliente es el Estado y la trazabilidad pesa.
+Sirve para mostrar la evolución de un flujo, recuperar cómo se veía algo que ya cambió y auditar decisiones: el cliente es el Estado y la trazabilidad pesa.
 
 ### Qué no es
 
-- **No es un respaldo del repo**: eso ya lo es git. Es una vista navegable de lo que se mostró.
-- **No es una demo viva**: una versión pasada no se arregla ni se actualiza. Si el motor tenía un bug, la versión lo conserva.
-- **No permite editar**: en una versión pasada no se anotan cambios ni se cierra nada.
+- **No es un respaldo del repo**: eso es git. Es una vista navegable de lo que se mostró.
+- **No es una demo viva**: una versión pasada no se arregla ni se actualiza. Si tenía un bug, lo conserva.
+- **No se edita**: el changelog solo se escribe por terminal (`npm run cambio`), y siempre sobre la versión actual.
 
 ## 2. Principios
 
-1. **La unidad es la versión de un proyecto**, no del marco entero: el changelog vive en `proyectos/<p>/proyecto.json → cambios`.
-2. **Una versión es una receta, no una copia**: cada archivo se guarda una sola vez y la versión es la lista de "esta ruta usa esta pieza".
-3. **Todo estático**: funciona en GitHub Pages sin servidor ni git. El enrutador es un service worker.
-4. **Cero cambios en las demos**: las apps no saben que corren en una versión pasada. La demo ya usa rutas relativas, así que sirve bajo cualquier prefijo.
-5. **El motor lo trae**: llega a cada demo por copia, como el resto del motor (`motor.json → archivos`).
+1. **La unidad es la versión de un proyecto**: el changelog vive en `proyectos/<p>/proyecto.json → cambios`.
+2. **Se congela el repo entero de la demo**, no una lista de carpetas: las apps reales viven fuera del marco y traen dependencias que el marco no conoce.
+3. **Una versión es una receta, no una copia**: cada archivo se guarda una sola vez; la versión es la lista de "esta ruta usa esta pieza".
+4. **Todo estático**: funciona en GitHub Pages publicado desde la rama, sin servidor, sin Actions y sin git. El enrutador es un service worker.
+5. **Cero cambios en las demos y en el contrato**: las apps no saben que corren en una versión pasada y `proyecto.json` no gana campos.
+6. **Todo vive dentro del marco** (`<marco>/v/`): nada se escribe en el repo de la demo fuera de esa carpeta.
 
-## 3. Qué se congela
+## 3. Vocabulario de rutas
 
-Para la versión `X.Y.Z` del proyecto `<p>`:
+| Nombre | Qué es | Plantilla o copia limpia | Demo con `--sobre` |
+|---|---|---|---|
+| **raíz** | La raíz del repo git que contiene al marco | el marco mismo | `<repo>/` |
+| **marco** | Donde está `motor/motor.json` | `""` | `marco/` |
 
-| Parte | Rutas | Por qué |
-|---|---|---|
-| Motor | `motor.json → archivos` (sin `scripts/` ni docs del marco) | Una demo vieja sobre el motor de hoy se ve distinta o se rompe. |
-| Vendor | `motor/vendor/` | Stencil y foundations de ese momento. Es lo que más pesa, pero entra una vez por cada sincronización del SDK. |
-| Proyecto | `proyectos/<p>/` completo (incluye `proyecto.json`, `docs/`, `casos/`) | La documentación viaja sola: `historias.json`, `flujos.json`, `vistas.json` y los `.html` de docs son parte de la foto. |
-| Apps del proyecto | las de `web/apps/` y `mobile/apps/` que declara su `proyecto.json` | Las pantallas. |
-| Raíz | `demo.json`, `index.html` | La portada y el registro de proyectos. |
+Todas las rutas de un manifiesto son **relativas a la raíz**. La raíz se obtiene con `git rev-parse --show-toplevel` desde el marco; si el marco no está en un repo, la raíz es el marco.
 
-**No se congela** lo externo: fuentes o recursos de CDN cargados por URL absoluta salen siempre en su versión de hoy. Si algo de eso importa, va al vendor.
+## 4. Qué se congela
 
-**Se congela el árbol de trabajo, no el commit**: lo que se veía al cerrar es lo que se guarda. El manifiesto anota también el commit de HEAD y si había cambios sin commitear.
+Para la versión `X.Y.Z` del proyecto `<p>`: **todos los archivos de la raíz que git conoce o conocería** (`git ls-files --cached --others --exclude-standard`), tal como están en disco al cerrar.
 
-## 4. Las piezas
+Se excluye:
+
+| Ruta | Por qué |
+|---|---|
+| `<marco>/v/` | El propio almacén y el enrutador. |
+| `<marco>/scripts/`, `<marco>/package.json` | Herramientas de terminal; el navegador no las pide. |
+| `.github/`, `.claude/`, `node_modules/` y lo que ignore `.gitignore` | No se publica. |
+
+Consecuencias:
+
+- **La documentación viaja sola**: `historias.json`, `flujos.json`, `vistas.json` y los `.html` de docs son parte de la foto.
+- **La portada y los demás proyectos también**: la versión de `<p>` contiene el repo completo de ese momento, así que ningún enlace interno queda roto.
+- **Se congela el disco, no el commit**: lo que se veía al cerrar es lo que se guarda. El manifiesto anota el commit de HEAD y si había cambios sin commitear (`sucio`). Si `sucio` es verdadero, el almacén es la única copia de esa versión.
+
+**No se puede congelar** (y `cerrar` lo avisa, sin frenar):
+
+- **Apps con `proxy`**: son micro-frontends servidos por un dev server, sin archivos estáticos. En la versión pasada esa app no abre.
+- **Recursos externos** por URL absoluta (COC carga Google Fonts): salen siempre en su versión de hoy. Si importa, se traen al repo.
+
+## 5. Las piezas
 
 ```
-v/
-  sw.js                         ← enrutador (service worker), alcance v/
-  _/objetos/a3/f9c2e1…          ← cada archivo, una vez, nombrado por su huella (sha-256)
-  _/<p>/indice.json             ← versiones navegables del proyecto
-  _/<p>/X.Y.Z.json              ← manifiesto de la versión
-404.html                        ← cargador: si la ruta es v/…, registra el enrutador y recarga
+<marco>/v/
+  index.html                    ← entrada: instala el enrutador y redirige        (motor)
+  sw.js                         ← enrutador (service worker), alcance <marco>/v/   (motor)
+  version.js                    ← banner + aislamiento del estado                  (motor)
+  _/objetos/a3/a3f9c2e1….js     ← cada archivo, una vez: huella sha-256 + extensión (contenido)
+  _/<p>/indice.json             ← versiones navegables del proyecto                (contenido)
+  _/<p>/X.Y.Z.json              ← manifiesto de la versión                         (contenido)
 ```
 
-### Manifiesto `v/_/<p>/X.Y.Z.json`
+- **La extensión se conserva en el nombre de la pieza**: Pages decide el tipo y la compresión por extensión; sin ella serviría todo sin comprimir.
+- **`version.js` es del motor actual, no de la foto**: el banner es del visor, no del contenido, y puede mejorar sin regenerar versiones.
+- **El enrutador vive en `v/`** porque un service worker solo controla páginas de su carpeta hacia abajo, y Pages no deja ampliar ese alcance. Así la versión actual nunca queda bajo su control.
+
+### Manifiesto `_/<p>/X.Y.Z.json`
 
 ```json
 {
-  "proyecto": "ejemplo",
-  "version": "1.3.0",
+  "formato": 1,
+  "proyecto": "inscripcion-numerica",
+  "version": "0.10.1",
   "fecha": "2026-12-11",
-  "commit": "5330d29",
+  "commit": "36d0abe",
   "sucio": false,
-  "motor": "1.21.3",
-  "foundations": "4.7.0",
-  "inicio": "proyecto/index.html?p=ejemplo",
-  "archivos": { "motor/marco.js": "a3f9c2e1…", "proyectos/ejemplo/proyecto.json": "7b10…" }
+  "motor": "1.23.0",
+  "marco": "marco/",
+  "inicio": "marco/proyecto/index.html?p=inscripcion-numerica",
+  "avisos": ["app «x»: usa proxy, no se congeló"],
+  "archivos": { "delegado.html": "a3f9c2e1….html", "marco/motor/marco.js": "7b10….js" }
 }
 ```
 
-### Índice `v/_/<p>/indice.json`
+Un manifiesto escrito no se modifica: solo se crea (`cerrar`, `reconstruir`) o se borra (`jubilar`).
 
-Lista de `{ version, fecha, commit, motor }`, de la más nueva a la más vieja. Es lo único que lee Cambios para ofrecer "Recorrer esta versión".
+### Índice `_/<p>/indice.json`
 
-### Por qué el enrutador vive en `v/`
+Lista de `{ version, fecha, commit, motor, sucio }`, de la más nueva a la más vieja. Es lo único que lee Cambios para ofrecer "Recorrer esta versión": una versión que no está en el índice no muestra el botón.
 
-Un service worker no puede atender rutas fuera de la carpeta donde está, y Pages no deja poner la cabecera que lo permitiría. Si vive en `v/sw.js`, su alcance es justo `v/` y la versión actual queda fuera de su alcance.
+## 6. Direcciones
 
-## 5. Una visita a una versión pasada
+| Dirección | Qué es |
+|---|---|
+| `<marco>/v/index.html?p=<p>&v=<X.Y.Z>[&ir=<ruta>]` | **Entrada.** Es la que usa Cambios y la que copia "Copiar enlace". Es un archivo real: funciona en cualquier navegador sin nada instalado. |
+| `<marco>/v/<p>/<X.Y.Z>/<ruta desde la raíz>` | **Dentro de la versión.** Solo existe con el enrutador activo. |
 
-1. En Cambios, "Recorrer esta versión" abre `v/<p>/X.Y.Z/` + el `inicio` del manifiesto.
-2. **Primera vez en ese navegador**: la ruta no existe como archivo, Pages devuelve `404.html`. El cargador ve que la ruta empieza por `v/`, registra `v/sw.js` y recarga. Pasa una sola vez por navegador; los enlaces directos y los recargues funcionan igual.
-3. Con el enrutador activo, cada pedido `v/<p>/X.Y.Z/<ruta>` se resuelve con el manifiesto y se responde con `v/_/objetos/<huella>`. Las piezas se cachean: no cambian nunca.
-4. A cada HTML el enrutador le inyecta un script corto (`v/_/version.js`, también versionado) que:
-   - pinta el banner de la versión;
-   - aísla el almacenamiento (§6);
-   - marca el modo solo lectura (oculta las acciones de escritura del panel).
-5. Una ruta que no está en el manifiesto devuelve 404 de la versión, nunca el archivo actual. Mezclar épocas es peor que fallar.
+No se usa `404.html`: Pages solo lo lee en la raíz del sitio, que queda fuera del marco, y hay demos que ya tienen el suyo para otra cosa (acreditaciones). El costo: una dirección de "dentro de la versión" pegada en un navegador que nunca entró da 404. Por eso el banner ofrece "Copiar enlace", que copia la dirección de entrada con `ir=` apuntando a donde se está.
 
-## 6. Aislamiento del almacenamiento
+## 7. Una visita
 
-Todas las versiones comparten dominio, y por lo tanto `localStorage` y `sessionStorage`. Hoy el reinicio del marco (triple Esc) hace `localStorage.clear()` y también vacía el `sessionStorage`: dentro de una versión pasada, **borraría el estado de la actual**. Además, cada app escribe sus propias claves y no las controlamos.
+1. En Cambios, "Recorrer esta versión" abre la entrada.
+2. `v/index.html` registra `sw.js` (`updateViaCache: "none"`), espera a que esté activo y reemplaza la dirección por `v/<p>/<X.Y.Z>/` + `ir` (o el `inicio` del manifiesto). Si el navegador no permite service workers, muestra "Este navegador no permite recorrer versiones" con un enlace a la actual.
+3. El enrutador atiende cada pedido de las páginas que controla:
 
-El script inyectado envuelve ambos almacenamientos antes de que cargue nada más:
+| Pedido | Respuesta |
+|---|---|
+| `v/index.html`, `v/sw.js`, `v/version.js`, `v/_/…` | Pasa a la red: son archivos reales. |
+| `v/<p>/<X.Y.Z>/<ruta>` que está en el manifiesto | La pieza, con el tipo según la extensión. Se guarda en caché: no cambia nunca. |
+| Navegación a `v/<p>/<X.Y.Z>/<ruta>` sin extensión y fuera del manifiesto | El `index.html` de la carpeta más cercana hacia arriba que esté en el manifiesto. Es la misma regla de rutas internas que ya aplica `dev.mjs`; la necesitan apps como acreditaciones (`/parametrization`, `/delivery`). |
+| Cualquier otra ruta bajo `v/<p>/<X.Y.Z>/` | 404. Nunca el archivo actual: mezclar épocas es peor que fallar. |
+| Fuera de `v/` (otro origen, o el `proyecto.json` actual para §9) | Pasa a la red. |
 
-- `getItem` / `setItem` / `removeItem` agregan el prefijo `v:<p>@X.Y.Z:`;
-- `clear()` borra solo las claves con ese prefijo;
-- `key()` y `length` solo ven las claves de la versión.
+4. A cada HTML de una versión, el enrutador le inserta `version.js` como **primer** script del `<head>`, con el proyecto y la versión como atributos. En todos los documentos aísla el estado (§8); solo en el documento de arriba pinta el banner.
 
-Las apps y el motor no se tocan.
+## 8. Aislamiento del estado
 
-## 7. Cambios en el tiempo
+Todas las versiones comparten dominio con la actual, y por lo tanto el almacenamiento. Sin aislar pasan dos cosas: el reinicio dentro de una versión pasada borra el estado de la actual, y —peor— datos guardados con la forma de una versión vieja los lee la app de hoy.
+
+`version.js` reemplaza, antes de que cargue nada más, con el prefijo `v:<p>@<X.Y.Z>:`:
+
+| Qué | Cómo | Por qué hace falta |
+|---|---|---|
+| `localStorage`, `sessionStorage` | Un `Proxy` por cada uno: `getItem`/`setItem`/`removeItem` prefijan; `clear()`, `key()`, `length`, `in` y el acceso por propiedad solo ven las claves de la versión. | El motor recorre `length`/`key()` al reiniciar; acreditaciones usa `in sessionStorage`. |
+| Eventos `storage` | Un escucha en captura, registrado primero, detiene el evento nativo. Si la clave es de esta versión, emite otro igual con la clave sin prefijo; si no, lo descarta. | Dos demos sincronizan sus marcos (web y móvil) con estos eventos: 9 escuchas. Sin esto, dejan de sincronizar o reaccionan a la versión actual. |
+| `document.cookie` | Prefija el nombre al escribir y filtra al leer. | Acreditaciones usa cookies. |
+
+**No se aísla** `indexedDB`, la Cache API ni `BroadcastChannel`: ninguna demo los usa hoy. `versiones verificar` avisa si una versión congelada los nombra.
+
+La lógica del envoltorio es una función pura (`aislar(almacen, prefijo)`), para probarla en Node sin navegador.
+
+## 9. Cambios en el tiempo
 
 - La versión pasada lee **su propio** `proyecto.json`, así que su Cambios termina en ella sin hacer nada.
-- El interruptor **"Mostrar lo posterior"** lee además el `proyecto.json` actual (fuera de `v/`, con la misma ruta relativa a la raíz del sitio) y agrega las versiones nuevas, atenuadas, con la marca "posterior".
-- El interruptor recuerda su estado dentro de la versión (con el almacenamiento aislado).
+- El interruptor **"Mostrar lo posterior"** pide además el `proyecto.json` actual (`<marco>/proyectos/<p>/proyecto.json`, fuera de `v/`) y agrega las versiones nuevas, atenuadas y marcadas "posterior". Su estado se recuerda dentro de la versión.
+- El botón y el interruptor los pinta `version.js` sobre la vista Cambios, no el motor congelado: así también aparecen en versiones cerradas antes de que existieran.
 
-## 8. Comparar versiones
+## 10. Comparar versiones
 
-Dos manifiestos se comparan sin leer git: misma ruta y distinta huella significa que el archivo cambió.
+Dos manifiestos se comparan sin git: misma ruta y distinta pieza significa que el archivo cambió.
 
-- **"Qué cambió de X a Y"**: archivos agregados, quitados y modificados, agrupados por app y, gracias a `vistas.json`, **por pantalla**.
+- **"Qué cambió de X a Y"**: archivos agregados, quitados y modificados, agrupados por app y, con `vistas.json`, por pantalla.
 - **Marca en el menú**: en una versión pasada, las vistas que cambiaron después llevan un aviso ("cambió en v1.4").
-- **Cambios sin anotar**: al cerrar, si cambió un archivo de una app y ningún pendiente del changelog nombra esa app o esa pantalla (`--app`, `--donde`, `--ver`), se avisa antes de cerrar. Así una navegación que cambió sin anotarse no pasa desapercibida.
+- **Cambios sin anotar**: al cerrar, si cambió un archivo de una app y ningún pendiente nombra esa app o esa pantalla (`--app`, `--donde`, `--ver`), se avisa antes de cerrar.
 
-## 9. De dónde salen las piezas
+## 11. Comandos
 
-| Momento | Qué pasa |
+| Comando | Qué hace |
 |---|---|
-| `npm run cambio -- <p> cerrar` | Después de escribir la versión en `proyecto.json`: congela (§3), agrega al almacén las piezas nuevas, escribe el manifiesto y actualiza el índice. |
-| `npm run versiones -- <p> reconstruir` | Una sola vez, para las versiones cerradas antes de esto: busca el último commit de cada fecha (o el anotado en `commits`) y arma el manifiesto desde `git show`. |
-| `npm run versiones -- <p> comparar A B` | El diff de §8 en la terminal. |
-| `npm run versiones -- <p> jubilar X.Y.Z` | Saca la versión del índice, borra su manifiesto y las piezas que nadie más usa. |
-| `npm run versiones -- verificar` | Comprueba que cada huella de cada manifiesto existe en el almacén y coincide con su contenido. |
+| `npm run cambio -- <p> cerrar` | Como hoy, y después congela: agrega las piezas nuevas, escribe el manifiesto y actualiza el índice. Si congelar falla, la versión queda cerrada y se avisa cómo reintentar. |
+| `npm run versiones -- <p> congelar` | Congela la versión actual si no tiene manifiesto (el reintento de lo anterior). |
+| `npm run versiones -- <p> reconstruir` | Para lo cerrado antes de esto: por cada versión toma el commit más reciente entre los anotados en sus cambios (`commits`) y arma el manifiesto con `git ls-tree` + `git cat-file`. Una versión sin commits anotados queda fuera y se lista. **No se adivina por fecha**: hay demos con nueve versiones cerradas el mismo día. |
+| `npm run versiones -- <p> comparar A B` | El diff de §10 en la terminal. |
+| `npm run versiones -- <p> jubilar X.Y.Z` | Saca la versión del índice, borra su manifiesto y las piezas que ningún otro manifiesto usa. |
+| `npm run versiones -- verificar` | Cada pieza de cada manifiesto existe y su contenido da su huella; avisa de piezas huérfanas y de almacenamientos no aislados (§8). |
 
-## 10. Peso
+## 12. Peso
 
-Medido sobre los 44 commits del repo (11-dic-2026):
+Simulado sobre inscripción numérica (12 versiones recuperables, 14-dic-2026):
 
-| | Por versión | 20 versiones |
-|---|---|---|
-| Copia completa | ~8,6 MB | ~172 MB |
-| Almacén sin repetir | mediana ~86 KB | ~11–20 MB en total |
+| | Peso |
+|---|---|
+| Demo actual | 27 MB |
+| 12 copias completas | 177 MB |
+| **Almacén sin repetir** | **31,6 MB** (877 piezas) |
 
-El salto grande es el vendor (~8 MB), solo cuando cambia foundations o Stencil. El límite de un sitio de Pages es 1 GB.
+- Una versión típica suma **220–860 KB**. Los saltos (8–14 MB) son fuentes e imágenes que entran una vez.
+- **El historial de git casi no crece**: git ya guarda cada contenido una sola vez, y una pieza es el mismo contenido que un archivo ya commiteado. Crece la carpeta de trabajo y el sitio publicado (≈ el doble de la demo; el límite de Pages es 1 GB).
 
-## 11. Riesgos
+## 13. Riesgos
 
 | Riesgo | Cómo se cubre |
 |---|---|
-| Un service worker viejo sirve un `sw.js` viejo | `sw.js` es motor y lleva versión; se registra con `updateViaCache: "none"`. Las piezas nunca cambian, así que el caché nunca queda viejo. |
-| Navegador sin service worker (modo privado de algunos navegadores) | El cargador avisa "Este navegador no permite recorrer versiones" en vez de fallar callado. |
-| Pedido fuera del manifiesto que cae en la versión actual | El enrutador responde 404 dentro de `v/`; nunca deja pasar a la actual. |
-| Almacén con una pieza perdida | `versiones verificar`, y `cerrar` falla si no pudo escribir todas las piezas. |
-| Recurso externo que cambió | Documentado en §3; se resuelve trayéndolo al vendor. |
-| Dos proyectos comparten una app | El manifiesto es por proyecto; la pieza se comparte en el almacén sin costo. |
+| Queda instalado un enrutador viejo | `sw.js` se registra con `updateViaCache: "none"` y toma control al activarse. Las piezas no cambian, así que su caché nunca queda vieja. |
+| El formato del manifiesto cambia | Campo `formato`; el enrutador rechaza con mensaje claro uno que no entiende. |
+| Una app guarda estado de una forma que el envoltorio no cubre | Pruebas en Node de `aislar` con los patrones encontrados en las demos; `verificar` avisa de los no cubiertos. |
+| Se pierde una pieza | `verificar`; `congelar` falla entero si no pudo escribir todas. |
+| Un pedido se escapa a la versión actual | Regla de 404 de §7. |
+| `update-motor` pisa el almacén de una copia | `v/_/` va en `contenido` de `motor.json`; `update-motor` nunca toca contenido. |
+| Enlace de "dentro de la versión" compartido a mano | "Copiar enlace" en el banner (§6). |
 
-## 12. Plan de implementación
+## 14. Qué cambió tras la auditoría
 
-Cada etapa termina en algo verificable y en su propio commit (con el sí de Jorge). Las etapas 1 y 2 no tienen parte visual; la 3 pasa antes por un mockup en `.design/versiones/`.
+| Antes | Ahora | Por qué |
+|---|---|---|
+| Se congelaban el motor y `web/apps`, `mobile/apps` | El repo entero de la demo | Las apps reales están fuera del marco (`../../../delegado.html`, `shared/`, `vendor/`). |
+| Entrada por `404.html` | Entrada por `v/index.html` | Pages lo lee solo en la raíz del sitio; acreditaciones ya tiene uno. |
+| Envoltorio de `localStorage`/`sessionStorage` | Más eventos `storage`, `in`, y cookies | Así guardan y sincronizan las demos reales. |
+| Fuera del manifiesto, siempre 404 | Respaldo al `index.html` más cercano para rutas internas | Apps con rutas por dirección. |
+| Piezas sin extensión | Con extensión | Compresión y tipo en Pages. |
+| Reconstruir por fecha | Por commits anotados | Varias versiones el mismo día. |
+| ~86 KB por versión | 220–860 KB | Medido en una demo real. |
+| "Solo lectura" en el panel | Se quita | En el navegador no hay nada que escriba el changelog. |
+
+## 15. Plan de implementación
+
+Se desarrolla en la plantilla y se prueba en una copia real con `update-motor` (propuesta: **inscripción numérica**, que tiene 15 versiones). Cada etapa cierra en algo comprobable y en su commit, con el sí de Jorge. Nadie abre el navegador salvo Jorge: lo que no se puede probar en Node se le deja indicado (dirección y qué mirar).
 
 ### Etapa 1 · Almacén y manifiestos
 
-- `scripts/versiones.mjs`: `congelar(p)`, `comparar`, `verificar`. Huella sha-256 de cada archivo, escritura en `v/_/objetos/` solo si no existe.
-- `cambio.mjs → cerrar`: llama a `congelar` después de `guardar()`.
+- `scripts/versiones.mjs`: `raiz()`, `listar()` (§4), `congelar`, `comparar`, `verificar`, `jubilar`.
+- `scripts/cambio.mjs → cerrar`: llama a `congelar` después de `guardar()`; avisos de `proxy` y recursos externos.
 - `package.json`: script `versiones`.
-- **Se verifica**: cerrar dos versiones de `ejemplo` con un cambio chico entre ellas; el almacén crece solo lo que cambió; `comparar` lista exactamente esos archivos; `verificar` pasa.
+- **Prueba (Node):** en una copia temporal de `ejemplo`, cerrar dos versiones con un cambio chico entre ellas → el almacén crece solo en lo que cambió, `comparar` lista esos archivos, `verificar` pasa, `jubilar` no borra piezas compartidas.
 
 ### Etapa 2 · Enrutador y aislamiento
 
-- `v/sw.js`: resuelve `v/<p>/X.Y.Z/<ruta>` con el manifiesto, cachea piezas, inyecta `version.js` en los HTML, 404 propio.
-- `404.html`: cargador (registra y recarga solo si la ruta es `v/…`).
-- `v/_/version.js`: envoltorio de almacenamiento y modo solo lectura (todavía sin banner).
-- `scripts/dev.mjs`: devolver `404.html` para rutas faltantes, igual que Pages, y respetar el prefijo `/<repo>/`.
-- **Se verifica (lectura de código + Jorge)**: abrir `v/ejemplo/0.1.0/` muestra la versión vieja; un triple Esc ahí no toca el estado de la actual; un enlace directo en una pestaña nueva funciona.
+- `v/index.html`, `v/sw.js`, `v/version.js` (aislamiento, sin banner todavía).
+- `scripts/dev.mjs`: con `RAIZ`, `v` se resuelve dentro del marco como las demás carpetas propias.
+- `motor.json`: los tres archivos a `archivos`; `v/_/` a `contenido`.
+- **Prueba (Node):** `aislar` contra un almacenamiento falso (prefijo, `clear`, `key`/`length`, `in`, evento retraducido, cookies); la función de resolución del enrutador (manifiesto, respaldo de rutas internas, 404) como función pura.
+- **Para Jorge:** abrir la entrada de una versión de `ejemplo`; cambiar un estado y reiniciar dentro de la versión; volver a la actual y comprobar que su estado sigue.
 
 ### Etapa 3 · Banner y Cambios
 
-- Mockup en `.design/versiones/`: banner, botón "Recorrer esta versión", interruptor "Mostrar lo posterior". Componentes Stencil reales.
-- Con el sí: banner en `version.js`, botón e interruptor en `proyecto/proyecto.js` (vista Cambios), estilos en `marco.css` solo con tokens.
-- **Se verifica**: Jorge recorre una versión pasada y alterna el interruptor.
+- Mockup en `.design/versiones/` con componentes Stencil reales: banner, "Recorrer esta versión", "Mostrar lo posterior". Antes: ideas ordenadas y el sí (`ordenar-antes-de-disenar`).
+- Con el mockup aprobado: banner en `version.js`; botón e interruptor sobre la vista Cambios; estilos en `marco.css` solo con tokens.
+- **Para Jorge:** recorrer una versión pasada, alternar el interruptor, copiar el enlace y abrirlo en una ventana privada.
 
-### Etapa 4 · Comparar y cambios sin anotar
+### Etapa 4 · Versiones anteriores
 
-- Vista "Qué cambió de X a Y" en Cambios, agrupada por app y pantalla (`vistas.json`).
+- `versiones reconstruir`.
+- **Prueba:** en inscripción numérica se recuperan 12 de 15; las 3 sin commit se listan y no muestran botón.
+
+### Etapa 5 · Comparar y cambios sin anotar
+
+- Vista "Qué cambió de X a Y" en Cambios, por app y pantalla.
 - Marca "cambió en vN" en el menú de una versión pasada.
 - Aviso en `cerrar` de archivos cambiados sin entrada que los nombre.
 
-### Etapa 5 · Versiones anteriores
+### Cierre de cada etapa
 
-- `versiones reconstruir` desde git para lo ya cerrado.
-- Las que no tengan commit identificable quedan fuera del índice, con aviso.
+- Versión del motor: **minor** en la etapa 2 (primera función visible), parche o minor en las demás según la tabla de `MOTOR.md`. El contrato de `proyecto.json` no cambia.
+- Entrada en `motor/CHANGELOG.md`.
+- Al terminar la etapa 3: enlazar este documento desde `MOTOR.md` y `PROYECTOS.md`.
 
-### Cierre
+## 16. Decisiones
 
-- `motor.json`: agregar `v/sw.js`, `v/_/version.js` y `404.html` a `archivos`, y `v/_/` a `contenido` (el almacén es de cada demo).
-- Versión del motor: **minor** (función nueva compatible, el contrato de `proyecto.json` no cambia). Entrada en `motor/CHANGELOG.md`.
-- `docs/MOTOR.md` y `docs/PROYECTOS.md`: enlazar este documento.
+| Decisión | Tomada |
+|---|---|
+| Dónde vive el almacén | En el repo, dentro de `<marco>/v/_/`. Ninguna demo publica con Actions. |
+| Alcance | Por proyecto; la foto es del repo entero. |
+| Versiones viejas | Por commits anotados; las que no tienen quedan fuera. |
+| Comparar versiones | Etapa 5, después de lo visible. |
 
-## 13. Decisiones abiertas
-
-| Decisión | Opciones | Por defecto |
-|---|---|---|
-| Dónde vive el almacén | En el repo (crece ~86 KB por versión) · generado al publicar con Actions desde tags (el repo no crece; requiere workflow) | En el repo, hasta saber cómo se publica hoy |
-| Alcance de la versión | Por proyecto · del marco entero | Por proyecto |
-| Banner | Fijo · marquee con pausa y `prefers-reduced-motion` | Fijo |
-| Etapa 4 | Ahora · después | Después de la 3 |
-| Versiones viejas sin commit claro | Reconstruir por fecha · empezar desde la próxima | Reconstruir por fecha, con aviso |
+Queda **una abierta**, y se resuelve en el mockup de la etapa 3: banner fijo (por defecto) o marquee. Un texto en movimiento continuo tiene que poder pausarse y respetar `prefers-reduced-motion` (WCAG 2.2.2).

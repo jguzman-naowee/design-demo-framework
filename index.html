@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Proyectos · Demo</title>
-<link rel="stylesheet" href="motor/vendor/foundations/styles.css?v=1.21.3">
-<link rel="stylesheet" href="motor/vendor/foundations/components.css?v=1.21.3">
-<link rel="stylesheet" href="motor/tokens.css?v=1.21.3">
-<link rel="stylesheet" href="motor/marco.css?v=1.21.3">
+<link rel="stylesheet" href="motor/vendor/foundations/styles.css?v=1.24.2">
+<link rel="stylesheet" href="motor/vendor/foundations/components.css?v=1.24.2">
+<link rel="stylesheet" href="motor/tokens.css?v=1.24.2">
+<link rel="stylesheet" href="motor/marco.css?v=1.24.2">
 </head>
 <body class="marco">
 <div id="root" style="display:contents"></div>
-<script src="proyectos/index.js?v=1.21.3"></script>
-<script src="motor/marco.js?v=1.21.3"></script>
+<script src="proyectos/index.js?v=1.24.2"></script>
+<script src="motor/marco.js?v=1.24.2"></script>
 <script>
 (() => {
   "use strict";
@@ -34,10 +34,10 @@
     const est = M.ESTADOS[a.estado], tag = est ? '<span class="pv-estado" aria-hidden="true"><span class="pv-estado__punto"></span>' + esc(est.etiqueta) + "</span>" : "";
     return '<a class="pv' + (movil ? " pv--movil" : "") + (est && est.gris ? " pv--gris" : "") + '" href="proyecto/?p=' + encodeURIComponent(p.id) + '" aria-label="Entrar a ' + esc(p.nombre) + (est ? " · " + esc(est.etiqueta) : "") + '">' + (movil ? telefono(ifr) : ifr) + tag + "</a>";
   };
-  /* El mismo teléfono del visor móvil (barras de Marco.TEL), a 390×844. */
+  /* El mismo teléfono del visor móvil (barras de Marco.TEL), a 375×812. */
   const telefono = (ifr) => '<span class="tel" aria-hidden="true"><span class="tel-pant">' + M.TEL.sup + '<span class="tel-vp">' + ifr + "</span>" + M.TEL.inf + "</span></span>";
-  /* Web: al ancho de la tarjeta. Móvil: el teléfono entero (414×868 con marco) al alto de la previa. */
-  function escalarVistas() { document.querySelectorAll(".pv").forEach((v) => v.style.setProperty("--pv-esc", String(v.classList.contains("pv--movil") ? (v.clientHeight - 16) / 868 : v.clientWidth / 1280))); }
+  /* Web: al ancho de la tarjeta. Móvil: el teléfono entero (399×836 con marco) al alto de la previa. */
+  function escalarVistas() { document.querySelectorAll(".pv").forEach((v) => v.style.setProperty("--pv-esc", String(v.classList.contains("pv--movil") ? (v.clientHeight - 16) / 836 : v.clientWidth / 1280))); }
   addEventListener("resize", escalarVistas);
   /* Entrar: con un rol va directo; con varios abre «Entrar como» sobre la tarjeta. El rol nunca va en el botón. */
   const opciones = (p, url) => {
