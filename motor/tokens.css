@@ -30,6 +30,9 @@ body {
   --warn: var(--naotech-warning-color-900);
   --warn-bg: var(--naotech-warning-color-100);
   --err: var(--naotech-negative-color-700);
+  --err-bg: var(--naotech-negative-color-100);
+  --ok: var(--naotech-positive-color-700);
+  --ok-bg: var(--naotech-positive-color-100);
 
   /* Radios */
   --r-sm: var(--naotech-radius-md);

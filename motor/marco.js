@@ -14,6 +14,8 @@
     sliders: svg('<line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="17" r="2.2"/>'),
     out: svg('<path d="M7 17 17 7M8 7h9v9"/>'),
     x: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+    check: svg('<path d="M5 12.5l4.5 4.5L19 7"/>'),
+    guion: svg('<path d="M7 12h10"/>'),
     calendario: svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>'),
     "calendario-reloj": svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><circle cx="12" cy="15.5" r="2.5"/><path d="M12 14.6v1.1l.8.5"/>'),
     "calendario-dia": svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor"/>'),
@@ -107,7 +109,7 @@
     '<div class="nwt-empty-state"><div class="nwt-empty-state__container"><div class="nwt-empty-state__content"><h2 class="nwt-empty-state__title">' + esc(titulo) + "</h2>" +
     (desc ? '<p class="nwt-empty-state__description">' + desc + "</p>" : "") + (accion || "") + "</div></div></div>";
   /* NwtAlert en tema warning: lo que un caso aún no hace (regla 6). */
-  const pendiente = (texto) => '<div class="nwt-alert nwt-alert--visible falta" nwt-theme="warning"><div class="nwt-alert__content"><span class="nwt-alert__label"><b>Pendiente:</b> ' + esc(texto) + "</span></div></div>";
+  const pendiente = (texto, etiqueta) => '<div class="nwt-alert nwt-alert--visible falta" nwt-theme="warning"><div class="nwt-alert__content"><span class="nwt-alert__label"><b>' + esc(etiqueta || "Pendiente") + ':</b> ' + esc(texto) + "</span></div></div>";
   /* NwtCard; variante quiet (borde, sin sombra). */
   const tarjeta = (contenido, o) => {
     o = o || {};

@@ -92,6 +92,13 @@
             "type": "string",
             "description": "Agrupa la capacidad (p. ej. por fase). La pestaña Roles de una fase filtra por grupos."
           },
+          "aplica": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Ids de los roles a los que aplica. A los demás la matriz les muestra «No aplica» (guion gris) en vez de «No»."
+          },
           "desc": {
             "type": "string",
             "description": "Qué incluye la acción (la matriz de Roles lo muestra bajo el nombre)."

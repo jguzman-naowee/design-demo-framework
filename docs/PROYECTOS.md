@@ -70,7 +70,7 @@ Es la única fuente del proyecto. El marco no lee nada más.
 | `orden` | no | Entero: lugar en la portada (1 primero). Sin él, el proyecto va después de los que lo traen, por nombre de carpeta. |
 | `descripcion` | no | Texto corto de la tarjeta. |
 | `roles[]` | no | Catálogo único. Cada uno: `id`, `etiqueta`, `ini?` (iniciales), `desc?`, `puede?` (ids de `capacidades`). |
-| `capacidades[]` | no | Catálogo de lo que un rol puede: `id`, `etiqueta`. |
+| `capacidades[]` | no | Catálogo de lo que un rol puede: `id`, `etiqueta`, `grupo?`, `aplica?` (ids de roles; a los demás la matriz les pone «No aplica»). La pestaña Roles muestra todas, también las que ningún rol tiene: ✓ verde Sí, ✗ rojo No, guion gris No aplica. |
 | `apps[].id` | sí | Kebab-case, único en el proyecto. |
 | `apps[].nombre` | no | Texto en el selector de app. |
 | `apps[].estado` | no | Estado en la portada (catálogo `Marco.ESTADOS`). `revision`: «En revisión de producto + QA», previa en grises y píldora que late. |

@@ -2,6 +2,11 @@
 
 Versión en `motor/motor.json`. Patch: arreglo · minor: función nueva · major: cambia el contrato de `proyecto.json` (con migración en `registrar`).
 
+## 1.26.0 · sin publicar
+
+- Roles: la matriz de capacidades cambia «Sí/No» por íconos (✓ verde, ✗ rojo, guion gris para «No aplica») con cebra por grupo, y muestra también las capacidades que ningún rol tiene. Campo opcional `capacidades[].aplica`. Pedido de la demo del Comité Olímpico.
+- Casos: el detalle recupera sus estilos (llevaba dos atributos `class` y el segundo se perdía), con pasos numerados y más aire; «Con pendiente» pasa a «Muestra parcial», con su explicación arriba, y el aviso del detalle dice «Lo que la demo no muestra».
+
 ## 1.25.0 · sin publicar
 
 - Full page view: la web llena la ventana aunque haya un «Ancho» fijo (1280, Full HD); antes quedaba centrada con el ancho y el zoom del escenario chico. Pedido de la demo del Comité Olímpico.
